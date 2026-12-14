@@ -18,6 +18,7 @@
           <a href="gaz.html">GAZ</a>
           <a href="pompy.html">Pompy</a>
           <a href="klimatyzacja.html">Klimatyzacja</a>
+          <a href="fotowoltaika.html">Fotowoltaika</a>
           <a href="realizacje.html">Realizacje</a>
           <a href="kontakt.html">Kontakt</a>
         </nav>
@@ -52,6 +53,8 @@
       <a href="gaz.html">GAZ</a>
       <a href="pompy.html">Pompy</a>
       <a href="klimatyzacja.html">Klimatyzacja</a>
+      <a href="fotowoltaika.html">Fotowoltaika</a>
+          <a href="fotowoltaika.html">Fotowoltaika</a>
       <a href="realizacje.html">Realizacje</a>
       <a href="kontakt.html">Kontakt</a>
     </div>
@@ -115,4 +118,7 @@ document.querySelectorAll('.mobile-menu a').forEach(link => {
   }
   
 
+  const callBtn=document.createElement('a');
+  callBtn.href='tel:+48535150597';callBtn.className='sticky-call';callBtn.textContent='📞 Zadzwoń: 535 150 597';
+  document.body.appendChild(callBtn);
 })();
