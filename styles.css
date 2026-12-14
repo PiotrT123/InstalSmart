@@ -44,7 +44,7 @@ body {
   gap: 10px;
   font-weight: bold;
   font-size: 1.25rem;
-  color: #0b89e3;
+  color: #005a37;
   text-decoration: none;
 }
 .header .brand .logo {
@@ -70,7 +70,7 @@ body {
   margin-left: auto;
 }
 .meta-link { color: #515151; text-decoration: none; white-space: nowrap; transition: color 0.2s ease; }
-.meta-link:hover { color: #4f84c9; }
+.meta-link:hover { color: #2f9e44; }
 
 /* Hero */
 .hero {
@@ -112,7 +112,7 @@ body {
 .btn {
   display: inline-block;
   margin-top: 20px;
-  background: linear-gradient(135deg, #0077cc, #004c82);
+  background: linear-gradient(135deg, #005a37, #003d25);
   padding: 12px 30px;
   border-radius: 12px;
   color: #fff;
@@ -123,7 +123,7 @@ body {
 
 .btn:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #005fa3, #004080);
+  background: linear-gradient(135deg, #2f9e44, #004080);
   box-shadow: 0 4px 10px rgba(0,0,0,0.1);
 }
 /* Main card look */
