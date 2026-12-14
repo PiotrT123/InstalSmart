@@ -19,7 +19,6 @@
           <a href="pompy.html">Pompy</a>
           <a href="klimatyzacja.html">Klimatyzacja</a>
           <a href="fotowoltaika.html">Fotowoltaika</a>
-      <a href="monitoring.html">Monitoring</a>
           <a href="monitoring.html">Monitoring</a>
           <a href="realizacje.html">Realizacje</a>
           <a href="kontakt.html">Kontakt</a>
@@ -56,7 +55,7 @@
       <a href="pompy.html">Pompy</a>
       <a href="klimatyzacja.html">Klimatyzacja</a>
       <a href="fotowoltaika.html">Fotowoltaika</a>
-          <a href="fotowoltaika.html">Fotowoltaika</a>
+      <a href="monitoring.html">Monitoring</a>
       <a href="realizacje.html">Realizacje</a>
       <a href="kontakt.html">Kontakt</a>
     </div>
