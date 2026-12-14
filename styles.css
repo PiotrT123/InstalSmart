@@ -775,3 +775,4 @@ h2 {
 .why-us p strong{color:#005a37}
 .service-details .card{background:linear-gradient(180deg,#ffffff,#f2f8f3);border:1px solid #d7e8da;border-radius:20px;box-shadow:0 8px 24px rgba(0,90,55,.07)}
 @media (max-width:768px){.why-us{padding:24px 20px;margin:28px 12px;border-radius:18px}}
+.why-us p{text-align:left;max-width:none;margin:0 0 16px}
