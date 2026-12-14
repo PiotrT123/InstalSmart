@@ -118,6 +118,8 @@ document.querySelectorAll('.mobile-menu a').forEach(link => {
   }
   
 
+  document.querySelectorAll('img:not(.hero-img)').forEach(img=>{img.loading='lazy';img.decoding='async';});
+  document.querySelectorAll('video').forEach(v=>{v.preload='none';});
   const callBtn=document.createElement('a');
   callBtn.href='tel:+48535150597';callBtn.className='sticky-call';callBtn.textContent='📞 Zadzwoń: 535 150 597';
   document.body.appendChild(callBtn);
