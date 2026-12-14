@@ -776,3 +776,13 @@ h2 {
 .service-details .card{background:linear-gradient(180deg,#ffffff,#f2f8f3);border:1px solid #d7e8da;border-radius:20px;box-shadow:0 8px 24px rgba(0,90,55,.07)}
 @media (max-width:768px){.why-us{padding:24px 20px;margin:28px 12px;border-radius:18px}}
 .why-us p{text-align:left;max-width:none;margin:0 0 16px}
+
+/* Ujednolicenie kolorów: zieleń Loxone zamiast niebieskiego */
+h1,h2,h3{color:#005a37 !important}
+.hero-content h1,.hero-content p{color:#ffffff !important}
+.tile,.feature-item,.checklist li{background:linear-gradient(180deg,#ffffff,#f2f8f3) !important;border-left-color:#2f9e44 !important}
+.cta{background:linear-gradient(135deg,#005a37,#2f9e44) !important;color:#ffffff !important;border-radius:24px}
+.cta h2,.cta p{color:#ffffff !important}
+.btn{background-color:#2f9e44 !important}
+a{color:#005a37}
+.nav a,.brand span{color:#222222}
