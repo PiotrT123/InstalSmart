@@ -80,7 +80,7 @@ function przelicz(){
  const obwodyOsw=$('oswOnOff')+$('oswDim')+led+$('dali'); const zasilacze=obwodyOsw>20?2:1;
  dodaj('Power Supply & Backup Loxone',zasilacze,CENY.zasilacz);
  const moduly=pozycje.reduce((s,p)=>s+p.i*p.c,0);
- const punkty=[...document.querySelectorAll('input')].reduce((s,el)=>s+(parseInt(el.value)||0),0);
+ const punkty=[...document.querySelectorAll('input[type=number]')].reduce((s,el)=>s+(parseInt(el.value)||0),0);
  const materialy=MATERIAŁY_BAZA+punkty*MATERIAŁY_PUNKT;
  const robocizna=ROBOCIZNA_BAZA+punkty*ROBOCIZNA_PUNKT;
  const brutto=(moduly+materialy+robocizna)*VAT;
@@ -131,7 +131,7 @@ function przelicz(){
  document.getElementById('wynikZwykla').textContent=`Instalacja zwykła orientacyjnie: ${zl(zwBrutto*0.85)} – ${zl(zwBrutto*1.15)} brutto`;
  document.getElementById('roznica').textContent='Różnica w środku widełek: Loxone '+(brutto>=zwBrutto?'droższy o ':'tańszy o ')+zl(Math.abs(brutto-zwBrutto))+' — a w zamian jeden system i jedna aplikacja zamiast kilku osobnych, które ze sobą nie współpracują.';
 }
-document.querySelectorAll('input').forEach(el=>el.addEventListener('input',przelicz));
+document.querySelectorAll('input[type=number]').forEach(el=>el.addEventListener('input',przelicz));
 document.getElementById('wyslij').addEventListener('click',()=>{
  const imie=document.getElementById('klientImie').value.trim();
  const email=document.getElementById('klientEmail').value.trim();
