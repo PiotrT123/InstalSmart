@@ -91,4 +91,30 @@
     <priority>0.9</priority>
   </url>
 
+
+  <url>
+    <loc>https://instalsmart.net/wadowice.html</loc>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://instalsmart.net/sucha-beskidzka.html</loc>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://instalsmart.net/andrychow.html</loc>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://instalsmart.net/zator.html</loc>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://instalsmart.net/kalwaria-zebrzydowska.html</loc>
+    <priority>0.7</priority>
+  </url>
+
 </urlset>
