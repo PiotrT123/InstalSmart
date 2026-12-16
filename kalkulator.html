@@ -270,18 +270,35 @@ function wyprowadz(pomieszczenia,globalne,standard){
  Object.keys(globalne||{}).forEach(k=>{if(KLUCZE.includes(k))c[k]+=czysta(globalne[k]);});
  return c;
 }
-// Preset standardu na pomieszczenia (klient może potem wszystko zmienić)
-function presetPomieszczen(standard){
+// Preset funkcji dla typu pomieszczenia w danym standardzie — jedno źródło prawdy.
+// Używany przy: dodaniu pomieszczenia, zmianie jego typu i zmianie standardu.
+// Klient może potem ręcznie zmienić każdy checkbox; ponowna zmiana typu znów stosuje preset.
+// ctx.pierwszaSypialnia: audio w Premium tylko w pierwszej sypialni (jak dotąd).
+function presetFor(typ,standard,ctx){
+ const t=TYPY[typ]||TYPY.inne;
+ ctx=ctx||{};
+ return {
+  podlogowka:true,
+  rolety:true,
+  wentylacja:standard!=='podstawowy',
+  zalanie:standard!=='podstawowy'&&!!t.mokre,
+  dym:standard==='premium'?(typ==='kuchnia'||typ==='garaz'||typ==='techniczne')
+      :standard==='standard'?(typ==='kuchnia'):false,
+  audio:standard==='premium'?(typ==='salon'||typ==='kuchnia'||typ==='lazienka'||(typ==='sypialnia'&&ctx.pierwszaSypialnia!==false))
+      :standard==='standard'?(typ==='salon'||typ==='kuchnia'):false,
+  klima:standard==='premium'?['salon','sypialnia','pokoj','pokojDzieciecy','kuchnia','biuro'].includes(typ)
+      :standard==='standard'?(typ==='salon'||typ==='sypialnia'||typ==='kuchnia'):false
+ };
+}
+function zastosujPreset(p,i){
+ const pierwszaSypialnia=pomieszczenia.findIndex(x=>x.typ==='sypialnia')===i;
+ Object.assign(p,presetFor(p.typ,standard,{pierwszaSypialnia}));
+}
+// Preset standardu na wszystkie pomieszczenia (klient może potem wszystko zmienić)
+function presetPomieszczen(std){
  pomieszczenia.forEach((p,i)=>{
-   const t=TYPY[p.typ]||TYPY.inne;
-   p.wentylacja=standard!=='podstawowy';
-   p.zalanie=standard!=='podstawowy'&&!!t.mokre;
-   p.dym=standard==='premium'?(p.typ==='kuchnia'||p.typ==='garaz'||p.typ==='techniczne')
-        :standard==='standard'?(p.typ==='kuchnia'):false;
-   p.audio=standard==='premium'?(p.typ==='salon'||p.typ==='kuchnia'||p.typ==='lazienka'||(p.typ==='sypialnia'&&pomieszczenia.findIndex(x=>x.typ==='sypialnia')===i))
-        :standard==='standard'?(p.typ==='salon'||p.typ==='kuchnia'):false;
-   p.klima=standard==='premium'?['salon','sypialnia','pokoj','pokojDzieciecy','kuchnia','biuro'].includes(p.typ)
-        :standard==='standard'?(p.typ==='salon'||p.typ==='sypialnia'):false;
+   const pierwszaSypialnia=pomieszczenia.findIndex(x=>x.typ==='sypialnia')===i;
+   Object.assign(p,presetFor(p.typ,std,{pierwszaSypialnia}));
  });
 }
 // ===== Pełne zgłoszenie dla Instalsmart (treść e-maila z Formspree) =====
@@ -426,8 +443,14 @@ function rysujPomieszczenia(){
   kont.appendChild(div);
  });
  kont.querySelectorAll('[data-pole]').forEach(el=>el.addEventListener('input',()=>{
-   const p=pomieszczenia[+el.dataset.i], pole=el.dataset.pole;
-   p[pole]=el.type==='checkbox'?el.checked:(pole==='typ'?el.value:Math.max(0,parseFloat(el.value)||0));
+   const i=+el.dataset.i, p=pomieszczenia[i], pole=el.dataset.pole;
+   if(pole==='typ'){
+     p.typ=el.value;
+     zastosujPreset(p,i); // funkcje wg nowego typu i bieżącego standardu
+     rysujPomieszczenia();
+   }else{
+     p[pole]=el.type==='checkbox'?el.checked:Math.max(0,parseFloat(el.value)||0);
+   }
    odswiez();
  }));
  kont.querySelectorAll('[data-usun]').forEach(el=>el.addEventListener('click',()=>{
@@ -458,7 +481,7 @@ function odswiez(){
  const w=oblicz(konfiguracja()); const c=w.c;
  if(tryb==='prosta'){
   const opisStd={podstawowy:'<b>Standard: Podstawowy</b> — plastikowe panele Touch wszędzie; bez alarmu, automatyki pogodowej, wideodomofonu, sterowania klimatyzacją, wykrywania dymu, ochrony przed zalaniem i audio. ',
-   standard:'<b>Standard: Standard</b> — szklane Touch Pure w pomieszczeniach głównych, plastikowe w technicznych; ochrona przed zalaniem, alarm, audio w salonie i kuchni, sterowanie klimatyzacją w salonie i sypialniach, wykrywanie dymu. ',
+   standard:'<b>Standard: Standard</b> — szklane Touch Pure w pomieszczeniach głównych, plastikowe w technicznych; ochrona przed zalaniem, alarm, audio w salonie i kuchni, sterowanie klimatyzacją w salonie, kuchni i sypialniach, wykrywanie dymu w kuchni. ',
    premium:'<b>Standard: Premium</b> — szklane Touch Pure wszędzie (CO2 w salonie i sypialniach), 2× Wall Display, budzik w każdej sypialni, audio salon/kuchnia/łazienki/sypialnia, pogoda, 3 czujniki dymu, wideodomofon, dostęp kodem/NFC furtka+drzwi, sterowanie klimatyzacją w pomieszczeniach mieszkalnych, sterowanie furtką i drzwiami, integracja PV, elektrozawór. '}[standard];
   document.getElementById('podsumowanieZalozen').innerHTML=opisStd+
    `Pomieszczeń: <b>${pomieszczenia.length}</b> · stref ogrzewania podłogowego: <b>${c.podlogowka}</b> (głowic Loxone Tree: <b>${w.glowice}</b>, po 2 na strefę) · `+
@@ -491,7 +514,9 @@ document.getElementById('wyborZaawansowana').addEventListener('click',()=>ustawT
 document.getElementById('kafelStart').addEventListener('click',()=>{
  document.getElementById('kalkulator').scrollIntoView({behavior:'smooth'});});
 document.getElementById('dodajPomieszczenie').addEventListener('click',()=>{
- pomieszczenia.push({typ:'pokoj',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false,klima:false,zalanie:false,dym:false});
+ const p={typ:'pokoj',powierzchnia:12,okna:1,drzwi:1,obecnosc:true,touch:true};
+ pomieszczenia.push(p);
+ zastosujPreset(p,pomieszczenia.length-1); // funkcje wg typu i bieżącego standardu
  rysujPomieszczenia(); odswiez();
 });
 const WYSYLKA_PRAWDZIWA=true; // Formspree mgobyqkb
