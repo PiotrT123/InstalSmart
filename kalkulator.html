@@ -71,11 +71,11 @@ pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;bor
 <div id="kalkulator">
 <div class="card">
 <h2>W jakim standardzie chcesz zrobić cały dom?</h2>
-<p class="sub">W każdym standardzie masz panel Touch i czujnik obecności w każdym pomieszczeniu oraz zasilanie awaryjne Power Supply &amp; Backup. Im wyższy standard, tym lepsze panele: plastikowe w Podstawowym, szklane Touch Pure w głównych pomieszczeniach w Standardzie, a w Premium szklane wszędzie, z czujnikiem CO<sub>2</sub> w salonie i sypialniach, wyświetlaczami Wall Display i budzikami przy łóżkach. Standard ustawia resztę automatycznie — w wersji zaawansowanej możesz potem ręcznie zmienić ilości.</p>
+<p class="sub">Standard to propozycja startowa — wszystko możesz potem zmienić przy każdym pomieszczeniu (np. dodać audio w Podstawowym albo zrezygnować z panelu w kotłowni). W propozycji panel Touch i czujnik obecności są w każdym pomieszczeniu, a zasilanie awaryjne Power Supply &amp; Backup dokładamy w każdym standardzie. Im wyższy standard, tym lepsze panele: plastikowe w Podstawowym, szklane Touch Pure w głównych pomieszczeniach w Standardzie, a w Premium szklane wszędzie, z czujnikiem CO<sub>2</sub> w salonie i sypialniach, wyświetlaczami Wall Display i budzikami przy łóżkach.</p>
 <div class="standardy">
-<button class="wersja" id="stdPodstawowy" type="button"><b>Podstawowy</b><span>Sama podstawa: system, podstawowe oświetlenie, plastikowe panele Touch i czujniki obecności w każdym pomieszczeniu, niewielka automatyka. Bez alarmu z syreną, stacji pogodowej, intercomu, sterowania klimatyzacją, czujników dymu i zalania.</span></button>
+<button class="wersja" id="stdPodstawowy" type="button"><b>Podstawowy</b><span>Sama podstawa: system, podstawowe oświetlenie, plastikowe panele Touch i czujniki obecności w każdym pomieszczeniu, niewielka automatyka. W propozycji bez alarmu z syreną, stacji pogodowej, intercomu, klimatyzacji, czujników dymu i zalania — każdą z tych rzeczy możesz dołożyć.</span></button>
 <button class="wersja aktywna" id="stdStandard" type="button"><b>Standard</b><span>Podstawa plus: szklane panele Touch Pure w salonie, kuchni, sypialniach, pokojach, biurze i łazienkach (plastikowe w pralni, garażu, korytarzu i pomieszczeniach technicznych), czujniki zalania, alarm z syreną, audio w 1–2 strefach (łącznie 3–4 głośniki) i jeden czujnik dymu.</span></button>
-<button class="wersja" id="stdPremium" type="button"><b>Premium</b><span>Praktycznie wszystko: szklane panele Touch Pure wszędzie (w salonie i sypialniach z czujnikiem CO<sub>2</sub>), 2 wyświetlacze Wall Display 10″, budzik Touch Nightlight przy łóżku w każdej sypialni, audio w salonie, kuchni, łazienkach i sypialni, stacja pogodowa, czujniki dymu w garażu, kuchni i kotłowni, zalanie też w pralni i kotłowni, intercom, klawiatury NFC przy furtce i drzwiach, sterowanie klimatyzacją i elektrozawór wody.</span></button>
+<button class="wersja" id="stdPremium" type="button"><b>Premium</b><span>Praktycznie wszystko: szklane panele Touch Pure wszędzie (w salonie i sypialniach z czujnikiem CO<sub>2</sub>), 2 wyświetlacze Wall Display 10″, budzik Touch Nightlight przy łóżku w każdej sypialni, audio w salonie, kuchni, łazienkach i sypialni, stacja pogodowa, czujniki dymu w garażu, kuchni i kotłowni, zalanie też w pralni i kotłowni, intercom, klawiatury NFC przy furtce i drzwiach, klimatyzatory w pomieszczeniach i elektrozawór wody.</span></button>
 </div>
 <p class="note">W każdym standardzie dokładamy zasilanie awaryjne Power Supply &amp; Backup — przy zaniku prądu system, alarm i ogrzewanie działają dalej na akumulatorach.</p>
 </div>
@@ -98,18 +98,18 @@ pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;bor
 <div class="card">
 <h2>Dodatkowo w domu</h2>
 <div class="opcje" id="opcjeGlobalne"></div>
-<p class="note">Panel Touch i czujnik obecności dokładamy w każdym pomieszczeniu w każdym standardzie. Czujniki zalania i dymu oraz audio wynikają z wybranego standardu, a gniazda sieciowe szacujemy według typu pomieszczenia.</p>
+<p class="note">Standard ustawia propozycję przy pomieszczeniach (panel, obecność, audio, klimatyzator, zalanie, dym) — każdą opcję możesz zaznaczyć albo odznaczyć. Gniazda sieciowe szacujemy według typu pomieszczenia.</p>
 </div>
 <div class="card">
 <h2>Przyjęte założenia — tak to policzyliśmy</h2>
 <div class="zalozenia" id="podsumowanieZalozen"></div>
-<p class="note">Założenia projektowe: ogrzewanie podłogowe to jedna strefa na pomieszczenie i <b>zawsze 2 głowice Loxone Tree na strefę</b> (dobieramy je automatycznie, nie musisz ich liczyć). Kontaktrony = okna + drzwi. Rolety = liczba okien w pomieszczeniach z zaznaczonymi roletami. Panel Touch i czujnik obecności = po jednym w każdym pomieszczeniu, w każdym standardzie; rodzaj panelu zależy od standardu (Podstawowy: plastikowy wszędzie; Standard: szklany Touch Pure w pomieszczeniach głównych, plastikowy w technicznych; Premium: szklany wszędzie, w salonie i sypialniach Touch Pure CO<sub>2</sub>, do tego 2× Wall Display 10″ i budzik Touch Nightlight w każdej sypialni). Obwody oświetlenia według typu i powierzchni pomieszczenia (większe pomieszczenie = dodatkowy obwód). Dokładną wycenę przygotujemy po rozmowie i projekcie instalacji.</p>
+<p class="note">Założenia projektowe: ogrzewanie podłogowe to jedna strefa na pomieszczenie i <b>2 głowice Loxone Tree na strefę</b> (dobieramy je automatycznie, nie musisz ich liczyć). Kontaktrony = okna + drzwi (każde okno ma swój). Rolety liczymy per okno: każde okno z roletą to 1× Nano 2 Relay Tree. Klimatyzator zaznaczony przy pomieszczeniu = 1× AC Controller Loxone. Rodzaj panelu Touch zależy od standardu (Podstawowy: plastikowy; Standard: szklany Touch Pure w pomieszczeniach głównych, plastikowy w technicznych; Premium: szklany, w salonie i sypialniach Touch Pure CO<sub>2</sub>, do tego 2× Wall Display 10″ i budzik Touch Nightlight w sypialniach) — a czy panel, czujnik obecności, audio, klimatyzator, zalanie i dym są w danym pomieszczeniu, decydujesz Ty checkboxami. Obwody oświetlenia według typu i powierzchni pomieszczenia. Dokładną wycenę przygotujemy po rozmowie i projekcie instalacji.</p>
 </div>
 </div>
 
 <!-- ===== WERSJA ZAAWANSOWANA ===== -->
 <div id="sekcjaZaawansowana" style="display:none">
-<div class="card"><p class="sub" style="margin:0">Wpisz ilości przy tym, co Cię interesuje, resztę zostaw na zero. Głowice ogrzewania dobieramy automatycznie: <b>2 głowice Loxone Tree na każdą strefę podłogówki</b> — nie wpisujesz ich osobno.</p></div>
+<div class="card"><p class="sub" style="margin:0">Wszystkie pola startują od zera — wpisz ilości przy tym, co Cię interesuje, resztę zostaw na zero. Głowice ogrzewania dobieramy automatycznie: <b>2 głowice Loxone Tree na każdą strefę podłogówki</b> — nie wpisujesz ich osobno.</p></div>
 <div id="polaZaawansowane"></div>
 </div>
 
@@ -140,18 +140,18 @@ pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;bor
 // ===== Model cenowy — bez zmian względem wersji opublikowanej 2026-12-15/16 =====
 // Ceny netto: moduły ze sklepu/cennika Loxone, urządzenia dodatkowe z formularza Instalsmart
 const CENY={miniserver:3023,relay:1557,dimmer:2126,di:1312,dali:2557,treeExt:501,touch:419,obecnosc:453,rgbw:364,silownik:391,zasilacz:2938,modbus:1154,audioserver:2331};
-const URZADZENIA=[["zalanie","Czujniki zalania",163],["dym","Czujniki dymu i ciepła",529],["elektrozawor","Główny elektrozawór wody",488],["syrena","Syrena alarmowa Loxone",1086],["intercom","Intercom Loxone przy furtce/bramie",2617],["nfcFurtka","Klawiatura kodowa NFC (furtka)",1394],["nfcDrzwi","Klawiatura kodowa NFC (drzwi wejściowe)",1394],["klima","Integracja klimatyzacji (za jednostkę)",1034],["pogoda","Stacja pogodowa Loxone",2361],["audioStrefy","Strefy audio Loxone (głośnik Master)",1406],["glosniki","Głośniki dodatkowe (Client)",1171],["touchPure","Touch Pure Tree (szklany)",889],["touchPureCo2","Touch Pure CO2 Tree (szklany, z czujnikiem CO2)",1099],["wallbox","Ładowarka samochodu elektrycznego (Wallbox Loxone)",3089],["liczniki","Liczniki energii",203],["wallDisplay","Wall Display 10\" Loxone (wyświetlacz ścienny)",3804],["budzik","Budzik Touch Nightlight Air (przy łóżku)",1104]];
+const URZADZENIA=[["zalanie","Czujniki zalania",163],["dym","Czujniki dymu i ciepła",529],["elektrozawor","Główny elektrozawór wody",488],["syrena","Syrena alarmowa Loxone",1086],["intercom","Intercom Loxone przy furtce/bramie",2617],["nfcFurtka","Klawiatura kodowa NFC (furtka)",1394],["nfcDrzwi","Klawiatura kodowa NFC (drzwi wejściowe)",1394],["klima","AC Controller Loxone (sterowanie klimatyzatorem, za jednostkę)",1034],["nanoRelay","Nano 2 Relay Tree (sterowanie roletą, 1 na okno)",444],["pogoda","Stacja pogodowa Loxone",2361],["audioStrefy","Strefy audio Loxone (głośnik Master)",1406],["glosniki","Głośniki dodatkowe (Client)",1171],["touchPure","Touch Pure Tree (szklany)",889],["touchPureCo2","Touch Pure CO2 Tree (szklany, z czujnikiem CO2)",1099],["wallbox","Ładowarka samochodu elektrycznego (Wallbox Loxone)",3089],["liczniki","Liczniki energii",203],["wallDisplay","Wall Display 10\" Loxone (wyświetlacz ścienny)",3804],["budzik","Budzik Touch Nightlight Air (przy łóżku)",1104]];
 const VAT=1.08, MATERIALY_BAZA=12000, MATERIALY_PUNKT=60, ROBOCIZNA_BAZA=4000, ROBOCIZNA_PUNKT=150;
-const KLUCZE=["oswOnOff","oswDim","dali","ledCct","ledRgbw","podlogowka","silowniki","pompaModbus","zalanie","obecnosc","dym","kontaktrony","elektrozawor","syrena","bramaGaraz","bramaWjazd","intercom","nfcFurtka","nfcDrzwi","klima","reku","pogoda","rolety","audioStrefy","glosniki","touch","touchPure","touchPureCo2","wallDisplay","budzik","przyciski","gniazda","wallbox","liczniki","nawadnianie"];
+const KLUCZE=["oswOnOff","oswDim","dali","ledCct","ledRgbw","podlogowka","silowniki","pompaModbus","zalanie","obecnosc","dym","kontaktrony","elektrozawor","syrena","bramaGaraz","bramaWjazd","intercom","nfcFurtka","nfcDrzwi","klima","reku","pogoda","rolety","nanoRelay","audioStrefy","glosniki","touch","touchPure","touchPureCo2","wallDisplay","budzik","przyciski","gniazda","wallbox","liczniki","nawadnianie"];
 const czysta=v=>Math.max(0,parseInt(v)||0); // ujemne = 0
 function pustaKonfiguracja(){const c={};KLUCZE.forEach(k=>c[k]=0);return c;}
 function oblicz(surowe){
  const c=pustaKonfiguracja(); KLUCZE.forEach(k=>c[k]=czysta(surowe[k]));
  const led=c.ledCct+c.ledRgbw;
- const wyjscia=c.oswOnOff+c.rolety*2+c.bramaGaraz+c.bramaWjazd+c.elektrozawor+c.nawadnianie+c.syrena;
+ const wyjscia=c.oswOnOff+c.bramaGaraz+c.bramaWjazd+c.elektrozawor+c.nawadnianie+c.syrena;
  const wejscia=c.kontaktrony+c.przyciski+c.zalanie+c.dym+c.bramaGaraz+c.bramaWjazd;
- const glowice=c.podlogowka*2+c.silowniki; // ZAWSZE 2 głowice Loxone Tree na strefę, automatycznie
- const tree=c.touch+c.touchPure+c.touchPureCo2+c.wallDisplay+c.obecnosc+led+glowice; // budzik jest radiowy (Air), nie Tree
+ const glowice=c.podlogowka*2+c.silowniki; // 2 głowice Loxone Tree na strefę, automatycznie
+ const tree=c.touch+c.touchPure+c.touchPureCo2+c.wallDisplay+c.obecnosc+led+glowice+c.nanoRelay+c.klima; // budzik jest radiowy (Air), nie Tree
  const pozycje=[]; const dodaj=(n,i,cn)=>{if(i>0)pozycje.push({n,i,c:cn})};
  dodaj('Miniserver',1,CENY.miniserver);
  const dimmery=Math.ceil(c.oswDim/4); dodaj('Dimmer Extension (4 kanały)',dimmery,CENY.dimmer);
@@ -170,7 +170,7 @@ function oblicz(surowe){
  const obwodyOsw=c.oswOnOff+c.oswDim+led+c.dali;
  dodaj('Power Supply & Backup Loxone',obwodyOsw>20?2:1,CENY.zasilacz);
  const moduly=pozycje.reduce((s,p)=>s+p.i*p.c,0);
- const punkty=KLUCZE.reduce((s,k)=>s+c[k],0); // tylko pola ilościowe; telefon/e-mail nigdy tu nie trafiają
+ const punkty=KLUCZE.reduce((s,k)=>s+(k==='nanoRelay'?0:c[k]),0); // Nano Relay liczony w punktach jako roleta, bez podwójnego liczenia // tylko pola ilościowe; telefon/e-mail nigdy tu nie trafiają
  const materialy=MATERIALY_BAZA+punkty*MATERIALY_PUNKT;
  const robocizna=ROBOCIZNA_BAZA+punkty*ROBOCIZNA_PUNKT;
  const brutto=(moduly+materialy+robocizna)*VAT;
@@ -227,6 +227,12 @@ const TYPY={
  pralnia:  {nazwa:'Pralnia',   on:1,dim:0,led:0,gniazda:4, mokre:true, techniczne:true},
  techniczne:{nazwa:'Pomieszczenie techniczne / kotłownia', on:1,dim:0,led:0,gniazda:4, mokre:true, techniczne:true},
  biuro:    {nazwa:'Biuro',     on:1,dim:1,led:0,gniazda:6},
+ hol:      {nazwa:'Hol',       on:1,dim:0,led:0,gniazda:2},
+ pokojDzieciecy:{nazwa:'Pokój dziecięcy', on:1,dim:1,led:0,gniazda:6},
+ garderoba:{nazwa:'Garderoba', on:1,dim:0,led:0,gniazda:2, techniczne:true},
+ spizarnia:{nazwa:'Spiżarnia', on:1,dim:0,led:0,gniazda:2, techniczne:true},
+ piwnica:  {nazwa:'Piwnica',   on:1,dim:0,led:0,gniazda:4, techniczne:true},
+ strych:   {nazwa:'Strych',    on:1,dim:0,led:0,gniazda:2, techniczne:true},
  inne:     {nazwa:'Inne',      on:1,dim:0,led:0,gniazda:4, techniczne:true}
 };
 // Standard domu: podstawowy / standard / premium
@@ -237,37 +243,48 @@ function wyprowadz(pomieszczenia,globalne,standard){
    const t=TYPY[p.typ]||TYPY.inne;
    const powierzchnia=Math.max(0,parseFloat(p.powierzchnia)||0);
    const okna=czysta(p.okna), drzwi=czysta(p.drzwi);
-   c.oswOnOff+=t.on+(powierzchnia>20?1:0)+(powierzchnia>35?1:0); // większe pomieszczenie = dodatkowy obwód
+   c.oswOnOff+=t.on+(powierzchnia>20?1:0)+(powierzchnia>35?1:0);
    c.oswDim+=t.dim; c.ledCct+=t.led; c.gniazda+=t.gniazda;
-   c.kontaktrony+=okna+drzwi;
-   if(p.podlogowka)c.podlogowka+=1;              // 1 strefa na pomieszczenie; głowice 2/strefę dolicza oblicz()
-   if(p.rolety)c.rolety+=okna;
-   c.obecnosc+=1; // czujnik obecności w KAŻDYM pomieszczeniu, każdy standard
-   // Panel w KAŻDYM pomieszczeniu; rodzaj wg standardu:
-   if(standard==='podstawowy')c.touch+=1;                                  // plastikowy wszędzie
-   else if(standard==='standard'){ if(t.techniczne)c.touch+=1; else c.touchPure+=1; } // szklany w głównych, plastikowy w technicznych
-   else { if(p.typ==='salon'||p.typ==='sypialnia')c.touchPureCo2+=1; else c.touchPure+=1; } // Premium: szklany wszędzie, CO2 salon+sypialnie
-   if(standard!=='podstawowy'&&t.mokre)c.zalanie+=1; // zalanie od Standardu wzwyż
+   c.kontaktrony+=okna+drzwi; // każde okno i drzwi mają swój kontaktron
+   if(p.podlogowka)c.podlogowka+=1;
+   if(p.rolety){c.rolety+=okna; c.nanoRelay+=okna;} // 1x Nano 2 Relay Tree na każde okno z roletą
+   if(p.obecnosc)c.obecnosc+=1;
+   if(p.touch){ // rodzaj panelu wg standardu; czy panel jest, decyduje klient
+     if(standard==='podstawowy')c.touch+=1;
+     else if(standard==='standard'){ if(t.techniczne)c.touch+=1; else c.touchPure+=1; }
+     else { if(p.typ==='salon'||p.typ==='sypialnia')c.touchPureCo2+=1; else c.touchPure+=1; }
+   }
+   if(p.audio)c.audioStrefy+=1;
+   if(p.klima)c.klima+=1; // 1x AC Controller na zaznaczone pomieszczenie
+   if(p.zalanie)c.zalanie+=1;
+   if(p.dym)c.dym+=1;
  });
- // Audio i dym wg standardu (nie z checkboxów pomieszczeń)
- const ile=typ=>pomieszczenia.filter(p=>p.typ===typ).length;
- if(standard==='standard'){
-   c.audioStrefy=Math.min(2,ile('salon')+ile('kuchnia')); // 1–2 strefy
-   c.glosniki=c.audioStrefy>0?1:0; // salon Master+Client, kuchnia Master = 3 głośniki łącznie
-   c.dym=1; // jeden czujnik dymu (kuchnia/garaż)
- }else if(standard==='premium'){
-   c.audioStrefy=ile('salon')+ile('kuchnia')+ile('lazienka')+Math.min(1,ile('sypialnia'));
-   c.glosniki=ile('salon')>0?2:0; // salon: Master + 2 Client = 3 głośniki; reszta po Masterze
-   c.dym=3; // garaż + kuchnia + kotłownia
-   c.wallDisplay=2; // salon + kuchnia/hall
-   c.budzik=ile('sypialnia'); // budzik Touch Nightlight w każdej sypialni
+ // dodatkowe głośniki w salonie (Master + Client)
+ const salonAudio=pomieszczenia.some(p=>p.typ==='salon'&&p.audio);
+ c.glosniki=salonAudio?(standard==='premium'?2:1):0;
+ if(standard==='premium'){
+   c.wallDisplay=2;
+   c.budzik=pomieszczenia.filter(p=>p.typ==='sypialnia').length;
  }
- // podstawowy: audio 0, dym 0, zalanie 0
  Object.keys(globalne||{}).forEach(k=>{if(KLUCZE.includes(k))c[k]+=czysta(globalne[k]);});
  return c;
 }
+// Preset standardu na pomieszczenia (klient może potem wszystko zmienić)
+function presetPomieszczen(standard){
+ pomieszczenia.forEach((p,i)=>{
+   const t=TYPY[p.typ]||TYPY.inne;
+   p.touch=true; p.obecnosc=true;
+   p.zalanie=standard!=='podstawowy'&&!!t.mokre;
+   p.dym=standard==='premium'?(p.typ==='kuchnia'||p.typ==='garaz'||p.typ==='techniczne')
+        :standard==='standard'?(p.typ==='kuchnia'):false;
+   p.audio=standard==='premium'?(p.typ==='salon'||p.typ==='kuchnia'||p.typ==='lazienka'||(p.typ==='sypialnia'&&pomieszczenia.findIndex(x=>x.typ==='sypialnia')===i))
+        :standard==='standard'?(p.typ==='salon'||p.typ==='kuchnia'):false;
+   p.klima=standard==='premium'?['salon','sypialnia','pokoj','pokojDzieciecy','kuchnia','biuro'].includes(p.typ)
+        :standard==='standard'?(p.typ==='salon'||p.typ==='sypialnia'):false;
+ });
+}
 // ===== Pełne zgłoszenie dla Instalsmart (treść e-maila z Formspree) =====
-const ETYKIETY={oswOnOff:'Grupy oświetlenia włącz/wyłącz',oswDim:'Grupy ściemnialne (fazowe)',dali:'Grupy oświetlenia DALI',ledCct:'Taśmy LED białe / CCT 24 V',ledRgbw:'Taśmy LED RGBW 24 V',podlogowka:'Strefy ogrzewania podłogowego',silowniki:'Grzejniki z głowicą Loxone Tree',pompaModbus:'Integracja pompy ciepła (Modbus)',zalanie:'Czujniki zalania',obecnosc:'Czujniki obecności',dym:'Czujniki dymu i ciepła',kontaktrony:'Kontaktrony okienne i drzwiowe',elektrozawor:'Główny elektrozawór wody',syrena:'Syrena alarmowa',bramaGaraz:'Sterowanie bramą garażową',bramaWjazd:'Sterowanie bramą wjazdową',intercom:'Intercom przy furtce/bramie',nfcFurtka:'Klawiatura kodowa NFC (furtka)',nfcDrzwi:'Klawiatura kodowa NFC (drzwi wejściowe)',klima:'Integracja klimatyzacji (jednostki)',reku:'Integracja rekuperacji (Modbus)',pogoda:'Stacja pogodowa',rolety:'Rolety / żaluzje elektryczne',audioStrefy:'Strefy audio (głośnik Master)',glosniki:'Głośniki dodatkowe Client',touch:'Touch Tree (plastikowy)',touchPure:'Touch Pure Tree (szklany)',touchPureCo2:'Touch Pure CO2 Tree (szklany)',wallDisplay:'Wall Display 10"',budzik:'Budziki Touch Nightlight Air',przyciski:'Przyciski tradycyjne',gniazda:'Punkty gniazd sieciowych',wallbox:'Ładowarka samochodu elektrycznego (Wallbox)',liczniki:'Liczniki energii',nawadnianie:'Strefy nawadniania ogrodu'};
+const ETYKIETY={oswOnOff:'Grupy oświetlenia włącz/wyłącz',oswDim:'Grupy ściemnialne (fazowe)',dali:'Grupy oświetlenia DALI',ledCct:'Taśmy LED białe / CCT 24 V',ledRgbw:'Taśmy LED RGBW 24 V',podlogowka:'Strefy ogrzewania podłogowego',silowniki:'Grzejniki z głowicą Loxone Tree',pompaModbus:'Integracja pompy ciepła (Modbus)',zalanie:'Czujniki zalania',obecnosc:'Czujniki obecności',dym:'Czujniki dymu i ciepła',kontaktrony:'Kontaktrony okienne i drzwiowe',elektrozawor:'Główny elektrozawór wody',syrena:'Syrena alarmowa',bramaGaraz:'Sterowanie bramą garażową',bramaWjazd:'Sterowanie bramą wjazdową',intercom:'Intercom przy furtce/bramie',nfcFurtka:'Klawiatura kodowa NFC (furtka)',nfcDrzwi:'Klawiatura kodowa NFC (drzwi wejściowe)',klima:'AC Controllery Loxone (klimatyzatory)',nanoRelay:'Nano 2 Relay Tree (rolety, 1 na okno)',reku:'Integracja rekuperacji (Modbus)',pogoda:'Stacja pogodowa',rolety:'Rolety / żaluzje elektryczne',audioStrefy:'Strefy audio (głośnik Master)',glosniki:'Głośniki dodatkowe Client',touch:'Touch Tree (plastikowy)',touchPure:'Touch Pure Tree (szklany)',touchPureCo2:'Touch Pure CO2 Tree (szklany)',wallDisplay:'Wall Display 10"',budzik:'Budziki Touch Nightlight Air',przyciski:'Przyciski tradycyjne',gniazda:'Punkty gniazd sieciowych',wallbox:'Ładowarka samochodu elektrycznego (Wallbox)',liczniki:'Liczniki energii',nawadnianie:'Strefy nawadniania ogrodu'};
 const NAZWY_STANDARD={podstawowy:'Podstawowy',standard:'Standard',premium:'Premium'};
 const zlTxt=v=>Math.round(v).toLocaleString('pl-PL')+' zł';
 function zbudujZgloszenie(o){
@@ -291,10 +308,13 @@ function zbudujZgloszenie(o){
    const t=TYPY[p.typ]||TYPY.inne;
    const op=[];
    if(p.podlogowka)op.push('ogrzewanie podłogowe');
-   if(p.rolety)op.push('rolety elektryczne');
-   op.push('panel Touch ('+(o.standard==='podstawowy'?'plastikowy':(o.standard==='standard'?(t.techniczne?'plastikowy':'szklany Touch Pure'):((p.typ==='salon'||p.typ==='sypialnia')?'szklany Touch Pure CO2':'szklany Touch Pure')))+')');
-   op.push('czujnik obecności');
-   if(o.standard!=='podstawowy'&&t.mokre)op.push('czujnik zalania');
+   if(p.rolety)op.push('rolety elektryczne ('+p.okna+' okien = '+p.okna+'x Nano 2 Relay Tree)');
+   if(p.touch)op.push('panel Touch ('+(o.standard==='podstawowy'?'plastikowy':(o.standard==='standard'?(t.techniczne?'plastikowy':'szklany Touch Pure'):((p.typ==='salon'||p.typ==='sypialnia')?'szklany Touch Pure CO2':'szklany Touch Pure')))+')');
+   if(p.obecnosc)op.push('czujnik obecności');
+   if(p.audio)op.push('audio');
+   if(p.klima)op.push('klimatyzator (AC Controller)');
+   if(p.zalanie)op.push('czujnik zalania');
+   if(p.dym)op.push('czujnik dymu');
    L.push((i+1)+'. '+t.nazwa+' — '+p.powierzchnia+' m², okna: '+p.okna+', drzwi: '+p.drzwi+'; '+op.join(', '));
   });
   L.push('');
@@ -309,20 +329,20 @@ function zbudujZgloszenie(o){
   L.push('');
  }
  L.push('== PRZYJĘTE ZAŁOŻENIA ==');
- L.push('- Panel Touch i czujnik obecności w każdym pomieszczeniu, w każdym standardzie; rodzaj panelu wg standardu.');
+ L.push('- Standard to propozycja startowa; panel, obecność, audio, klimatyzator, zalanie i dym zaznaczone per pomieszczenie przez klienta. Rodzaj panelu wg standardu.');
  L.push('- Power Supply & Backup w każdym standardzie'+(c.oswOnOff+c.oswDim+c.ledCct+c.ledRgbw+c.dali>20?' (2 szt. — ponad 20 obwodów oświetlenia)':'')+'.');
- L.push('- Ogrzewanie: 1 strefa podłogówki na pomieszczenie, zawsze 2 głowice Loxone Tree na strefę (automatycznie).');
+ L.push('- Ogrzewanie: 1 strefa podłogówki na pomieszczenie, 2 głowice Loxone Tree na strefę (automatycznie).');
  if(o.tryb==='prosta'){
-  L.push('- Kontaktrony = okna + drzwi; rolety = liczba okien w pomieszczeniach z roletami.');
+  L.push('- Kontaktrony = okna + drzwi (każde okno swój); rolety per okno: 1x Nano 2 Relay Tree na każde okno z roletą. Klimatyzator per pomieszczenie: 1x AC Controller.');
   L.push('- Obwody oświetlenia i punkty gniazd wg typu i powierzchni pomieszczenia.');
-  L.push('- Audio i czujniki dymu wg standardu; czujniki zalania w pomieszczeniach mokrych od Standardu wzwyż.');
+  L.push('- Audio, klimatyzacja, zalanie i dym wg zaznaczeń przy pomieszczeniach (preset standardu, klient mógł zmienić).');
  }
  L.push('- Materiały, kable, zabezpieczenia i robocizna tak samo po obu stronach porównania; VAT 8%, widełki ±15%.');
  L.push('');
  L.push('== WYLICZONE ILOŚCI ==');
  L.push('- Strefy ogrzewania podłogowego: '+c.podlogowka+'; głowice Loxone Tree: '+w.glowice+' (2 na strefę'+(c.silowniki?' + '+c.silowniki+' grzejnikowe':'')+')');
  L.push('- Obwody oświetlenia: włącz/wyłącz '+c.oswOnOff+', ściemnialne '+c.oswDim+', DALI '+c.dali+', LED CCT '+c.ledCct+', LED RGBW '+c.ledRgbw);
- L.push('- Kontaktrony: '+c.kontaktrony+'; rolety: '+c.rolety+'; punkty gniazd: '+c.gniazda);
+ L.push('- Kontaktrony: '+c.kontaktrony+'; rolety: '+c.rolety+' (Nano 2 Relay Tree: '+c.nanoRelay+'); AC Controllery: '+c.klima+'; punkty gniazd: '+c.gniazda);
  L.push('- Panele: plastikowe Touch '+c.touch+', szklane Touch Pure '+c.touchPure+', szklane CO2 '+c.touchPureCo2+', Wall Display '+c.wallDisplay+', budziki '+c.budzik);
  L.push('- Czujniki: obecności '+c.obecnosc+', zalania '+c.zalanie+', dymu '+c.dym);
  L.push('- Audio: strefy '+c.audioStrefy+', głośniki dodatkowe '+c.glosniki);
@@ -357,37 +377,31 @@ const OPCJE_GLOBALNE=[
  ['intercom','Intercom przy furtce/bramie',1],['nfcFurtka','Klawiatura kodowa NFC przy furtce',1],
  ['nfcDrzwi','Klawiatura kodowa NFC przy drzwiach wejściowych',0],
  ['bramaGaraz','Sterowanie bramą garażową',1],['bramaWjazd','Sterowanie bramą wjazdową',1],
- ['klima','Sterowanie klimatyzacją (1 jednostka)',0],
  ['liczniki','Licznik energii',1],['wallbox','Ładowarka samochodu elektrycznego',0]
 ];
 const POLA_ZAAWANSOWANE=[
- ['Oświetlenie',[['oswOnOff','Grupy oświetlenia włącz/wyłącz',12],['oswDim','Grupy ściemnialne (fazowe)',4],['dali','Grupy oświetlenia DALI',0],['ledCct','Taśmy LED białe / CCT 24 V',3],['ledRgbw','Taśmy LED RGBW 24 V',0]]],
- ['Ogrzewanie',[['podlogowka','Strefy ogrzewania podłogowego (2 głowice Loxone na strefę — automatycznie)',8],['silowniki','Grzejniki z głowicą Loxone Tree',0],['pompaModbus','Integracja pompy ciepła (Modbus RS-485)',1]]],
- ['Bezpieczeństwo i alarm',[['zalanie','Czujniki zalania',2],['obecnosc','Czujniki obecności Loxone Tree',6],['dym','Czujniki dymu i ciepła',1],['kontaktrony','Kontaktrony okienne i drzwiowe',10],['elektrozawor','Główny elektrozawór wody',1],['syrena','Syrena alarmowa Loxone',1]]],
- ['Bramy, furtka, drzwi',[['bramaGaraz','Sterowanie bramą garażową',1],['bramaWjazd','Sterowanie bramą wjazdową',1],['intercom','Intercom Loxone przy furtce/bramie',1],['nfcFurtka','Klawiatura kodowa NFC (furtka)',1],['nfcDrzwi','Klawiatura kodowa NFC (drzwi wejściowe)',1]]],
- ['Wentylacja, klimatyzacja, pogoda',[['klima','Integracja klimatyzacji (za jednostkę)',0],['reku','Integracja rekuperacji (Modbus RS-485)',1],['pogoda','Stacja pogodowa Loxone',1]]],
- ['Zacienianie',[['rolety','Rolety / żaluzje / karnisze elektryczne',8]]],
+ ['Oświetlenie',[['oswOnOff','Grupy oświetlenia włącz/wyłącz',0],['oswDim','Grupy ściemnialne (fazowe)',0],['dali','Grupy oświetlenia DALI',0],['ledCct','Taśmy LED białe / CCT 24 V',0],['ledRgbw','Taśmy LED RGBW 24 V',0]]],
+ ['Ogrzewanie',[['podlogowka','Strefy ogrzewania podłogowego (2 głowice Loxone na strefę — automatycznie)',0],['silowniki','Grzejniki z głowicą Loxone Tree',0],['pompaModbus','Integracja pompy ciepła (Modbus RS-485)',0]]],
+ ['Bezpieczeństwo i alarm',[['zalanie','Czujniki zalania',0],['obecnosc','Czujniki obecności Loxone Tree',0],['dym','Czujniki dymu i ciepła',0],['kontaktrony','Kontaktrony okienne i drzwiowe',0],['elektrozawor','Główny elektrozawór wody',0],['syrena','Syrena alarmowa Loxone',0]]],
+ ['Bramy, furtka, drzwi',[['bramaGaraz','Sterowanie bramą garażową',0],['bramaWjazd','Sterowanie bramą wjazdową',0],['intercom','Intercom Loxone przy furtce/bramie',0],['nfcFurtka','Klawiatura kodowa NFC (furtka)',0],['nfcDrzwi','Klawiatura kodowa NFC (drzwi wejściowe)',0]]],
+ ['Wentylacja, klimatyzacja, pogoda',[['klima','AC Controllery Loxone (klimatyzatory, 1 na pomieszczenie)',0],['reku','Integracja rekuperacji (Modbus RS-485)',0],['pogoda','Stacja pogodowa Loxone',0]]],
+ ['Zacienianie',[['rolety','Rolety / żaluzje elektryczne (liczba okien z roletą)',0],['nanoRelay','Nano 2 Relay Tree (1 na każde okno z roletą)',0]]],
  ['Multimedia',[['audioStrefy','Strefy audio Loxone',0],['glosniki','Głośniki dodatkowe Client (ponad głośniki Master w strefach)',0]]],
- ['Sterowanie',[['touch','Touch Tree (plastikowy)',8],['touchPure','Touch Pure Tree (szklany)',2],['touchPureCo2','Touch Pure CO2 Tree (szklany, z czujnikiem CO2)',1],['wallDisplay','Wall Display 10" Loxone',0],['budzik','Budziki Touch Nightlight Air (przy łóżkach)',0],['przyciski','Przyciski tradycyjne podłączone do systemu',0]]],
- ['Energia i inne',[['gniazda','Punkty gniazd sieciowych',40],['wallbox','Ładowarka samochodu elektrycznego (Wallbox Loxone)',0],['liczniki','Liczniki energii',1],['nawadnianie','Strefy nawadniania ogrodu',0]]]
+ ['Sterowanie',[['touch','Touch Tree (plastikowy)',0],['touchPure','Touch Pure Tree (szklany)',0],['touchPureCo2','Touch Pure CO2 Tree (szklany, z czujnikiem CO2)',0],['wallDisplay','Wall Display 10" Loxone',0],['budzik','Budziki Touch Nightlight Air (przy łóżkach)',0],['przyciski','Przyciski tradycyjne podłączone do systemu',0]]],
+ ['Energia i inne',[['gniazda','Punkty gniazd sieciowych',0],['wallbox','Ładowarka samochodu elektrycznego (Wallbox Loxone)',0],['liczniki','Liczniki energii',0],['nawadnianie','Strefy nawadniania ogrodu',0]]]
 ];
 let pomieszczenia=[
- {typ:'kuchnia',powierzchnia:15,okna:2,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false},
- {typ:'salon',powierzchnia:30,okna:3,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:true},
- {typ:'sypialnia',powierzchnia:14,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:false,touch:true,audio:false},
- {typ:'sypialnia',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:false,touch:true,audio:false},
- {typ:'lazienka',powierzchnia:8,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false}
+ {typ:'kuchnia',powierzchnia:15,okna:2,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false,klima:false,zalanie:false,dym:false},
+ {typ:'salon',powierzchnia:30,okna:3,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:true,klima:false,zalanie:false,dym:false},
+ {typ:'sypialnia',powierzchnia:14,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false,klima:false,zalanie:false,dym:false},
+ {typ:'sypialnia',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false,klima:false,zalanie:false,dym:false},
+ {typ:'lazienka',powierzchnia:8,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false,klima:false,zalanie:false,dym:false}
 ];
 function panelNazwa(p){
  const t=TYPY[p.typ]||TYPY.inne;
- if(standard==='podstawowy')return 'Panel Touch plastikowy (zawsze)';
- if(standard==='standard')return t.techniczne?'Panel Touch plastikowy (zawsze)':'Panel Touch Pure szklany (zawsze)';
- return (p.typ==='salon'||p.typ==='sypialnia')?'Panel Touch Pure CO2 szklany (zawsze)':'Panel Touch Pure szklany (zawsze)';
-}
-function audioWlaczone(p,i){
- if(standard==='podstawowy')return false;
- if(standard==='standard')return p.typ==='salon'||p.typ==='kuchnia';
- return p.typ==='salon'||p.typ==='kuchnia'||p.typ==='lazienka'||(p.typ==='sypialnia'&&pomieszczenia.findIndex(x=>x.typ==='sypialnia')===i);
+ if(standard==='podstawowy')return 'Panel Touch plastikowy';
+ if(standard==='standard')return t.techniczne?'Panel Touch plastikowy':'Panel Touch Pure szklany';
+ return (p.typ==='salon'||p.typ==='sypialnia')?'Panel Touch Pure CO2 szklany':'Panel Touch Pure szklany';
 }
 function rysujPomieszczenia(){
  const kont=document.getElementById('listaPomieszczen'); kont.innerHTML='';
@@ -403,11 +417,8 @@ function rysujPomieszczenia(){
     <label>Liczba drzwi<input type="number" min="0" value="${p.drzwi}" data-i="${i}" data-pole="drzwi"></label>
    </div>
    <div class="opcje">
-    ${[['podlogowka','Ogrzewanie podłogowe'],['rolety','Rolety elektryczne']]
+    ${[['podlogowka','Ogrzewanie podłogowe'],['rolety','Rolety elektryczne (per okno)'],['touch',panelNazwa(p)],['obecnosc','Czujnik obecności'],['audio','Audio'],['klima','Klimatyzator (AC Controller)'],['zalanie','Czujnik zalania'],['dym','Czujnik dymu']]
       .map(([k,n])=>`<label><input type="checkbox" data-i="${i}" data-pole="${k}"${p[k]?' checked':''}> ${n}</label>`).join('')}
-    <label title="W każdym standardzie"><input type="checkbox" checked disabled> ${panelNazwa(p)}</label>
-    <label title="W każdym standardzie"><input type="checkbox" checked disabled> Czujnik obecności (zawsze)</label>
-    <label title="Wynika ze standardu domu"><input type="checkbox" ${audioWlaczone(p,i)?'checked':''} disabled> Audio (wg standardu)</label>
    </div>`;
   kont.appendChild(div);
  });
@@ -444,12 +455,12 @@ function odswiez(){
  const w=oblicz(konfiguracja()); const c=w.c;
  if(tryb==='prosta'){
   const opisStd={podstawowy:'<b>Standard: Podstawowy</b> — plastikowe panele Touch wszędzie; bez syreny, stacji pogodowej, intercomu, klimatyzacji, dymu, zalania i audio. ',
-   standard:'<b>Standard: Standard</b> — szklane Touch Pure w pomieszczeniach głównych, plastikowe w technicznych; zalanie, syrena, audio 1–2 strefy, 1 czujnik dymu. ',
-   premium:'<b>Standard: Premium</b> — szklane Touch Pure wszędzie (CO2 w salonie i sypialniach), 2× Wall Display, budzik w każdej sypialni, audio salon/kuchnia/łazienki/sypialnia, pogoda, 3 czujniki dymu, intercom, NFC furtka+drzwi, klimatyzacja, elektrozawór. '}[standard];
+   standard:'<b>Standard: Standard</b> — szklane Touch Pure w pomieszczeniach głównych, plastikowe w technicznych; zalanie, syrena, audio w salonie i kuchni, klimatyzatory w salonie i sypialniach, 1 czujnik dymu. ',
+   premium:'<b>Standard: Premium</b> — szklane Touch Pure wszędzie (CO2 w salonie i sypialniach), 2× Wall Display, budzik w każdej sypialni, audio salon/kuchnia/łazienki/sypialnia, pogoda, 3 czujniki dymu, intercom, NFC furtka+drzwi, klimatyzatory w pomieszczeniach mieszkalnych, elektrozawór. '}[standard];
   document.getElementById('podsumowanieZalozen').innerHTML=opisStd+
    `Pomieszczeń: <b>${pomieszczenia.length}</b> · stref ogrzewania podłogowego: <b>${c.podlogowka}</b> (głowic Loxone Tree: <b>${w.glowice}</b>, po 2 na strefę) · `+
    `obwodów oświetlenia: <b>${c.oswOnOff+c.oswDim+c.ledCct+c.ledRgbw}</b> (włącz/wyłącz ${c.oswOnOff}, ściemnialnych ${c.oswDim}, LED ${c.ledCct+c.ledRgbw}) · `+
-   `kontaktronów: <b>${c.kontaktrony}</b> · rolet: <b>${c.rolety}</b> · paneli: <b>${c.touch+c.touchPure+c.touchPureCo2}</b> (plastikowych ${c.touch}, szklanych ${c.touchPure}, szklanych CO2 ${c.touchPureCo2})`+(c.wallDisplay?` · Wall Display: <b>${c.wallDisplay}</b>`:'')+(c.budzik?` · budzików: <b>${c.budzik}</b>`:'')+` · czujników obecności: <b>${c.obecnosc}</b> · `+
+   `kontaktronów: <b>${c.kontaktrony}</b> · rolet: <b>${c.rolety}</b> (Nano 2 Relay Tree: <b>${c.nanoRelay}</b>) · klimatyzatorów (AC Controller): <b>${c.klima}</b> · paneli: <b>${c.touch+c.touchPure+c.touchPureCo2}</b> (plastikowych ${c.touch}, szklanych ${c.touchPure}, szklanych CO2 ${c.touchPureCo2})`+(c.wallDisplay?` · Wall Display: <b>${c.wallDisplay}</b>`:'')+(c.budzik?` · budzików: <b>${c.budzik}</b>`:'')+` · czujników obecności: <b>${c.obecnosc}</b> · `+
    `stref audio: <b>${c.audioStrefy}</b> · czujników zalania: <b>${c.zalanie}</b> · punktów gniazd: <b>${c.gniazda}</b>.`;
  }
  const wiersze=(lista)=>lista.map(p=>`<tr><td>${p.n} × ${p.i}</td><td class="r">${zl(p.i*p.c*VAT)}</td></tr>`).join('')
@@ -477,7 +488,7 @@ document.getElementById('wyborZaawansowana').addEventListener('click',()=>ustawT
 document.getElementById('kafelStart').addEventListener('click',()=>{
  document.getElementById('kalkulator').scrollIntoView({behavior:'smooth'});});
 document.getElementById('dodajPomieszczenie').addEventListener('click',()=>{
- pomieszczenia.push({typ:'pokoj',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:false,touch:true,audio:false});
+ pomieszczenia.push({typ:'pokoj',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false,klima:false,zalanie:false,dym:false});
  rysujPomieszczenia(); odswiez();
 });
 const WYSYLKA_PRAWDZIWA=true; // Formspree mgobyqkb
@@ -519,9 +530,9 @@ document.getElementById('wyslij').addEventListener('click',async ()=>{
  }
 });
 const USTAWIENIA_STANDARD={
- podstawowy:{syrena:0,pogoda:0,intercom:0,nfcFurtka:0,nfcDrzwi:0,klima:0,elektrozawor:0},
- standard:  {syrena:1,pogoda:0,intercom:0,nfcFurtka:0,nfcDrzwi:0,klima:0,elektrozawor:0},
- premium:   {syrena:1,pogoda:1,intercom:1,nfcFurtka:1,nfcDrzwi:1,klima:1,elektrozawor:1}
+ podstawowy:{syrena:0,pogoda:0,intercom:0,nfcFurtka:0,nfcDrzwi:0,elektrozawor:0},
+ standard:  {syrena:1,pogoda:0,intercom:0,nfcFurtka:0,nfcDrzwi:0,elektrozawor:0},
+ premium:   {syrena:1,pogoda:1,intercom:1,nfcFurtka:1,nfcDrzwi:1,elektrozawor:1}
 };
 function ustawStandard(s){
  standard=s;
@@ -529,21 +540,7 @@ function ustawStandard(s){
   document.getElementById('std'+n).classList.toggle('aktywna',n.toLowerCase()===s));
  const u=USTAWIENIA_STANDARD[s];
  Object.entries(u).forEach(([k,v])=>{const el=document.getElementById('glob_'+k);if(el)el.checked=!!v;});
- // Zaawansowana: wartości startowe wg standardu, klient może ręcznie zmieniać
- const tech=pomieszczenia.filter(p=>TYPY[p.typ]&&TYPY[p.typ].techniczne).length;
- const co2=pomieszczenia.filter(p=>p.typ==='salon'||p.typ==='sypialnia').length;
- const adv={...u,obecnosc:pomieszczenia.length,
-  touch:s==='podstawowy'?pomieszczenia.length:(s==='standard'?tech:0),
-  touchPure:s==='standard'?pomieszczenia.length-tech:(s==='premium'?pomieszczenia.length-co2:0),
-  touchPureCo2:s==='premium'?co2:0,
-  wallDisplay:s==='premium'?2:0,
-  budzik:s==='premium'?pomieszczenia.filter(p=>p.typ==='sypialnia').length:0,
-  zalanie:s==='podstawowy'?0:pomieszczenia.filter(p=>TYPY[p.typ]&&TYPY[p.typ].mokre).length,
-  dym:s==='podstawowy'?0:(s==='standard'?1:3),
-  audioStrefy:s==='podstawowy'?0:(s==='standard'?Math.min(2,pomieszczenia.filter(p=>p.typ==='salon'||p.typ==='kuchnia').length)
-    :pomieszczenia.filter(p=>['salon','kuchnia','lazienka'].includes(p.typ)).length+Math.min(1,pomieszczenia.filter(p=>p.typ==='sypialnia').length)),
-  glosniki:s==='standard'?1:(s==='premium'?2:0)};
- Object.entries(adv).forEach(([k,v])=>{const el=document.getElementById('adv_'+k);if(el)el.value=v;});
+ presetPomieszczen(s); // propozycja per pomieszczenie; klient może potem wszystko zmienić. Zaawansowana startuje od 0 i standard jej nie nadpisuje.
  document.getElementById('wyniki').style.display='none';
  rysujPomieszczenia(); odswiez();
 }
