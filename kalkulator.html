@@ -80,7 +80,7 @@ function przelicz(){
  const obwodyOsw=$('oswOnOff')+$('oswDim')+led+$('dali'); const zasilacze=obwodyOsw>20?2:1;
  dodaj('Power Supply & Backup Loxone',zasilacze,CENY.zasilacz);
  const moduly=pozycje.reduce((s,p)=>s+p.i*p.c,0);
- const punkty=[...document.querySelectorAll('input[type=number]')].reduce((s,el)=>s+(parseInt(el.value)||0),0);
+ const punkty=[...document.querySelectorAll('input[type=number]')].reduce((s,el)=>s+Math.max(0,parseInt(el.value)||0),0);
  const materialy=MATERIAŁY_BAZA+punkty*MATERIAŁY_PUNKT;
  const robocizna=ROBOCIZNA_BAZA+punkty*ROBOCIZNA_PUNKT;
  const brutto=(moduly+materialy+robocizna)*VAT;
@@ -136,7 +136,10 @@ document.getElementById('wyslij').addEventListener('click',()=>{
  const imie=document.getElementById('klientImie').value.trim();
  const email=document.getElementById('klientEmail').value.trim();
  const tel=document.getElementById('klientTelefon').value.trim();
- if(!imie||(!email&&!tel)){alert('Podaj imię oraz e-mail lub telefon, żeby zobaczyć wycenę.');return;}
+ const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+ const telOk=tel.replace(/\D/g,'').length>=9;
+ if(!imie||(!emailOk&&!telOk)){alert('Podaj imię oraz poprawny e-mail lub numer telefonu (min. 9 cyfr), żeby zobaczyć wycenę.');return;}
+ const przycisk=document.getElementById('wyslij'); if(przycisk.disabled)return; przycisk.disabled=true; przycisk.textContent='Wysyłam…';
  const dane=new FormData();
  dane.append('Imię i nazwisko',imie); dane.append('E-mail',email); dane.append('Telefon',tel);
  dane.append('_subject','Porównywarka Loxone — zapytanie ze strony');
@@ -146,9 +149,13 @@ document.getElementById('wyslij').addEventListener('click',()=>{
  });
  dane.append('Wycena Loxone',document.getElementById('wynik').textContent);
  dane.append('Wycena instalacja zwykła',document.getElementById('wynikZwykla').textContent);
- fetch('https://formspree.io/f/mgobyqkb',{method:'POST',body:dane,headers:{'Accept':'application/json'}}).catch(()=>{});
- document.getElementById('wyniki').style.display='block';
- document.getElementById('wyniki').scrollIntoView({behavior:'smooth'});
+ fetch('https://formspree.io/f/mgobyqkb',{method:'POST',body:dane,headers:{'Accept':'application/json'}})
+  .then(r=>{ if(!r.ok) throw new Error('send failed');
+    document.getElementById('wyniki').style.display='block';
+    document.getElementById('wyniki').scrollIntoView({behavior:'smooth'});
+  })
+  .catch(()=>{ przycisk.disabled=false; przycisk.textContent='Wyślij i zobacz wycenę';
+    alert('Nie udało się wysłać konfiguracji. Sprawdź połączenie i spróbuj jeszcze raz — albo zadzwoń: 535 150 597.'); });
 });
 przelicz();
 </script>
