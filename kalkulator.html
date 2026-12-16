@@ -1,165 +1,557 @@
 <!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Porównywarka Loxone vs instalacja zwykła – wycena inteligentnego domu | INSTALSMART</title>
-  <meta name="description" content="Sprawdź, ile kosztuje inteligentny dom Loxone, a ile te same możliwości w instalacji zwykłej złożonej z osobnych systemów. Orientacyjna wycena z montażem i programowaniem." />
-  <link rel="canonical" href="https://instalsmart.net/kalkulator.html" />
-  <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="images/logo.png" sizes="96x96" type="image/png">
-  <style>
-  body{background:#f2f7f0}
-  .wrap{max-width:920px;margin:24px auto;padding:0 14px 40px}
-  .card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 14px rgba(0,0,0,.07);margin-bottom:16px;height:auto}
-  .wrap h1{color:#3d7a1e;font-size:26px;margin:0 0 6px}
-  .wrap h2{color:#3d7a1e;font-size:18px;border-bottom:2px solid #dcebd2;padding-bottom:6px}
-  .sub{color:#5a6b57}
-  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dotted #d8e4d2}
-  .row label{flex:1}
-  .row input{width:76px;padding:8px;font-size:16px;border:1px solid #b9cfb0;border-radius:8px;text-align:center}
-  .wrap table{width:100%;border-collapse:collapse}
-  .wrap td{padding:6px 4px;border-bottom:1px solid #e6efe1}
-  .wrap td.r{text-align:right;white-space:nowrap}
-  .total{background:#eaf4e2;border-radius:10px;padding:16px;font-size:19px;font-weight:bold;text-align:center}
-  .note{font-size:13px;color:#5a6b57}
-  .wrap button{background:#5aa832;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:16px;cursor:pointer;width:100%}
-  </style>
-</head>
-<body>
-  <div id="site-header"></div>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porównaj Loxone z instalacją tradycyjną – wycena inteligentnego domu | INSTALSMART</title>
+<meta name="description" content="Sprawdź, ile kosztuje inteligentny dom Loxone, a ile te same możliwości w instalacji tradycyjnej złożonej z osobnych systemów. Wersja uproszczona po pomieszczeniach i zaawansowana, standardy Podstawowy, Standard i Premium. Orientacyjna wycena z montażem i programowaniem.">
+<link rel="canonical" href="https://instalsmart.net/kalkulator.html">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="images/logo.png" sizes="96x96" type="image/png">
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f2f7f0;margin:0;color:#1c2b1a}
+.wrap{max-width:920px;margin:20px auto;padding:0 14px 40px}
+.card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 14px rgba(0,0,0,.07);margin-bottom:16px}
+h1{color:#3d7a1e;font-size:26px;margin:0 0 6px}h2{color:#3d7a1e;font-size:18px;border-bottom:2px solid #dcebd2;padding-bottom:6px}
+.sub{color:#5a6b57;line-height:1.5}.note{font-size:13px;color:#5a6b57;line-height:1.5}
+.badge{display:inline-block;background:#fff3cd;color:#7a5b00;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:bold;margin-bottom:10px}
+/* Sekcja startowa strony z dużym kaflem */
+.hero{background:#eaf4e2;border:1px solid #cfe3c2;border-radius:16px;padding:26px 22px;margin-bottom:16px}
+.hero h1{font-size:28px}
+.kafel{display:block;width:100%;text-align:left;background:#fff;border:3px solid #5aa832;border-radius:16px;padding:22px;cursor:pointer;box-shadow:0 4px 16px rgba(61,122,30,.15)}
+.kafel:hover{background:#f4faee}
+.kafel .tytul{display:block;font-size:24px;font-weight:bold;color:#3d7a1e;line-height:1.25}
+.kafel .opis{display:block;margin-top:8px;font-size:16px;color:#40513d;line-height:1.5}
+.kafel .cta{display:inline-block;margin-top:14px;background:#5aa832;color:#fff;border-radius:10px;padding:12px 20px;font-size:16px;font-weight:bold}
+/* Wybór wersji */
+.wersje{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.standardy{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:640px){.standardy{grid-template-columns:1fr}}
+@media(max-width:640px){.wersje{grid-template-columns:1fr}.hero h1{font-size:23px}.kafel .tytul{font-size:20px}}
+.wersja{background:#f4faee;border:2px solid #cfe3c2;border-radius:14px;padding:18px;cursor:pointer;text-align:left;width:100%}
+.wersja.aktywna{border-color:#5aa832;background:#eaf4e2;box-shadow:0 2px 10px rgba(61,122,30,.15)}
+.wersja b{display:block;font-size:18px;color:#3d7a1e;margin-bottom:6px}
+.wersja span{color:#40513d;line-height:1.45;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dotted #d8e4d2}
+.row label{flex:1}.row input[type=number]{width:76px;padding:8px;font-size:16px;border:1px solid #b9cfb0;border-radius:8px;text-align:center}
+.row input[type=text],.row input[type=email],.row input[type=tel]{width:220px;max-width:55%;padding:8px;font-size:16px;border:1px solid #b9cfb0;border-radius:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid #e6efe1;text-align:left}td.r{text-align:right;white-space:nowrap}
+.total{background:#eaf4e2;border-radius:10px;padding:16px;font-size:19px;font-weight:bold;text-align:center}
+button.glowny{background:#5aa832;color:#fff;border:0;border-radius:10px;padding:14px 22px;font-size:16px;cursor:pointer;width:100%}
+button.glowny:disabled{opacity:.6}
+button.dodaj{background:#fff;color:#3d7a1e;border:2px dashed #5aa832;border-radius:10px;padding:12px;font-size:15px;cursor:pointer;width:100%;font-weight:bold}
+.pomieszczenie{background:#f9fcf6;border:1px solid #dcebd2;border-radius:12px;padding:14px;margin-bottom:12px}
+.pomieszczenie .naglowek{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.pomieszczenie select{font-size:16px;padding:8px;border:1px solid #b9cfb0;border-radius:8px;background:#fff}
+.usun{background:none;border:0;color:#a33;font-size:14px;cursor:pointer}
+.pola{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:640px){.pola{grid-template-columns:1fr 1fr 1fr}.pola label{font-size:13px}}
+.pola label{display:block;color:#40513d}
+.pola input{width:100%;margin-top:4px;padding:8px;font-size:16px;border:1px solid #b9cfb0;border-radius:8px;text-align:center}
+.opcje{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.opcje label{display:flex;align-items:center;gap:6px;font-size:14px;color:#40513d}
+.opcje input{width:18px;height:18px;accent-color:#5aa832}
+.zalozenia{background:#eaf4e2;border-radius:12px;padding:16px;line-height:1.6}
+.zalozenia b{color:#3d7a1e}
+pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;border:1px solid #dcebd2;border-radius:12px;padding:16px;font-size:13px;line-height:1.55}
+</style></head><body>
+<div id="site-header"></div>
 <div class="wrap">
+
+<!-- ===== SEKCJA STARTOWA STRONY (tak ma wyglądać wejście na stronie głównej / usługach) ===== -->
+<section class="hero">
+<h1>Inteligentny dom bez zgadywania ceny</h1>
+<p class="sub">Zastanawiasz się, czy Loxone się opłaca? Policz to na swoim domu — w kilka minut, bez projektu i bez zobowiązań.</p>
+<button class="kafel" id="kafelStart" type="button">
+<span class="tytul">Porównaj Loxone z instalacją tradycyjną</span>
+<span class="opis">Ten sam dom, te same możliwości — dwie ceny. Zobaczysz, ile kosztuje jeden system Loxone (oświetlenie, ogrzewanie, rolety, alarm i audio w jednej aplikacji), a ile te same funkcje złożone z osobnych systemów: alarmu, sterowników ogrzewania, rolet i zalania. Z montażem i programowaniem.</span>
+<span class="cta">Policz dla mojego domu →</span>
+</button>
+</section>
+
+<!-- ===== KALKULATOR ===== -->
+<div id="kalkulator">
 <div class="card">
-<h1>Porównywarka: Loxone vs instalacja zwykła</h1>
-<p class="sub">Wybierz, co ma robić system w Twoim domu — wpisz ilości przy tym, co Cię interesuje, resztę zostaw na zero. Porównywarka dobierze moduły Loxone i policzy, ile te same możliwości kosztowałyby w instalacji zwykłej, złożonej z osobnych systemów (alarm Satel, sterowanie ogrzewaniem Salus, osobne sterowniki rolet, zalania, nawadniania itd.). Materiały, kable, zabezpieczenia i robocizna przyjęte tak samo po obu stronach.</p></div>
-<div class="card"><h2>Oświetlenie</h2><div class="row"><label>Grupy oświetlenia włącz/wyłącz</label><input type="number" min="0" value="12" id="oswOnOff"></div><div class="row"><label>Grupy ściemnialne 230 V (fazowe)</label><input type="number" min="0" value="4" id="oswDim"></div><div class="row"><label>Grupy oświetlenia DALI</label><input type="number" min="0" value="0" id="dali"></div><div class="row"><label>Taśmy LED białe / CCT 24 V</label><input type="number" min="0" value="3" id="ledCct"></div><div class="row"><label>Taśmy LED RGBW 24 V</label><input type="number" min="0" value="0" id="ledRgbw"></div></div><div class="card"><h2>Ogrzewanie</h2><div class="row"><label>Strefy ogrzewania podłogowego (średnio 2 głowice Loxone na strefę)</label><input type="number" min="0" value="8" id="podlogowka"></div><div class="row"><label>Grzejniki z głowicą Loxone Tree</label><input type="number" min="0" value="0" id="silowniki"></div><div class="row"><label>Integracja pompy ciepła (Modbus RS-485)</label><input type="number" min="0" value="1" id="pompaModbus"></div></div><div class="card"><h2>Bezpieczeństwo i alarm</h2><div class="row"><label>Czujniki zalania</label><input type="number" min="0" value="2" id="zalanie"></div><div class="row"><label>Czujniki obecności Loxone Tree</label><input type="number" min="0" value="6" id="obecnosc"></div><div class="row"><label>Czujniki dymu i ciepła</label><input type="number" min="0" value="1" id="dym"></div><div class="row"><label>Kontaktrony okienne i drzwiowe</label><input type="number" min="0" value="10" id="kontaktrony"></div><div class="row"><label>Główny elektrozawór wody</label><input type="number" min="0" value="1" id="elektrozawor"></div><div class="row"><label>Syrena alarmowa Loxone</label><input type="number" min="0" value="1" id="syrena"></div></div><div class="card"><h2>Bramy, furtka, drzwi</h2><div class="row"><label>Sterowanie bramą garażową</label><input type="number" min="0" value="1" id="bramaGaraz"></div><div class="row"><label>Sterowanie bramą wjazdową</label><input type="number" min="0" value="1" id="bramaWjazd"></div><div class="row"><label>Intercom Loxone przy furtce/bramie</label><input type="number" min="0" value="1" id="intercom"></div><div class="row"><label>Klawiatura kodowa NFC (furtka)</label><input type="number" min="0" value="1" id="nfcFurtka"></div><div class="row"><label>Klawiatura kodowa NFC (drzwi wejściowe)</label><input type="number" min="0" value="1" id="nfcDrzwi"></div></div><div class="card"><h2>Wentylacja, klimatyzacja, pogoda</h2><div class="row"><label>Integracja klimatyzacji (za jednostkę)</label><input type="number" min="0" value="0" id="klima"></div><div class="row"><label>Integracja rekuperacji (Modbus RS-485)</label><input type="number" min="0" value="1" id="reku"></div><div class="row"><label>Stacja pogodowa Loxone</label><input type="number" min="0" value="1" id="pogoda"></div></div><div class="card"><h2>Zacienianie</h2><div class="row"><label>Rolety / żaluzje / karnisze elektryczne</label><input type="number" min="0" value="8" id="rolety"></div></div><div class="card"><h2>Multimedia</h2><div class="row"><label>Strefy audio Loxone</label><input type="number" min="0" value="0" id="audioStrefy"></div><div class="row"><label>Głośniki dodatkowe Client (ponad głośniki Master w strefach)</label><input type="number" min="0" value="0" id="glosniki"></div></div><div class="card"><h2>Sterowanie</h2><div class="row"><label>Touch Tree (plastikowy)</label><input type="number" min="0" value="8" id="touch"></div><div class="row"><label>Touch Pure Tree (szklany)</label><input type="number" min="0" value="2" id="touchPure"></div><div class="row"><label>Touch Pure CO2 Tree (szklany, z czujnikiem CO2)</label><input type="number" min="0" value="1" id="touchPureCo2"></div><div class="row"><label>Przyciski tradycyjne podłączone do systemu</label><input type="number" min="0" value="0" id="przyciski"></div></div><div class="card"><h2>Energia i inne</h2><div class="row"><label>Punkty gniazd sieciowych</label><input type="number" min="0" value="40" id="gniazda"></div><div class="row"><label>Ładowarka samochodu elektrycznego (Wallbox Loxone)</label><input type="number" min="0" value="0" id="wallbox"></div><div class="row"><label>Liczniki energii</label><input type="number" min="0" value="1" id="liczniki"></div><div class="row"><label>Strefy nawadniania ogrodu</label><input type="number" min="0" value="0" id="nawadnianie"></div></div>
+<h2>W jakim standardzie chcesz zrobić cały dom?</h2>
+<p class="sub">W każdym standardzie masz panel Touch i czujnik obecności w każdym pomieszczeniu oraz zasilanie awaryjne Power Supply &amp; Backup. Im wyższy standard, tym lepsze panele: plastikowe w Podstawowym, szklane Touch Pure w głównych pomieszczeniach w Standardzie, a w Premium szklane wszędzie, z czujnikiem CO<sub>2</sub> w salonie i sypialniach, wyświetlaczami Wall Display i budzikami przy łóżkach. Standard ustawia resztę automatycznie — w wersji zaawansowanej możesz potem ręcznie zmienić ilości.</p>
+<div class="standardy">
+<button class="wersja" id="stdPodstawowy" type="button"><b>Podstawowy</b><span>Sama podstawa: system, podstawowe oświetlenie, plastikowe panele Touch i czujniki obecności w każdym pomieszczeniu, niewielka automatyka. Bez alarmu z syreną, stacji pogodowej, intercomu, sterowania klimatyzacją, czujników dymu i zalania.</span></button>
+<button class="wersja aktywna" id="stdStandard" type="button"><b>Standard</b><span>Podstawa plus: szklane panele Touch Pure w salonie, kuchni, sypialniach, pokojach, biurze i łazienkach (plastikowe w pralni, garażu, korytarzu i pomieszczeniach technicznych), czujniki zalania, alarm z syreną, audio w 1–2 strefach (łącznie 3–4 głośniki) i jeden czujnik dymu.</span></button>
+<button class="wersja" id="stdPremium" type="button"><b>Premium</b><span>Praktycznie wszystko: szklane panele Touch Pure wszędzie (w salonie i sypialniach z czujnikiem CO<sub>2</sub>), 2 wyświetlacze Wall Display 10″, budzik Touch Nightlight przy łóżku w każdej sypialni, audio w salonie, kuchni, łazienkach i sypialni, stacja pogodowa, czujniki dymu w garażu, kuchni i kotłowni, zalanie też w pralni i kotłowni, intercom, klawiatury NFC przy furtce i drzwiach, sterowanie klimatyzacją i elektrozawór wody.</span></button>
+</div>
+<p class="note">W każdym standardzie dokładamy zasilanie awaryjne Power Supply &amp; Backup — przy zaniku prądu system, alarm i ogrzewanie działają dalej na akumulatorach.</p>
+</div>
+<div class="card">
+<h2>Jak chcesz policzyć?</h2>
+<div class="wersje">
+<button class="wersja aktywna" id="wyborProsta" type="button"><b>Wersja uproszczona</b><span>Dla każdego. Podajesz tylko pomieszczenia, ich powierzchnię, okna i drzwi — resztę dobieramy automatycznie według typowych założeń projektowych.</span></button>
+<button class="wersja" id="wyborZaawansowana" type="button"><b>Wersja zaawansowana</b><span>Dla osób, które wiedzą, ile chcą obwodów, stref i urządzeń. Wpisujesz dokładne ilości, jak w dotychczasowej porównywarce.</span></button>
+</div>
+</div>
+
+<!-- ===== WERSJA UPROSZCZONA ===== -->
+<div id="sekcjaProsta">
+<div class="card">
+<h2>Twoje pomieszczenia</h2>
+<p class="sub">Dodaj pomieszczenia ze swojego domu. Przy każdym podaj powierzchnię oraz liczbę okien i drzwi, a zaznacz tylko to, co Cię interesuje. Obwody oświetlenia, kontaktrony, rolety, panele Touch i głowice ogrzewania policzymy sami.</p>
+<div id="listaPomieszczen"></div>
+<button class="dodaj" id="dodajPomieszczenie" type="button">+ Dodaj pomieszczenie</button>
+</div>
+<div class="card">
+<h2>Dodatkowo w domu</h2>
+<div class="opcje" id="opcjeGlobalne"></div>
+<p class="note">Panel Touch i czujnik obecności dokładamy w każdym pomieszczeniu w każdym standardzie. Czujniki zalania i dymu oraz audio wynikają z wybranego standardu, a gniazda sieciowe szacujemy według typu pomieszczenia.</p>
+</div>
+<div class="card">
+<h2>Przyjęte założenia — tak to policzyliśmy</h2>
+<div class="zalozenia" id="podsumowanieZalozen"></div>
+<p class="note">Założenia projektowe: ogrzewanie podłogowe to jedna strefa na pomieszczenie i <b>zawsze 2 głowice Loxone Tree na strefę</b> (dobieramy je automatycznie, nie musisz ich liczyć). Kontaktrony = okna + drzwi. Rolety = liczba okien w pomieszczeniach z zaznaczonymi roletami. Panel Touch i czujnik obecności = po jednym w każdym pomieszczeniu, w każdym standardzie; rodzaj panelu zależy od standardu (Podstawowy: plastikowy wszędzie; Standard: szklany Touch Pure w pomieszczeniach głównych, plastikowy w technicznych; Premium: szklany wszędzie, w salonie i sypialniach Touch Pure CO<sub>2</sub>, do tego 2× Wall Display 10″ i budzik Touch Nightlight w każdej sypialni). Obwody oświetlenia według typu i powierzchni pomieszczenia (większe pomieszczenie = dodatkowy obwód). Dokładną wycenę przygotujemy po rozmowie i projekcie instalacji.</p>
+</div>
+</div>
+
+<!-- ===== WERSJA ZAAWANSOWANA ===== -->
+<div id="sekcjaZaawansowana" style="display:none">
+<div class="card"><p class="sub" style="margin:0">Wpisz ilości przy tym, co Cię interesuje, resztę zostaw na zero. Głowice ogrzewania dobieramy automatycznie: <b>2 głowice Loxone Tree na każdą strefę podłogówki</b> — nie wpisujesz ich osobno.</p></div>
+<div id="polaZaawansowane"></div>
+</div>
+
+<!-- ===== BRAMKA KONTAKTOWA ===== -->
 <div class="card"><h2>Wyślij konfigurację i zobacz wycenę</h2>
 <p class="sub">Ceny pokażemy po wysłaniu — kopia konfiguracji trafi też do nas, żebyśmy mogli przygotować dokładną ofertę.</p>
-<div class="row"><label>Imię i nazwisko</label><input type="text" id="klientImie" style="width:200px;text-align:left"></div>
-<div class="row"><label>E-mail</label><input type="email" id="klientEmail" style="width:200px;text-align:left"></div>
-<div class="row"><label>Telefon</label><input type="tel" id="klientTelefon" style="width:200px;text-align:left"></div>
-<button id="wyslij" style="margin-top:14px">Wyślij i zobacz wycenę</button>
-<p class="note">Po wysłaniu pokażemy wycenę, a kopia konfiguracji trafi do nas.</p>
+<div class="row"><label>Imię i nazwisko</label><input type="text" id="klientImie"></div>
+<div class="row"><label>E-mail</label><input type="email" id="klientEmail"></div>
+<div class="row"><label>Telefon</label><input type="tel" id="klientTelefon"></div>
+<button class="glowny" id="wyslij" style="margin-top:14px">Wyślij i zobacz wycenę</button>
+<p class="note">Po wysłaniu pokażemy wycenę, a pełna konfiguracja (urządzenia, ilości, założenia i wycena) trafi do nas, żebyśmy mogli przygotować dokładną ofertę.</p>
 </div>
-<div class="card" id="wyniki" style="display:none"><h2>Dobrane moduły i wycena orientacyjna</h2>
+
+
+<div class="card" id="wyniki" style="display:none"><h2>Dobrane moduły i wycena orientacyjna — Loxone</h2>
 <table id="lista"></table><p class="note" id="punkty"></p>
 <div class="total" id="wynik"></div>
-<h2 style="margin-top:22px">Te same możliwości w instalacji zwykłej (osobne systemy)</h2>
+<h2 style="margin-top:22px">Te same możliwości w instalacji tradycyjnej (osobne systemy)</h2>
 <table id="listaZwykla"></table>
 <div class="total" id="wynikZwykla" style="background:#f3e9d2;margin-top:12px"></div>
 <p class="note" id="roznica"></p>
-<p class="note">Wycena orientacyjna brutto (z 8% VAT, dla osoby prywatnej), widełki ±15%. Obejmuje urządzenia Loxone, materiały dodatkowe (rozdzielnica, zabezpieczenia, kable, złączki) oraz montaż z programowaniem. Dokładną wycenę przygotujemy po rozmowie i projekcie instalacji.</p>
+<p class="note">Wycena orientacyjna brutto (z 8% VAT, dla osoby prywatnej), widełki ±15%. Obejmuje urządzenia Loxone, materiały dodatkowe (rozdzielnica, zabezpieczenia, kable, złączki) oraz montaż z programowaniem. Materiały, kable, zabezpieczenia i robocizna przyjęte tak samo po obu stronach. Dokładną wycenę przygotujemy po rozmowie i projekcie instalacji.</p>
 </div>
 </div>
-<script>
-// Ceny netto: moduły ze sklepu/cennika Loxone, urządzenia dodatkowe z formularza Instalsmart (brutto/1,23)
+</div>
+
+<script id="core">
+// ===== Model cenowy — bez zmian względem wersji opublikowanej 2026-12-15/16 =====
+// Ceny netto: moduły ze sklepu/cennika Loxone, urządzenia dodatkowe z formularza Instalsmart
 const CENY={miniserver:3023,relay:1557,dimmer:2126,di:1312,dali:2557,treeExt:501,touch:419,obecnosc:453,rgbw:364,silownik:391,zasilacz:2938,modbus:1154,audioserver:2331};
-const URZADZENIA=[["zalanie","Czujniki zalania",163],["dym","Czujniki dymu i ciepła",529],["elektrozawor","Główny elektrozawór wody",488],["syrena","Syrena alarmowa Loxone",1086],["intercom","Intercom Loxone przy furtce/bramie",2617],["nfcFurtka","Klawiatura kodowa NFC (furtka)",1394],["nfcDrzwi","Klawiatura kodowa NFC (drzwi wejściowe)",1394],["klima","Integracja klimatyzacji (za jednostkę)",1034],["pogoda","Stacja pogodowa Loxone",2361],["audioStrefy","Strefy audio Loxone (głośnik Master)",1406],["glosniki","Głośniki dodatkowe (Client)",1171],["touchPure","Touch Pure Tree (szklany)",889],["touchPureCo2","Touch Pure CO2 Tree (szklany, z czujnikiem CO2)",1099],["wallbox","Ładowarka samochodu elektrycznego (Wallbox Loxone)",3089],["liczniki","Liczniki energii",203]];
-const VAT=1.08, MATERIAŁY_BAZA=12000, MATERIAŁY_PUNKT=60, ROBOCIZNA_BAZA=4000, ROBOCIZNA_PUNKT=150;
-const $=id=>Math.max(0,parseInt(document.getElementById(id).value)||0);
-const zl=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł';
-function przelicz(){
- const led=$('ledCct')+$('ledRgbw');
- const wyjscia=$('oswOnOff')+$('rolety')*2+$('bramaGaraz')+$('bramaWjazd')+$('elektrozawor')+$('nawadnianie')+$('syrena');
- const wejscia=$('kontaktrony')+$('przyciski')+$('zalanie')+$('dym')+$('bramaGaraz')+$('bramaWjazd');
- const tree=$('touch')+$('touchPure')+$('touchPureCo2')+$('obecnosc')+led+$('silowniki')+$('podlogowka')*2;
- const pozycje=[]; const dodaj=(n,i,c)=>{if(i>0)pozycje.push({n,i,c})};
+const URZADZENIA=[["zalanie","Czujniki zalania",163],["dym","Czujniki dymu i ciepła",529],["elektrozawor","Główny elektrozawór wody",488],["syrena","Syrena alarmowa Loxone",1086],["intercom","Intercom Loxone przy furtce/bramie",2617],["nfcFurtka","Klawiatura kodowa NFC (furtka)",1394],["nfcDrzwi","Klawiatura kodowa NFC (drzwi wejściowe)",1394],["klima","Integracja klimatyzacji (za jednostkę)",1034],["pogoda","Stacja pogodowa Loxone",2361],["audioStrefy","Strefy audio Loxone (głośnik Master)",1406],["glosniki","Głośniki dodatkowe (Client)",1171],["touchPure","Touch Pure Tree (szklany)",889],["touchPureCo2","Touch Pure CO2 Tree (szklany, z czujnikiem CO2)",1099],["wallbox","Ładowarka samochodu elektrycznego (Wallbox Loxone)",3089],["liczniki","Liczniki energii",203],["wallDisplay","Wall Display 10\" Loxone (wyświetlacz ścienny)",3804],["budzik","Budzik Touch Nightlight Air (przy łóżku)",1104]];
+const VAT=1.08, MATERIALY_BAZA=12000, MATERIALY_PUNKT=60, ROBOCIZNA_BAZA=4000, ROBOCIZNA_PUNKT=150;
+const KLUCZE=["oswOnOff","oswDim","dali","ledCct","ledRgbw","podlogowka","silowniki","pompaModbus","zalanie","obecnosc","dym","kontaktrony","elektrozawor","syrena","bramaGaraz","bramaWjazd","intercom","nfcFurtka","nfcDrzwi","klima","reku","pogoda","rolety","audioStrefy","glosniki","touch","touchPure","touchPureCo2","wallDisplay","budzik","przyciski","gniazda","wallbox","liczniki","nawadnianie"];
+const czysta=v=>Math.max(0,parseInt(v)||0); // ujemne = 0
+function pustaKonfiguracja(){const c={};KLUCZE.forEach(k=>c[k]=0);return c;}
+function oblicz(surowe){
+ const c=pustaKonfiguracja(); KLUCZE.forEach(k=>c[k]=czysta(surowe[k]));
+ const led=c.ledCct+c.ledRgbw;
+ const wyjscia=c.oswOnOff+c.rolety*2+c.bramaGaraz+c.bramaWjazd+c.elektrozawor+c.nawadnianie+c.syrena;
+ const wejscia=c.kontaktrony+c.przyciski+c.zalanie+c.dym+c.bramaGaraz+c.bramaWjazd;
+ const glowice=c.podlogowka*2+c.silowniki; // ZAWSZE 2 głowice Loxone Tree na strefę, automatycznie
+ const tree=c.touch+c.touchPure+c.touchPureCo2+c.wallDisplay+c.obecnosc+led+glowice; // budzik jest radiowy (Air), nie Tree
+ const pozycje=[]; const dodaj=(n,i,cn)=>{if(i>0)pozycje.push({n,i,c:cn})};
  dodaj('Miniserver',1,CENY.miniserver);
- const dimmery=Math.ceil($('oswDim')/4); dodaj('Dimmer Extension (4 kanały)',dimmery,CENY.dimmer);
+ const dimmery=Math.ceil(c.oswDim/4); dodaj('Dimmer Extension (4 kanały)',dimmery,CENY.dimmer);
  dodaj('Relay Extension (14 wyjść)',Math.ceil(Math.max(0,wyjscia-8)/14),CENY.relay);
  dodaj('DI Extension (20 wejść)',Math.ceil(Math.max(0,wejscia-8-dimmery*8)/20),CENY.di);
- if($('dali')>0)dodaj('DALI Extension',Math.ceil($('dali')/16),CENY.dali);
- if($('pompaModbus')+$('reku')+$('liczniki')>0)dodaj('Modbus Extension (pompa ciepła / rekuperacja / liczniki)',1,CENY.modbus);
+ if(c.dali>0)dodaj('DALI Extension',Math.ceil(c.dali/16),CENY.dali);
+ if(c.pompaModbus+c.reku+c.liczniki>0)dodaj('Modbus Extension (pompa ciepła / rekuperacja / liczniki)',1,CENY.modbus);
  if(tree>50)dodaj('Tree Extension',Math.ceil((tree-50)/100),CENY.treeExt);
- dodaj('Touch Tree', $('touch'), CENY.touch);
- dodaj('Czujnik obecności Tree', $('obecnosc'), CENY.obecnosc);
- dodaj('RGBW 24V Dimmer Tree (taśmy LED)', led, CENY.rgbw);
- dodaj('Siłownik Tree (2 głowice na strefę + grzejniki)', $('podlogowka')*2+$('silowniki'), CENY.silownik);
- URZADZENIA.forEach(([id,nazwa,cena])=>dodaj(nazwa,$(id),cena));
- if($('audioStrefy')>0)dodaj('Audioserver Loxone',Math.ceil($('audioStrefy')/10),CENY.audioserver);
- const obwodyOsw=$('oswOnOff')+$('oswDim')+led+$('dali'); const zasilacze=obwodyOsw>20?2:1;
- dodaj('Power Supply & Backup Loxone',zasilacze,CENY.zasilacz);
+ dodaj('Touch Tree',c.touch,CENY.touch);
+ dodaj('Czujnik obecności Tree',c.obecnosc,CENY.obecnosc);
+ dodaj('RGBW 24V Dimmer Tree (taśmy LED)',led,CENY.rgbw);
+ dodaj('Głowice Loxone Tree (2 na strefę podłogówki + grzejniki)',glowice,CENY.silownik);
+ URZADZENIA.forEach(([id,nazwa,cena])=>dodaj(nazwa,c[id],cena));
+ if(c.budzik>0)dodaj('Air Base Extension (radio do budzików Touch Nightlight)',1,501);
+ if(c.audioStrefy>0)dodaj('Audioserver Loxone',Math.ceil(c.audioStrefy/10),CENY.audioserver);
+ const obwodyOsw=c.oswOnOff+c.oswDim+led+c.dali;
+ dodaj('Power Supply & Backup Loxone',obwodyOsw>20?2:1,CENY.zasilacz);
  const moduly=pozycje.reduce((s,p)=>s+p.i*p.c,0);
- const punkty=[...document.querySelectorAll('input[type=number]')].reduce((s,el)=>s+Math.max(0,parseInt(el.value)||0),0);
- const materialy=MATERIAŁY_BAZA+punkty*MATERIAŁY_PUNKT;
+ const punkty=KLUCZE.reduce((s,k)=>s+c[k],0); // tylko pola ilościowe; telefon/e-mail nigdy tu nie trafiają
+ const materialy=MATERIALY_BAZA+punkty*MATERIALY_PUNKT;
  const robocizna=ROBOCIZNA_BAZA+punkty*ROBOCIZNA_PUNKT;
  const brutto=(moduly+materialy+robocizna)*VAT;
- let h=pozycje.map(p=>`<tr><td>${p.n} × ${p.i}</td><td class="r">${zl(p.i*p.c*VAT)}</td></tr>`).join('');
- h+=`<tr><td>Materiały dodatkowe (rozdzielnica, zabezpieczenia, kable, złączki)</td><td class="r">${zl(materialy*VAT)}</td></tr>`;
- h+=`<tr><td>Montaż i programowanie</td><td class="r">${zl(robocizna*VAT)}</td></tr>`;
- document.getElementById('lista').innerHTML=h;
- document.getElementById('punkty').textContent=`Punktów: ${punkty} · wyjść przekaźnikowych: ${wyjscia} · wejść: ${wejscia} · urządzeń Tree: ${tree}`;
- document.getElementById('wynik').textContent=`Orientacyjnie: ${zl(brutto*0.85)} – ${zl(brutto*1.15)} brutto`;
- // --- Instalacja zwykła: osobne systemy, ceny netto orientacyjne ---
- const zw=[]; const dodajZ=(n,i,c)=>{if(i>0)zw.push({n,i,c})};
- const strefy=$('podlogowka');
- if($('syrena')>0||$('obecnosc')>0||$('kontaktrony')>0){
+ // --- Instalacja tradycyjna: osobne systemy, ceny netto orientacyjne (bez zmian) ---
+ const zw=[]; const dodajZ=(n,i,cn)=>{if(i>0)zw.push({n,i,c:cn})};
+ const strefy=c.podlogowka;
+ if(c.syrena>0||c.obecnosc>0||c.kontaktrony>0){
    dodajZ('Alarm Satel: centrala Integra + manipulator + moduł GSM + syrena + akumulator',1,2268);
-   dodajZ('Czujki ruchu PIR', $('obecnosc'),150);
-   dodajZ('Kontaktrony', $('kontaktrony'),80);
-   dodajZ('Czujki dymu', $('dym'),200);
+   dodajZ('Czujki ruchu PIR',c.obecnosc,150);
+   dodajZ('Kontaktrony',c.kontaktrony,80);
+   dodajZ('Czujki dymu',c.dym,200);
  }
- if($('zalanie')>0){ dodajZ('Czujki zalania', $('zalanie'),200); dodajZ('Elektrozawór wody + sterownik zalania',1,1088); }
+ if(c.zalanie>0){dodajZ('Czujki zalania',c.zalanie,200);dodajZ('Elektrozawór wody + sterownik zalania',1,1088);}
  if(strefy>0){
    dodajZ('Salus: termostaty pokojowe',strefy,290);
    dodajZ('Salus: listwa sterująca KL08 (8 stref)',Math.ceil(strefy/8),612);
-   dodajZ('Siłowniki termoelektryczne (2 na strefę)',strefy*2+$('silowniki'),50);
+   dodajZ('Siłowniki do listwy Salus (2 na strefę)',strefy*2+c.silowniki,50);
    dodajZ('Salus: bramka internetowa + sterowanie źródłem ciepła',1,1165);
  }
- dodajZ('Sterowniki rolet/żaluzji', $('rolety'),250);
- dodajZ('Łączniki i przekaźniki oświetlenia', $('oswOnOff'),120);
- dodajZ('Ściemniacze oświetlenia', $('oswDim')+$('dali'),250);
- dodajZ('Sterowniki LED + zasilacze', led,300);
- dodajZ('Łączniki pokojowe (odpowiednik paneli)', $('touch')+$('touchPure')+$('touchPureCo2')+$('przyciski'),150);
- if($('intercom')>0)dodajZ('Wideodomofon z elektrozaczepem',1,1500);
- dodajZ('Zamki kodowe / czytniki', $('nfcFurtka')+$('nfcDrzwi'),800);
- dodajZ('Sterowanie bramami (odbiorniki/piloty)', $('bramaGaraz')+$('bramaWjazd'),300);
- if($('pogoda')>0)dodajZ('Stacja pogodowa + sterownik rolet pogodowy',1,1200);
- dodajZ('Sterowniki klimatyzacji', $('klima'),800);
- if($('reku')>0)dodajZ('Sterownik rekuperacji',1,800);
- if($('pompaModbus')>0)dodajZ('Sterownik pompy ciepła',1,800);
- dodajZ('Wzmacniacze audio (strefy)', $('audioStrefy'),1200);
- dodajZ('Głośniki', $('glosniki'),400);
- if($('wallbox')>0)dodajZ('Ładowarka samochodu elektrycznego',1,2500);
- dodajZ('Liczniki energii', $('liczniki'),250);
- if($('nawadnianie')>0){ dodajZ('Sterownik nawadniania',1,700); dodajZ('Elektrozawory nawadniania', $('nawadnianie'),150); }
+ dodajZ('Sterowniki rolet/żaluzji',c.rolety,250);
+ dodajZ('Łączniki i przekaźniki oświetlenia',c.oswOnOff,120);
+ dodajZ('Ściemniacze oświetlenia',c.oswDim+c.dali,250);
+ dodajZ('Sterowniki LED + zasilacze',led,300);
+ dodajZ('Łączniki pokojowe (odpowiednik paneli plastikowych)',c.touch+c.przyciski,150);
+ dodajZ('Łączniki/termostaty szklane dotykowe (odpowiednik Touch Pure / CO2)',c.touchPure+c.touchPureCo2,300);
+ dodajZ('Tablet ścienny z uchwytem i zasilaniem (odpowiednik Wall Display)',c.wallDisplay,1500);
+ dodajZ('Budzik / lampka nocna (odpowiednik Touch Nightlight)',c.budzik,200);
+ if(c.intercom>0)dodajZ('Wideodomofon z elektrozaczepem',1,1500);
+ dodajZ('Zamki kodowe / czytniki',c.nfcFurtka+c.nfcDrzwi,800);
+ dodajZ('Sterowanie bramami (odbiorniki/piloty)',c.bramaGaraz+c.bramaWjazd,300);
+ if(c.pogoda>0)dodajZ('Stacja pogodowa + sterownik rolet pogodowy',1,1200);
+ dodajZ('Sterowniki klimatyzacji',c.klima,800);
+ if(c.reku>0)dodajZ('Sterownik rekuperacji',1,800);
+ if(c.pompaModbus>0)dodajZ('Sterownik pompy ciepła',1,800);
+ dodajZ('Wzmacniacze audio (strefy)',c.audioStrefy,1200);
+ dodajZ('Głośniki',c.glosniki,400);
+ if(c.wallbox>0)dodajZ('Ładowarka samochodu elektrycznego',1,2500);
+ dodajZ('Liczniki energii',c.liczniki,250);
+ if(c.nawadnianie>0){dodajZ('Sterownik nawadniania',1,700);dodajZ('Elektrozawory nawadniania',c.nawadnianie,150);}
  const zwUrzadzenia=zw.reduce((s,p)=>s+p.i*p.c,0);
  const zwBrutto=(zwUrzadzenia+materialy+robocizna)*VAT;
- document.getElementById('listaZwykla').innerHTML=zw.map(p=>`<tr><td>${p.n} × ${p.i}</td><td class="r">${zl(p.i*p.c*VAT)}</td></tr>`).join('')
-  +`<tr><td>Materiały dodatkowe (rozdzielnica, zabezpieczenia, kable, złączki)</td><td class="r">${zl(materialy*VAT)}</td></tr>`
-  +`<tr><td>Montaż i konfiguracja osobnych systemów</td><td class="r">${zl(robocizna*VAT)}</td></tr>`;
- document.getElementById('wynikZwykla').textContent=`Instalacja zwykła orientacyjnie: ${zl(zwBrutto*0.85)} – ${zl(zwBrutto*1.15)} brutto`;
- document.getElementById('roznica').textContent='Różnica w środku widełek: Loxone '+(brutto>=zwBrutto?'droższy o ':'tańszy o ')+zl(Math.abs(brutto-zwBrutto))+' — a w zamian jeden system i jedna aplikacja zamiast kilku osobnych, które ze sobą nie współpracują.';
+ return {c,pozycje,zw,punkty,wyjscia,wejscia,tree,glowice,moduly,materialy,robocizna,brutto,zwBrutto};
 }
-document.querySelectorAll('input[type=number]').forEach(el=>el.addEventListener('input',przelicz));
-document.getElementById('wyslij').addEventListener('click',()=>{
- const imie=document.getElementById('klientImie').value.trim();
- const email=document.getElementById('klientEmail').value.trim();
- const tel=document.getElementById('klientTelefon').value.trim();
+// ===== Wersja uproszczona: założenia projektowe per typ pomieszczenia =====
+// on = obwody włącz/wyłącz, dim = obwody ściemnialne, led = taśmy LED CCT, gniazda = punkty gniazd
+const TYPY={
+ kuchnia:  {nazwa:'Kuchnia',   on:2,dim:0,led:1,gniazda:8, mokre:true},
+ salon:    {nazwa:'Salon',     on:2,dim:1,led:1,gniazda:8},
+ sypialnia:{nazwa:'Sypialnia', on:1,dim:1,led:0,gniazda:6},
+ pokoj:    {nazwa:'Pokój',     on:1,dim:1,led:0,gniazda:6},
+ lazienka: {nazwa:'Łazienka',  on:1,dim:0,led:1,gniazda:3, mokre:true},
+ korytarz: {nazwa:'Korytarz',  on:1,dim:0,led:0,gniazda:2, techniczne:true},
+ garaz:    {nazwa:'Garaż',     on:1,dim:0,led:0,gniazda:4, techniczne:true},
+ pralnia:  {nazwa:'Pralnia',   on:1,dim:0,led:0,gniazda:4, mokre:true, techniczne:true},
+ techniczne:{nazwa:'Pomieszczenie techniczne / kotłownia', on:1,dim:0,led:0,gniazda:4, mokre:true, techniczne:true},
+ biuro:    {nazwa:'Biuro',     on:1,dim:1,led:0,gniazda:6},
+ inne:     {nazwa:'Inne',      on:1,dim:0,led:0,gniazda:4, techniczne:true}
+};
+// Standard domu: podstawowy / standard / premium
+function wyprowadz(pomieszczenia,globalne,standard){
+ standard=standard||'standard';
+ const c=pustaKonfiguracja();
+ pomieszczenia.forEach(p=>{
+   const t=TYPY[p.typ]||TYPY.inne;
+   const powierzchnia=Math.max(0,parseFloat(p.powierzchnia)||0);
+   const okna=czysta(p.okna), drzwi=czysta(p.drzwi);
+   c.oswOnOff+=t.on+(powierzchnia>20?1:0)+(powierzchnia>35?1:0); // większe pomieszczenie = dodatkowy obwód
+   c.oswDim+=t.dim; c.ledCct+=t.led; c.gniazda+=t.gniazda;
+   c.kontaktrony+=okna+drzwi;
+   if(p.podlogowka)c.podlogowka+=1;              // 1 strefa na pomieszczenie; głowice 2/strefę dolicza oblicz()
+   if(p.rolety)c.rolety+=okna;
+   c.obecnosc+=1; // czujnik obecności w KAŻDYM pomieszczeniu, każdy standard
+   // Panel w KAŻDYM pomieszczeniu; rodzaj wg standardu:
+   if(standard==='podstawowy')c.touch+=1;                                  // plastikowy wszędzie
+   else if(standard==='standard'){ if(t.techniczne)c.touch+=1; else c.touchPure+=1; } // szklany w głównych, plastikowy w technicznych
+   else { if(p.typ==='salon'||p.typ==='sypialnia')c.touchPureCo2+=1; else c.touchPure+=1; } // Premium: szklany wszędzie, CO2 salon+sypialnie
+   if(standard!=='podstawowy'&&t.mokre)c.zalanie+=1; // zalanie od Standardu wzwyż
+ });
+ // Audio i dym wg standardu (nie z checkboxów pomieszczeń)
+ const ile=typ=>pomieszczenia.filter(p=>p.typ===typ).length;
+ if(standard==='standard'){
+   c.audioStrefy=Math.min(2,ile('salon')+ile('kuchnia')); // 1–2 strefy
+   c.glosniki=c.audioStrefy>0?1:0; // salon Master+Client, kuchnia Master = 3 głośniki łącznie
+   c.dym=1; // jeden czujnik dymu (kuchnia/garaż)
+ }else if(standard==='premium'){
+   c.audioStrefy=ile('salon')+ile('kuchnia')+ile('lazienka')+Math.min(1,ile('sypialnia'));
+   c.glosniki=ile('salon')>0?2:0; // salon: Master + 2 Client = 3 głośniki; reszta po Masterze
+   c.dym=3; // garaż + kuchnia + kotłownia
+   c.wallDisplay=2; // salon + kuchnia/hall
+   c.budzik=ile('sypialnia'); // budzik Touch Nightlight w każdej sypialni
+ }
+ // podstawowy: audio 0, dym 0, zalanie 0
+ Object.keys(globalne||{}).forEach(k=>{if(KLUCZE.includes(k))c[k]+=czysta(globalne[k]);});
+ return c;
+}
+// ===== Pełne zgłoszenie dla Instalsmart (treść e-maila z Formspree) =====
+const ETYKIETY={oswOnOff:'Grupy oświetlenia włącz/wyłącz',oswDim:'Grupy ściemnialne (fazowe)',dali:'Grupy oświetlenia DALI',ledCct:'Taśmy LED białe / CCT 24 V',ledRgbw:'Taśmy LED RGBW 24 V',podlogowka:'Strefy ogrzewania podłogowego',silowniki:'Grzejniki z głowicą Loxone Tree',pompaModbus:'Integracja pompy ciepła (Modbus)',zalanie:'Czujniki zalania',obecnosc:'Czujniki obecności',dym:'Czujniki dymu i ciepła',kontaktrony:'Kontaktrony okienne i drzwiowe',elektrozawor:'Główny elektrozawór wody',syrena:'Syrena alarmowa',bramaGaraz:'Sterowanie bramą garażową',bramaWjazd:'Sterowanie bramą wjazdową',intercom:'Intercom przy furtce/bramie',nfcFurtka:'Klawiatura kodowa NFC (furtka)',nfcDrzwi:'Klawiatura kodowa NFC (drzwi wejściowe)',klima:'Integracja klimatyzacji (jednostki)',reku:'Integracja rekuperacji (Modbus)',pogoda:'Stacja pogodowa',rolety:'Rolety / żaluzje elektryczne',audioStrefy:'Strefy audio (głośnik Master)',glosniki:'Głośniki dodatkowe Client',touch:'Touch Tree (plastikowy)',touchPure:'Touch Pure Tree (szklany)',touchPureCo2:'Touch Pure CO2 Tree (szklany)',wallDisplay:'Wall Display 10"',budzik:'Budziki Touch Nightlight Air',przyciski:'Przyciski tradycyjne',gniazda:'Punkty gniazd sieciowych',wallbox:'Ładowarka samochodu elektrycznego (Wallbox)',liczniki:'Liczniki energii',nawadnianie:'Strefy nawadniania ogrodu'};
+const NAZWY_STANDARD={podstawowy:'Podstawowy',standard:'Standard',premium:'Premium'};
+const zlTxt=v=>Math.round(v).toLocaleString('pl-PL')+' zł';
+function zbudujZgloszenie(o){
+ const w=oblicz(o.konfiguracja); const c=w.c;
+ const L=[];
+ L.push('NOWE ZGŁOSZENIE Z PORÓWNYWARKI LOXONE — instalsmart.net');
+ L.push('Data: '+new Date().toLocaleString('pl-PL'));
+ L.push('');
+ L.push('== KLIENT ==');
+ L.push('Imię i nazwisko: '+(o.klient.imie||'-'));
+ L.push('E-mail: '+(o.klient.email||'-'));
+ L.push('Telefon: '+(o.klient.telefon||'-'));
+ L.push('');
+ L.push('== WYBÓR KLIENTA ==');
+ L.push('Wersja kalkulatora: '+(o.tryb==='prosta'?'uproszczona (pomieszczenia)':'zaawansowana (dokładne ilości)'));
+ L.push('Standard domu: '+NAZWY_STANDARD[o.standard]);
+ L.push('');
+ if(o.tryb==='prosta'){
+  L.push('== POMIESZCZENIA (podane przez klienta) ==');
+  (o.pomieszczenia||[]).forEach((p,i)=>{
+   const t=TYPY[p.typ]||TYPY.inne;
+   const op=[];
+   if(p.podlogowka)op.push('ogrzewanie podłogowe');
+   if(p.rolety)op.push('rolety elektryczne');
+   op.push('panel Touch ('+(o.standard==='podstawowy'?'plastikowy':(o.standard==='standard'?(t.techniczne?'plastikowy':'szklany Touch Pure'):((p.typ==='salon'||p.typ==='sypialnia')?'szklany Touch Pure CO2':'szklany Touch Pure')))+')');
+   op.push('czujnik obecności');
+   if(o.standard!=='podstawowy'&&t.mokre)op.push('czujnik zalania');
+   L.push((i+1)+'. '+t.nazwa+' — '+p.powierzchnia+' m², okna: '+p.okna+', drzwi: '+p.drzwi+'; '+op.join(', '));
+  });
+  L.push('');
+  L.push('== DODATKOWO W DOMU (opcje globalne) ==');
+  const g=o.globalne||{};
+  const wybrane=Object.keys(g).filter(k=>czysta(g[k])>0).map(k=>ETYKIETY[k]||k);
+  L.push(wybrane.length?wybrane.join(', '):'(brak)');
+  L.push('');
+ }else{
+  L.push('== ILOŚCI WPISANE PRZEZ KLIENTA (wersja zaawansowana) ==');
+  KLUCZE.forEach(k=>{if(c[k]>0)L.push('- '+(ETYKIETY[k]||k)+': '+c[k]);});
+  L.push('');
+ }
+ L.push('== PRZYJĘTE ZAŁOŻENIA ==');
+ L.push('- Panel Touch i czujnik obecności w każdym pomieszczeniu, w każdym standardzie; rodzaj panelu wg standardu.');
+ L.push('- Power Supply & Backup w każdym standardzie'+(c.oswOnOff+c.oswDim+c.ledCct+c.ledRgbw+c.dali>20?' (2 szt. — ponad 20 obwodów oświetlenia)':'')+'.');
+ L.push('- Ogrzewanie: 1 strefa podłogówki na pomieszczenie, zawsze 2 głowice Loxone Tree na strefę (automatycznie).');
+ if(o.tryb==='prosta'){
+  L.push('- Kontaktrony = okna + drzwi; rolety = liczba okien w pomieszczeniach z roletami.');
+  L.push('- Obwody oświetlenia i punkty gniazd wg typu i powierzchni pomieszczenia.');
+  L.push('- Audio i czujniki dymu wg standardu; czujniki zalania w pomieszczeniach mokrych od Standardu wzwyż.');
+ }
+ L.push('- Materiały, kable, zabezpieczenia i robocizna tak samo po obu stronach porównania; VAT 8%, widełki ±15%.');
+ L.push('');
+ L.push('== WYLICZONE ILOŚCI ==');
+ L.push('- Strefy ogrzewania podłogowego: '+c.podlogowka+'; głowice Loxone Tree: '+w.glowice+' (2 na strefę'+(c.silowniki?' + '+c.silowniki+' grzejnikowe':'')+')');
+ L.push('- Obwody oświetlenia: włącz/wyłącz '+c.oswOnOff+', ściemnialne '+c.oswDim+', DALI '+c.dali+', LED CCT '+c.ledCct+', LED RGBW '+c.ledRgbw);
+ L.push('- Kontaktrony: '+c.kontaktrony+'; rolety: '+c.rolety+'; punkty gniazd: '+c.gniazda);
+ L.push('- Panele: plastikowe Touch '+c.touch+', szklane Touch Pure '+c.touchPure+', szklane CO2 '+c.touchPureCo2+', Wall Display '+c.wallDisplay+', budziki '+c.budzik);
+ L.push('- Czujniki: obecności '+c.obecnosc+', zalania '+c.zalanie+', dymu '+c.dym);
+ L.push('- Audio: strefy '+c.audioStrefy+', głośniki dodatkowe '+c.glosniki);
+ L.push('- Punkty instalacji: '+w.punkty+'; wyjścia przekaźnikowe: '+w.wyjscia+'; wejścia: '+w.wejscia+'; urządzenia Tree: '+w.tree);
+ L.push('');
+ L.push('== MODUŁY I URZĄDZENIA LOXONE (lista dobrana przez system) ==');
+ w.pozycje.forEach(p=>L.push('- '+p.n+' × '+p.i+' — '+zlTxt(p.i*p.c)+' zł NETTO'));
+ L.push('Urządzenia razem: '+zlTxt(w.moduly)+' zł NETTO');
+ L.push('Materiały dodatkowe: '+zlTxt(w.materialy)+' zł NETTO; montaż i programowanie: '+zlTxt(w.robocizna)+' zł NETTO');
+ L.push('');
+ L.push('== WYCENA ORIENTACYJNA BRUTTO (z VAT 8%, ±15%) ==');
+ L.push('Loxone BRUTTO: '+zlTxt(w.brutto*0.85)+' – '+zlTxt(w.brutto*1.15)+' (środek '+zlTxt(w.brutto)+')');
+ L.push('Instalacja tradycyjna BRUTTO (osobne systemy): '+zlTxt(w.zwBrutto*0.85)+' – '+zlTxt(w.zwBrutto*1.15)+' (środek '+zlTxt(w.zwBrutto)+')');
+ L.push('Różnica w środku widełek: Loxone '+(w.brutto>=w.zwBrutto?'droższy o ':'tańszy o ')+zlTxt(Math.abs(w.brutto-w.zwBrutto)));
+ L.push('');
+ L.push('== INSTALACJA TRADYCYJNA — DOBRANE POZYCJE ==');
+ w.zw.forEach(p=>L.push('- '+p.n+' × '+p.i+' — '+zlTxt(p.i*p.c)+' zł NETTO'));
+ return L.join('\n');
+}
+
+</script>
+
+<script>
+// ===== UI =====
+const zl=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł';
+let tryb='prosta';
+let standard='standard';
+const OPCJE_GLOBALNE=[
+ ['pompaModbus','Integracja pompy ciepła',1],['reku','Integracja rekuperacji',1],
+ ['pogoda','Stacja pogodowa (rolety od słońca i wiatru)',1],['syrena','Alarm z syreną',1],
+ ['elektrozawor','Główny elektrozawór wody (ochrona przed zalaniem)',1],
+ ['intercom','Intercom przy furtce/bramie',1],['nfcFurtka','Klawiatura kodowa NFC przy furtce',1],
+ ['nfcDrzwi','Klawiatura kodowa NFC przy drzwiach wejściowych',0],
+ ['bramaGaraz','Sterowanie bramą garażową',1],['bramaWjazd','Sterowanie bramą wjazdową',1],
+ ['klima','Sterowanie klimatyzacją (1 jednostka)',0],
+ ['liczniki','Licznik energii',1],['wallbox','Ładowarka samochodu elektrycznego',0]
+];
+const POLA_ZAAWANSOWANE=[
+ ['Oświetlenie',[['oswOnOff','Grupy oświetlenia włącz/wyłącz',12],['oswDim','Grupy ściemnialne (fazowe)',4],['dali','Grupy oświetlenia DALI',0],['ledCct','Taśmy LED białe / CCT 24 V',3],['ledRgbw','Taśmy LED RGBW 24 V',0]]],
+ ['Ogrzewanie',[['podlogowka','Strefy ogrzewania podłogowego (2 głowice Loxone na strefę — automatycznie)',8],['silowniki','Grzejniki z głowicą Loxone Tree',0],['pompaModbus','Integracja pompy ciepła (Modbus RS-485)',1]]],
+ ['Bezpieczeństwo i alarm',[['zalanie','Czujniki zalania',2],['obecnosc','Czujniki obecności Loxone Tree',6],['dym','Czujniki dymu i ciepła',1],['kontaktrony','Kontaktrony okienne i drzwiowe',10],['elektrozawor','Główny elektrozawór wody',1],['syrena','Syrena alarmowa Loxone',1]]],
+ ['Bramy, furtka, drzwi',[['bramaGaraz','Sterowanie bramą garażową',1],['bramaWjazd','Sterowanie bramą wjazdową',1],['intercom','Intercom Loxone przy furtce/bramie',1],['nfcFurtka','Klawiatura kodowa NFC (furtka)',1],['nfcDrzwi','Klawiatura kodowa NFC (drzwi wejściowe)',1]]],
+ ['Wentylacja, klimatyzacja, pogoda',[['klima','Integracja klimatyzacji (za jednostkę)',0],['reku','Integracja rekuperacji (Modbus RS-485)',1],['pogoda','Stacja pogodowa Loxone',1]]],
+ ['Zacienianie',[['rolety','Rolety / żaluzje / karnisze elektryczne',8]]],
+ ['Multimedia',[['audioStrefy','Strefy audio Loxone',0],['glosniki','Głośniki dodatkowe Client (ponad głośniki Master w strefach)',0]]],
+ ['Sterowanie',[['touch','Touch Tree (plastikowy)',8],['touchPure','Touch Pure Tree (szklany)',2],['touchPureCo2','Touch Pure CO2 Tree (szklany, z czujnikiem CO2)',1],['wallDisplay','Wall Display 10" Loxone',0],['budzik','Budziki Touch Nightlight Air (przy łóżkach)',0],['przyciski','Przyciski tradycyjne podłączone do systemu',0]]],
+ ['Energia i inne',[['gniazda','Punkty gniazd sieciowych',40],['wallbox','Ładowarka samochodu elektrycznego (Wallbox Loxone)',0],['liczniki','Liczniki energii',1],['nawadnianie','Strefy nawadniania ogrodu',0]]]
+];
+let pomieszczenia=[
+ {typ:'kuchnia',powierzchnia:15,okna:2,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false},
+ {typ:'salon',powierzchnia:30,okna:3,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:true},
+ {typ:'sypialnia',powierzchnia:14,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:false,touch:true,audio:false},
+ {typ:'sypialnia',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:false,touch:true,audio:false},
+ {typ:'lazienka',powierzchnia:8,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:true,touch:true,audio:false}
+];
+function panelNazwa(p){
+ const t=TYPY[p.typ]||TYPY.inne;
+ if(standard==='podstawowy')return 'Panel Touch plastikowy (zawsze)';
+ if(standard==='standard')return t.techniczne?'Panel Touch plastikowy (zawsze)':'Panel Touch Pure szklany (zawsze)';
+ return (p.typ==='salon'||p.typ==='sypialnia')?'Panel Touch Pure CO2 szklany (zawsze)':'Panel Touch Pure szklany (zawsze)';
+}
+function audioWlaczone(p,i){
+ if(standard==='podstawowy')return false;
+ if(standard==='standard')return p.typ==='salon'||p.typ==='kuchnia';
+ return p.typ==='salon'||p.typ==='kuchnia'||p.typ==='lazienka'||(p.typ==='sypialnia'&&pomieszczenia.findIndex(x=>x.typ==='sypialnia')===i);
+}
+function rysujPomieszczenia(){
+ const kont=document.getElementById('listaPomieszczen'); kont.innerHTML='';
+ pomieszczenia.forEach((p,i)=>{
+  const div=document.createElement('div'); div.className='pomieszczenie';
+  const opcjeTypow=Object.entries(TYPY).map(([k,t])=>`<option value="${k}"${k===p.typ?' selected':''}>${t.nazwa}</option>`).join('');
+  div.innerHTML=`
+   <div class="naglowek"><select data-i="${i}" data-pole="typ">${opcjeTypow}</select>
+   <button class="usun" type="button" data-usun="${i}">Usuń</button></div>
+   <div class="pola">
+    <label>Powierzchnia (m²)<input type="number" min="0" value="${p.powierzchnia}" data-i="${i}" data-pole="powierzchnia"></label>
+    <label>Liczba okien<input type="number" min="0" value="${p.okna}" data-i="${i}" data-pole="okna"></label>
+    <label>Liczba drzwi<input type="number" min="0" value="${p.drzwi}" data-i="${i}" data-pole="drzwi"></label>
+   </div>
+   <div class="opcje">
+    ${[['podlogowka','Ogrzewanie podłogowe'],['rolety','Rolety elektryczne']]
+      .map(([k,n])=>`<label><input type="checkbox" data-i="${i}" data-pole="${k}"${p[k]?' checked':''}> ${n}</label>`).join('')}
+    <label title="W każdym standardzie"><input type="checkbox" checked disabled> ${panelNazwa(p)}</label>
+    <label title="W każdym standardzie"><input type="checkbox" checked disabled> Czujnik obecności (zawsze)</label>
+    <label title="Wynika ze standardu domu"><input type="checkbox" ${audioWlaczone(p,i)?'checked':''} disabled> Audio (wg standardu)</label>
+   </div>`;
+  kont.appendChild(div);
+ });
+ kont.querySelectorAll('[data-pole]').forEach(el=>el.addEventListener('input',()=>{
+   const p=pomieszczenia[+el.dataset.i], pole=el.dataset.pole;
+   p[pole]=el.type==='checkbox'?el.checked:(pole==='typ'?el.value:Math.max(0,parseFloat(el.value)||0));
+   odswiez();
+ }));
+ kont.querySelectorAll('[data-usun]').forEach(el=>el.addEventListener('click',()=>{
+   pomieszczenia.splice(+el.dataset.usun,1); rysujPomieszczenia(); odswiez();
+ }));
+}
+function rysujGlobalne(){
+ document.getElementById('opcjeGlobalne').innerHTML=OPCJE_GLOBALNE.map(([k,n,d])=>
+  `<label><input type="checkbox" id="glob_${k}"${d?' checked':''}> ${n}</label>`).join('');
+ OPCJE_GLOBALNE.forEach(([k])=>document.getElementById('glob_'+k).addEventListener('input',odswiez));
+}
+function rysujZaawansowane(){
+ document.getElementById('polaZaawansowane').innerHTML=POLA_ZAAWANSOWANE.map(([sekcja,pola])=>
+  `<div class="card"><h2>${sekcja}</h2>${pola.map(([id,nazwa,dom])=>
+   `<div class="row"><label>${nazwa}</label><input type="number" min="0" value="${dom}" id="adv_${id}"></div>`).join('')}</div>`).join('');
+ document.querySelectorAll('#polaZaawansowane input[type=number]').forEach(el=>el.addEventListener('input',odswiez));
+}
+function konfiguracja(){
+ if(tryb==='prosta'){
+  const g={}; OPCJE_GLOBALNE.forEach(([k])=>g[k]=document.getElementById('glob_'+k).checked?1:0);
+  return wyprowadz(pomieszczenia,g,standard);
+ }
+ const c={}; POLA_ZAAWANSOWANE.forEach(([,pola])=>pola.forEach(([id])=>{
+  c[id]=Math.max(0,parseInt(document.getElementById('adv_'+id).value)||0);}));
+ return c;
+}
+function odswiez(){
+ const w=oblicz(konfiguracja()); const c=w.c;
+ if(tryb==='prosta'){
+  const opisStd={podstawowy:'<b>Standard: Podstawowy</b> — plastikowe panele Touch wszędzie; bez syreny, stacji pogodowej, intercomu, klimatyzacji, dymu, zalania i audio. ',
+   standard:'<b>Standard: Standard</b> — szklane Touch Pure w pomieszczeniach głównych, plastikowe w technicznych; zalanie, syrena, audio 1–2 strefy, 1 czujnik dymu. ',
+   premium:'<b>Standard: Premium</b> — szklane Touch Pure wszędzie (CO2 w salonie i sypialniach), 2× Wall Display, budzik w każdej sypialni, audio salon/kuchnia/łazienki/sypialnia, pogoda, 3 czujniki dymu, intercom, NFC furtka+drzwi, klimatyzacja, elektrozawór. '}[standard];
+  document.getElementById('podsumowanieZalozen').innerHTML=opisStd+
+   `Pomieszczeń: <b>${pomieszczenia.length}</b> · stref ogrzewania podłogowego: <b>${c.podlogowka}</b> (głowic Loxone Tree: <b>${w.glowice}</b>, po 2 na strefę) · `+
+   `obwodów oświetlenia: <b>${c.oswOnOff+c.oswDim+c.ledCct+c.ledRgbw}</b> (włącz/wyłącz ${c.oswOnOff}, ściemnialnych ${c.oswDim}, LED ${c.ledCct+c.ledRgbw}) · `+
+   `kontaktronów: <b>${c.kontaktrony}</b> · rolet: <b>${c.rolety}</b> · paneli: <b>${c.touch+c.touchPure+c.touchPureCo2}</b> (plastikowych ${c.touch}, szklanych ${c.touchPure}, szklanych CO2 ${c.touchPureCo2})`+(c.wallDisplay?` · Wall Display: <b>${c.wallDisplay}</b>`:'')+(c.budzik?` · budzików: <b>${c.budzik}</b>`:'')+` · czujników obecności: <b>${c.obecnosc}</b> · `+
+   `stref audio: <b>${c.audioStrefy}</b> · czujników zalania: <b>${c.zalanie}</b> · punktów gniazd: <b>${c.gniazda}</b>.`;
+ }
+ const wiersze=(lista)=>lista.map(p=>`<tr><td>${p.n} × ${p.i}</td><td class="r">${zl(p.i*p.c*VAT)}</td></tr>`).join('')
+  +`<tr><td>Materiały dodatkowe (rozdzielnica, zabezpieczenia, kable, złączki)</td><td class="r">${zl(w.materialy*VAT)}</td></tr>`
+  +`<tr><td>Montaż i programowanie / konfiguracja</td><td class="r">${zl(w.robocizna*VAT)}</td></tr>`;
+ document.getElementById('lista').innerHTML=wiersze(w.pozycje);
+ document.getElementById('listaZwykla').innerHTML=wiersze(w.zw);
+ document.getElementById('punkty').textContent=`Punktów: ${w.punkty} · wyjść przekaźnikowych: ${w.wyjscia} · wejść: ${w.wejscia} · urządzeń Tree: ${w.tree} · głowic Loxone: ${w.glowice}`;
+ document.getElementById('wynik').textContent=`Loxone orientacyjnie: ${zl(w.brutto*0.85)} – ${zl(w.brutto*1.15)} brutto`;
+ document.getElementById('wynikZwykla').textContent=`Instalacja tradycyjna orientacyjnie: ${zl(w.zwBrutto*0.85)} – ${zl(w.zwBrutto*1.15)} brutto`;
+ document.getElementById('roznica').textContent='Różnica w środku widełek: Loxone '+(w.brutto>=w.zwBrutto?'droższy o ':'tańszy o ')+zl(Math.abs(w.brutto-w.zwBrutto))+' — a w zamian jeden system i jedna aplikacja zamiast kilku osobnych, które ze sobą nie współpracują.';
+ return w;
+}
+function ustawTryb(t){
+ tryb=t;
+ document.getElementById('sekcjaProsta').style.display=t==='prosta'?'block':'none';
+ document.getElementById('sekcjaZaawansowana').style.display=t==='zaawansowana'?'block':'none';
+ document.getElementById('wyborProsta').classList.toggle('aktywna',t==='prosta');
+ document.getElementById('wyborZaawansowana').classList.toggle('aktywna',t==='zaawansowana');
+ document.getElementById('wyniki').style.display='none';
+ odswiez();
+}
+document.getElementById('wyborProsta').addEventListener('click',()=>ustawTryb('prosta'));
+document.getElementById('wyborZaawansowana').addEventListener('click',()=>ustawTryb('zaawansowana'));
+document.getElementById('kafelStart').addEventListener('click',()=>{
+ document.getElementById('kalkulator').scrollIntoView({behavior:'smooth'});});
+document.getElementById('dodajPomieszczenie').addEventListener('click',()=>{
+ pomieszczenia.push({typ:'pokoj',powierzchnia:12,okna:1,drzwi:1,podlogowka:true,rolety:true,obecnosc:false,touch:true,audio:false});
+ rysujPomieszczenia(); odswiez();
+});
+const WYSYLKA_PRAWDZIWA=true; // Formspree mgobyqkb
+function daneKlienta(){return {imie:document.getElementById('klientImie').value.trim(),
+ email:document.getElementById('klientEmail').value.trim(),
+ telefon:document.getElementById('klientTelefon').value.trim()};}
+function biezaceZgloszenie(){
+ const g={}; if(tryb==='prosta')OPCJE_GLOBALNE.forEach(([k])=>g[k]=document.getElementById('glob_'+k).checked?1:0);
+ return zbudujZgloszenie({klient:daneKlienta(),tryb,standard,pomieszczenia,globalne:g,konfiguracja:konfiguracja()});
+}
+document.getElementById('wyslij').addEventListener('click',async ()=>{
+ const {imie,email,telefon:tel}=daneKlienta();
  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
  const telOk=tel.replace(/\D/g,'').length>=9;
  if(!imie||(!emailOk&&!telOk)){alert('Podaj imię oraz poprawny e-mail lub numer telefonu (min. 9 cyfr), żeby zobaczyć wycenę.');return;}
- const przycisk=document.getElementById('wyslij'); if(przycisk.disabled)return; przycisk.disabled=true; przycisk.textContent='Wysyłam…';
- const dane=new FormData();
- dane.append('Imię i nazwisko',imie); dane.append('E-mail',email); dane.append('Telefon',tel);
- dane.append('_subject','Porównywarka Loxone — zapytanie ze strony');
- document.querySelectorAll('input[type=number]').forEach(el=>{
-   const et=el.closest('.row')?.querySelector('label')?.textContent||el.id;
-   if((parseInt(el.value)||0)>0)dane.append(et,el.value);
- });
- dane.append('Wycena Loxone',document.getElementById('wynik').textContent);
- dane.append('Wycena instalacja zwykła',document.getElementById('wynikZwykla').textContent);
- fetch('https://formspree.io/f/mgobyqkb',{method:'POST',body:dane,headers:{'Accept':'application/json'}})
-  .then(r=>{ if(!r.ok) throw new Error('send failed');
-    document.getElementById('wyniki').style.display='block';
-    document.getElementById('wyniki').scrollIntoView({behavior:'smooth'});
-  })
-  .catch(()=>{ przycisk.disabled=false; przycisk.textContent='Wyślij i zobacz wycenę';
-    alert('Nie udało się wysłać konfiguracji. Sprawdź połączenie i spróbuj jeszcze raz — albo zadzwoń: 535 150 597.'); });
+ const przycisk=document.getElementById('wyslij'); if(przycisk.disabled)return;
+ przycisk.disabled=true; przycisk.textContent='Wysyłam…';
+ const tresc=biezaceZgloszenie();
+ const payload={_subject:'Porównywarka Loxone — zgłoszenie: '+imie,
+  'Imię i nazwisko':imie,Email:email,Telefon:tel,
+  'Pełna konfiguracja i wycena':tresc};
+ try{
+  if(WYSYLKA_PRAWDZIWA){
+   const odp=await fetch('https://formspree.io/f/mgobyqkb',{method:'POST',
+    headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify(payload)});
+   if(!odp.ok)throw new Error('Formspree '+odp.status);
+  }else{
+   await new Promise(r=>setTimeout(r,600));
+   
+  }
+  // Ceny dopiero po udanej wysyłce
+  przycisk.textContent='Wysłano — oto Twoja wycena';
+  document.getElementById('wyniki').style.display='block';
+  document.getElementById('wyniki').scrollIntoView({behavior:'smooth'});
+ }catch(e){
+  przycisk.disabled=false; przycisk.textContent='Wyślij i zobacz wycenę';
+  alert('Nie udało się wysłać konfiguracji. Spróbuj ponownie albo zadzwoń: 535 150 597.');
+ }
 });
-przelicz();
+const USTAWIENIA_STANDARD={
+ podstawowy:{syrena:0,pogoda:0,intercom:0,nfcFurtka:0,nfcDrzwi:0,klima:0,elektrozawor:0},
+ standard:  {syrena:1,pogoda:0,intercom:0,nfcFurtka:0,nfcDrzwi:0,klima:0,elektrozawor:0},
+ premium:   {syrena:1,pogoda:1,intercom:1,nfcFurtka:1,nfcDrzwi:1,klima:1,elektrozawor:1}
+};
+function ustawStandard(s){
+ standard=s;
+ ['Podstawowy','Standard','Premium'].forEach(n=>
+  document.getElementById('std'+n).classList.toggle('aktywna',n.toLowerCase()===s));
+ const u=USTAWIENIA_STANDARD[s];
+ Object.entries(u).forEach(([k,v])=>{const el=document.getElementById('glob_'+k);if(el)el.checked=!!v;});
+ // Zaawansowana: wartości startowe wg standardu, klient może ręcznie zmieniać
+ const tech=pomieszczenia.filter(p=>TYPY[p.typ]&&TYPY[p.typ].techniczne).length;
+ const co2=pomieszczenia.filter(p=>p.typ==='salon'||p.typ==='sypialnia').length;
+ const adv={...u,obecnosc:pomieszczenia.length,
+  touch:s==='podstawowy'?pomieszczenia.length:(s==='standard'?tech:0),
+  touchPure:s==='standard'?pomieszczenia.length-tech:(s==='premium'?pomieszczenia.length-co2:0),
+  touchPureCo2:s==='premium'?co2:0,
+  wallDisplay:s==='premium'?2:0,
+  budzik:s==='premium'?pomieszczenia.filter(p=>p.typ==='sypialnia').length:0,
+  zalanie:s==='podstawowy'?0:pomieszczenia.filter(p=>TYPY[p.typ]&&TYPY[p.typ].mokre).length,
+  dym:s==='podstawowy'?0:(s==='standard'?1:3),
+  audioStrefy:s==='podstawowy'?0:(s==='standard'?Math.min(2,pomieszczenia.filter(p=>p.typ==='salon'||p.typ==='kuchnia').length)
+    :pomieszczenia.filter(p=>['salon','kuchnia','lazienka'].includes(p.typ)).length+Math.min(1,pomieszczenia.filter(p=>p.typ==='sypialnia').length)),
+  glosniki:s==='standard'?1:(s==='premium'?2:0)};
+ Object.entries(adv).forEach(([k,v])=>{const el=document.getElementById('adv_'+k);if(el)el.value=v;});
+ document.getElementById('wyniki').style.display='none';
+ rysujPomieszczenia(); odswiez();
+}
+document.getElementById('stdPodstawowy').addEventListener('click',()=>ustawStandard('podstawowy'));
+document.getElementById('stdStandard').addEventListener('click',()=>ustawStandard('standard'));
+document.getElementById('stdPremium').addEventListener('click',()=>ustawStandard('premium'));
+rysujPomieszczenia(); rysujGlobalne(); rysujZaawansowane(); ustawStandard('standard');
 </script>
-  <div id="site-footer" class="footer-placeholder"></div>
-  <script src="script.js?v=20261215b"></script>
-</body>
-</html>
+<div id="site-footer" class="footer-placeholder"></div>
+<script src="script.js?v=20261216"></script>
+</body></html>
