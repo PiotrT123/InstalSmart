@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Porównaj Loxone z instalacją tradycyjną – wycena inteligentnego domu | INSTALSMART</title>
-<meta name="description" content="Sprawdź, ile kosztuje inteligentny dom Loxone, a ile te same możliwości w instalacji tradycyjnej złożonej z osobnych systemów. Wersja uproszczona po pomieszczeniach i zaawansowana, standardy Podstawowy, Komfortowy i Premium. Orientacyjna wycena z montażem i programowaniem.">
+<meta name="description" content="Sprawdź, ile kosztuje inteligentny dom Loxone, a ile podobne funkcje w instalacji tradycyjnej złożonej z osobnych systemów. Wersja uproszczona po pomieszczeniach i zaawansowana, standardy Podstawowy, Komfortowy i Premium. Orientacyjna wycena z montażem i programowaniem.">
 <link rel="canonical" href="https://instalsmart.net/kalkulator.html">
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="images/logo.png" sizes="96x96" type="image/png">
@@ -62,7 +62,7 @@ pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;bor
 <p class="sub">Zastanawiasz się, czy Loxone się opłaca? Policz to na swoim domu — w kilka minut, bez projektu i bez zobowiązań.</p>
 <button class="kafel" id="kafelStart" type="button">
 <span class="tytul">Porównaj Loxone z instalacją tradycyjną</span>
-<span class="opis">Ten sam dom, te same możliwości — dwa rozwiązania. Zobacz, ile kosztuje kompleksowy system Loxone, a ile te same funkcje przy instalacji tradycyjnej: alarm, sterowniki ogrzewania, rolet i czujniki zalania. Z montażem i programowaniem.</span>
+<span class="opis">Ten sam dom — dwa rozwiązania. Zobacz, ile kosztuje kompleksowy system Loxone, a ile podobne funkcje przy instalacji tradycyjnej: alarm, sterowniki ogrzewania, rolet i czujniki zalania. Z montażem i programowaniem.</span>
 <span class="cta">Policz dla mojego domu →</span>
 </button>
 </section>
@@ -127,7 +127,7 @@ pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;bor
 <div class="card" id="wyniki" style="display:none"><h2>Dobrane moduły i wycena orientacyjna — Loxone</h2>
 <table id="lista"></table><p class="note" id="punkty"></p>
 <div class="total" id="wynik"></div>
-<h2 style="margin-top:22px">Te same możliwości w instalacji tradycyjnej (osobne systemy)</h2>
+<h2 style="margin-top:22px">Podobne funkcje w instalacji tradycyjnej</h2>
 <table id="listaZwykla"></table>
 <div class="total" id="wynikZwykla" style="background:#f3e9d2;margin-top:12px"></div>
 <p class="note" id="roznica"></p>
@@ -495,8 +495,8 @@ function odswiez(){
  document.getElementById('lista').innerHTML=wiersze(w.pozycje);
  document.getElementById('listaZwykla').innerHTML=wiersze(w.zw);
  document.getElementById('punkty').textContent=`Punktów: ${w.punkty} · wyjść przekaźnikowych: ${w.wyjscia} · wejść: ${w.wejscia} · urządzeń Tree: ${w.tree} · głowic Loxone: ${w.glowice}`;
- document.getElementById('wynik').textContent=`Loxone orientacyjnie: ${zl(w.brutto*0.85)} – ${zl(w.brutto*1.15)} brutto`;
- document.getElementById('wynikZwykla').textContent=`Instalacja tradycyjna orientacyjnie: ${zl(w.zwBrutto*0.85)} – ${zl(w.zwBrutto*1.15)} brutto`;
+ document.getElementById('wynik').textContent=`Instalacja z systemem Loxone: ${zl(w.brutto*0.85)} – ${zl(w.brutto*1.15)} brutto`;
+ document.getElementById('wynikZwykla').textContent=`Instalacja tradycyjna: ${zl(w.zwBrutto*0.85)} – ${zl(w.zwBrutto*1.15)} brutto`;
  document.getElementById('roznica').textContent='Różnica w środku widełek: Loxone '+(w.brutto>=w.zwBrutto?'droższy o ':'tańszy o ')+zl(Math.abs(w.brutto-w.zwBrutto))+' — a w zamian kompleksowy system i jedna aplikacja zamiast kilku osobnych, które ze sobą nie współpracują.';
  return w;
 }
