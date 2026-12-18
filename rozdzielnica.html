@@ -29,8 +29,7 @@ th{background:#eef6ee}
 .info{background:#eef6ee;border:1px solid #9dbf8a;color:#24501c;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
 .ctrl{background:#eef6ee;border:1px dashed #9dbf8a;border-radius:8px;padding:6px 8px;margin-top:6px}
 .rcdbox{background:#fdf6e3;border:1px dashed #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
-.psubox{background:#fff8e1;border:1px solid #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
-.psubox b{color:#7a5b00}
+.psu{white-space:nowrap}
 .legend span{display:inline-block;background:#eef6ee;border:1px solid #cfe3c5;border-radius:8px;padding:3px 8px;margin:2px;font-size:13px}
 .modalOverlay{display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .modalOverlay.open{display:flex}
@@ -100,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v25</h1>
+<header><h1>Program do rozdzielnicy – v26</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -191,7 +190,7 @@ function sheetNameFor(name){
 }
 function driveFileNameFor(name){return sheetNameFor(name)+".json";} // stare pliki JSON (v18)
 function buildPayload(p){
-  return {format:"rozdzielnica-projekt",version:25,projectId:p.id,name:p.name,
+  return {format:"rozdzielnica-projekt",version:26,projectId:p.id,name:p.name,
     createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
     savedAt:new Date().toISOString(),state:p.state};
 }
@@ -1161,20 +1160,16 @@ function psuEligible(it){
   if(it.volt==="24V")return true;
   return TYPES[it.type].kind==="lv"||TYPES[it.type].kind==="lvpower";
 }
-// Wspólna, wyraźna kontrolka wyboru zasilania z PS&B (urządzenia i moduły):
-// najpierw które PS&B, potem które wyjście 1–7 — oba pola zawsze widoczne.
-function psuCtlHtml(curPsu,curOut,onAssign,onOut,title){
-  title=title||"Zasilanie 24V z PS&B:";
+// Kompaktowe zasilanie (urządzenia i moduły): Zasilanie: [M15] · wyjście [1].
+// Bez ramek i zbędnych napisów — samo oznaczenie PS&B i numer wyjścia.
+function psuCtlHtml(curPsu,curOut,onAssign,onOut){
   const psus=psuModules();
   if(!psus.length)
-    return `<div class="psubox"><b>${esc(title)}</b> <span class="small">brak Power Supply &amp; Backup — dodaj go w sekcji 1 (moduły), a tu wybierzesz, pod które wyjście 1–7 jest podpięte to urządzenie</span></div>`;
-  const outOpts=[1,2,3,4,5,6,7].map(n=>"wyjście "+n);
+    return ` <span class="psu">Zasilanie: brak PS&amp;B w sekcji 1</span>`;
   const cur=curPsu||"";
-  return `<div class="psubox"><b>${esc(title)}</b> `+
-    `<label>Power Supply <select onchange="${onAssign}"><option value="" ${!cur?"selected":""}>nieprzypisane</option>${psus.map(m=>`<option value="${esc(m.id)}" ${cur===m.id?"selected":""}>${esc(m.id)} Power Supply &amp; Backup</option>`).join("")}</select></label> `+
-    `<label>wyjście PS&B <select onchange="${onOut}" ${cur?"":"disabled"}>${outOpts.map(o=>`<option value="${o}" ${(curOut||"")===o?"selected":""}>${o} (24V, bezpiecznik fabrycznie ${psuFuseAmps(o)}A)</option>`).join("")}</select></label>`+
-    (cur?` <span class="small">podpięte pod <b>${esc(cur)} ${esc(curOut||"wyjście 3")}</b></span>`:` <span class="small">wybierz PS&B i wyjście 1–7</span>`)+
-    `</div>`;
+  const outNo=parseInt(String(curOut||"").replace(/[^0-9]/g,""))||0;
+  return ` <span class="psu">Zasilanie: <select onchange="${onAssign}"><option value="" ${!cur?"selected":""}>—</option>${psus.map(m=>`<option value="${esc(m.id)}" ${cur===m.id?"selected":""}>${esc(m.id)}</option>`).join("")}</select>`+
+    ` · wyjście <select onchange="${onOut}" ${cur?"":"disabled"}>${[1,2,3,4,5,6,7].map(n=>`<option value="wyjście ${n}" ${outNo===n?"selected":""}>${n}</option>`).join("")}</select></span>`;
 }
 function psuFuseAmps(out){const n=parseInt(String(out||"").replace(/[^0-9]/g,""))||0;return n>=1&&n<=2?2:10;}
 function ensurePsuTreeFields(m){
@@ -1219,8 +1214,8 @@ function normalizeExemplarPsu(){
 }
 function exemplarPsuLabel(modId){
   const cur=exemplarPsuOf(modId);
-  return cur.psu?("zasilanie 24V: "+cur.psu+" "+(cur.out||"(wybierz wyjście PS&B)"))
-    :"zasilanie 24V z PS&B: nieprzypisane";
+  return cur.psu?("zasilanie: "+cur.psu+" "+(cur.out||"(wybierz wyjście)"))
+    :"zasilanie: nieprzypisane";
 }
 // Urządzenia na wyjściach PS&B: przypisane osobno (psuMod) i wprost jako moduł
 function psuDevices(mid){
@@ -1459,13 +1454,13 @@ function ctrlLabel(it){
     const out=(it.modOut||"").trim().toUpperCase();
     const np=exemplarPsuOf(it.mod);
     return (out?it.mod+out:it.mod+" (uzupełnij wyjście)")+" · Nano 2 Relay Tree · Tree: "+nanoBusLabel(it)+
-      (np.psu?(" · zasilanie 24V: "+np.psu+" "+(np.out||"(wybierz wyjście PS&B)")):"");
+      (np.psu?(" · zasilanie: "+np.psu+" "+(np.out||"(wybierz wyjście)")):"");
   }
   if(isRgbwId(it.mod))
     return it.mod+" · RGBW 24V Dimmer Tree (cały moduł) · Tree: "+rgbwBusLabel(it)+
-      (it.psuMod?(" · zasilanie 24V: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście PS&B)")):"");
+      (it.psuMod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"");
   const m=moduleById(it.mod), type=m?" · "+moduleTypeLabel(m):" (moduł usunięty?)";
-  const psu=it.psuMod&&it.psuMod!==it.mod?(" · zasilanie 24V: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście PS&B)")):"";
+  const psu=it.psuMod&&it.psuMod!==it.mod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"";
   if(isTreeDevice(it))return it.mod+" magistrala "+treeBusOf(it)+type+psu;
   const out=(it.modOut||"").trim().toUpperCase();
   return (out?it.mod+out:it.mod+" (uzupełnij wyjście)")+type+psu;
@@ -2159,12 +2154,11 @@ function renderModules(){
     (dups.length?`<div class="warn">⚠ Duplikat oznaczenia modułu: <b>${esc(dups.join(", "))}</b> – każde oznaczenie M może wystąpić tylko raz. Zmień oznaczenie jednego z modułów.</div>`:"")+
     modules.map((m,k)=>`<div class="modedit"><b>${esc(m.id)}</b>
       <label>Oznaczenie <input value="${esc(m.id)}" size="5" onchange="setModuleField(${k},'id',this.value)"></label>
-      <label>Typ <select onchange="setModuleField(${k},'type',this.value)">${MODULE_TYPES.map(t=>`<option ${m.type===t?"selected":""}>${t}</option>`).join("")}</select></label>
+      <label>Typ <select onchange="setModuleField(${k},'type',this.value)">${MODULE_TYPES.map(t=>`<option ${m.type===t?"selected":""}>${t}</option>`).join("")}</select></label>${isPsuModule(m)?"":psuCtlHtml(m.psuMod||"",m.psuOut||"",`setModulePsu(${k},this.value)`,`setModulePsuOut(${k},this.value)`)}
       ${m.type==="własny"?`<label>Nazwa własna <input value="${esc(m.typeCustom||"")}" size="16" placeholder="np. KNX Extension" onchange="setModuleField(${k},'typeCustom',this.value)"></label>`:""}
       ${m.type==="Miniserver Compact"?`<label>Link <select onchange="setModuleField(${k},'linkAsTree',this.value==='tree')"><option value="link" ${!m.linkAsTree?"selected":""}>Extensions (do 30) — 1 magistrala Tree</option><option value="tree" ${m.linkAsTree?"selected":""}>przełączony na Tree — 2. magistrala (50 urz.), bez Extensions</option></select></label>`:""}
       <div class="small">${esc(moduleTypeLabel(m))}${moduleSpec(m).art?" · art. "+moduleSpec(m).art:""}: ${esc(moduleSpec(m).desc)}</div>
       ${isPsuModule(m)?(()=>{ensurePsuTreeFields(m);const hosts=treeHosts();const opts=[];hosts.forEach(h=>{for(let b=1;b<=treeBranches(h);b++)opts.push({v:h.id+"|"+b,label:h.id+" magistrala "+b});});const cur=m.treeHost+"|"+Math.max(1,+m.treeBus||1);if(m.treeHost&&!opts.some(o=>o.v===cur))opts.push({v:cur,label:psuTreeLabel(m)+" ⚠"});return `<label>Magistrala Tree (PS&B samo jest urządzeniem Tree) <select onchange="setModuleField(${k},'treeHostBus',this.value)">${opts.length?opts.map(o=>`<option value="${esc(o.v)}" ${cur===o.v?"selected":""}>${esc(o.label)}</option>`).join(""):'<option value="">brak modułu z magistralą Tree</option>'}</select></label>`;})():""}
-      ${isPsuModule(m)?"":psuCtlHtml(m.psuMod||"",m.psuOut||"",`setModulePsu(${k},this.value)`,`setModulePsuOut(${k},this.value)`)}
       <label>Szyna/rząd <input type="number" min="1" value="${m.rail}" style="width:56px" onchange="setModuleField(${k},'rail',this.value)"></label>
       <label>Pozycja na szynie <input type="number" min="1" value="${m.pos}" style="width:56px" onchange="setModuleField(${k},'pos',this.value)"></label>
       <button class="del" title="Usuń moduł (obwody wrócą do nieprzypisanych)" onclick="delModule(${k})">usuń moduł</button></div>`).join("")+
@@ -2704,9 +2698,9 @@ function calc(){
      <label>Moduł <select onchange="bulkMod=this.value"><option value="">— wybierz —</option><option value="__none" ${bulkMod==="__none"?"selected":""}>nieprzypisane (wyczyść)</option><option value="brak" ${bulkMod==="brak"?"selected":""}>brak / niesterowane</option>${sortedModules().map(m=>`<option value="${esc(m.id)}" ${bulkMod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}${nanoOptionIds(null).map(id=>`<option value="${id}" ${bulkMod===id?"selected":""}>${esc(nanoLabel(id))} Nano 2 Relay Tree</option>`).join("")}${rgbwOptionIds(null).map(id=>`<option value="${id}" ${bulkMod===id?"selected":""}>${esc(rgbwLabel(id))} RGBW Dimmer (cały moduł)</option>`).join("")}</select></label>
      <label>Wyjście/kanał/para/magistrala (opcjonalnie, np. Q7, B, R+G, 1) <input value="${esc(bulkOut)}" size="6" onchange="bulkOut=this.value"></label>
      <button onclick="assignBulkMod()">Przypisz zaznaczone pod moduł</button><br>
-     <label>Zasilanie 24V z PS&B <select onchange="bulkPsu=this.value"><option value="">— wybierz —</option><option value="__none" ${bulkPsu==="__none"?"selected":""}>nieprzypisane (wyczyść)</option>${psuModules().map(m=>`<option value="${esc(m.id)}" ${bulkPsu===m.id?"selected":""}>${esc(m.id)} Power Supply &amp; Backup</option>`).join("")}</select></label>
-     <label>wyjście PS&B <select onchange="bulkPsuOut=this.value">${[1,2,3,4,5,6,7].map(n=>`<option value="wyjście ${n}" ${bulkPsuOut==="wyjście "+n?"selected":""}>wyjście ${n} (24V, bezpiecznik fabrycznie ${psuFuseAmps("wyjście "+n)}A)</option>`).join("")}</select></label>
-     <button onclick="assignBulkPsu()">Przypisz zaznaczonym zasilanie 24V</button>
+     <label>Zasilanie: <select onchange="bulkPsu=this.value"><option value="">— wybierz —</option><option value="__none" ${bulkPsu==="__none"?"selected":""}>nieprzypisane (wyczyść)</option>${psuModules().map(m=>`<option value="${esc(m.id)}" ${bulkPsu===m.id?"selected":""}>${esc(m.id)}</option>`).join("")}</select></label>
+     <label>wyjście <select onchange="bulkPsuOut=this.value">${[1,2,3,4,5,6,7].map(n=>`<option value="wyjście ${n}" ${bulkPsuOut==="wyjście "+n?"selected":""}>${n}</option>`).join("")}</select></label>
+     <button onclick="assignBulkPsu()">Przypisz zaznaczonym zasilanie</button>
      
      ${bulkMsg?`<div class="small">${esc(bulkMsg)}</div>`:""}`;
   const protGroupByDevice={};
@@ -2803,13 +2797,14 @@ function calc(){
             }).join("")}</select></label>`;
           }
         }
-        const psuCtl=(!psuEligible(it)||isPsuModule(curMod))?""
+        const exF=exemplarPsuFields(it.mod);
+        // Egzemplarz Nano/RGBW ma JEDNO zasilanie (wspólne, synchronizowane
+        // z obwodem LED) — bez drugiej, dublującej kontrolki obwodu.
+        const psuCtl=(exF||!psuEligible(it)||isPsuModule(curMod))?""
           :psuCtlHtml(it.psuMod||"",it.psuOut||"",
               `setPsuAssign(${c.i},${c.j},this.value)`,`setPsuOut(${c.i},${c.j},this.value)`);
-        const exF=exemplarPsuFields(it.mod);
         const exPsuCtl=exF?psuCtlHtml(exemplarPsuOf(it.mod).psu,exemplarPsuOf(it.mod).out,
-              `setExemplarPsuAssign(${c.i},${c.j},this.value)`,`setExemplarPsuOut(${c.i},${c.j},this.value)`,
-              "Zasilanie "+exF.label+" z PS&B (24V):"):"";
+              `setExemplarPsuAssign(${c.i},${c.j},this.value)`,`setExemplarPsuOut(${c.i},${c.j},this.value)`):"";
         return `<select onchange="setModAssign(${c.i},${c.j},this.value)"><option value="" ${!it.mod?"selected":""}>nieprzypisane</option><option value="brak" ${it.mod==="brak"?"selected":""}>brak / niesterowane</option>${opts.map(m=>`<option value="${esc(m.id)}" ${it.mod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}${nanoOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(nanoLabel(id))} Nano 2 Relay Tree</option>`).join("")}${rgbwOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(rgbwLabel(id))} RGBW Dimmer (cały moduł)</option>`).join("")}</select>${outCtl}${exPsuCtl}${psuCtl}<div class="small"><b>${esc(ctrlLabel(it))}</b>${!it.mod?` · propozycja: ${esc(suggestedModuleType(it))}`:""}</div>`;
       })();
       const cc=cableCheck(it);
@@ -3117,7 +3112,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v25: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v26: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
