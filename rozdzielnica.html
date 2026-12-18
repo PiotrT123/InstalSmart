@@ -99,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v28</h1>
+<header><h1>Program do rozdzielnicy – v29</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -219,7 +219,7 @@ function sheetNameFor(name){
 }
 function driveFileNameFor(name){return sheetNameFor(name)+".json";} // stare pliki JSON (v18)
 function buildPayload(p){
-  return {format:"rozdzielnica-projekt",version:28,projectId:p.id,name:p.name,
+  return {format:"rozdzielnica-projekt",version:29,projectId:p.id,name:p.name,
     createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
     savedAt:new Date().toISOString(),state:p.state};
 }
@@ -387,10 +387,11 @@ function hexRgb(hex){
 }
 async function formatSpreadsheet(spreadsheetId,sheetIds,t){
   var order=["Urządzenia","Moduły","Podsumowanie","Dane"];
-  // v25: węższe kolumny — całość mieści się na ekranie bez jeżdżenia w prawo.
-  var widths={"Urządzenia":[95,185,125,135,125,55,105,95,95,150,75],
-              "Moduły":[75,175,55,55,105,95,215,145],
-              "Podsumowanie":[185,75,330],"Dane":[260,700]};
+  // v29: arkusz rozsunięty na boki — szersze kolumny, żeby tekst mieścił się
+  // w jednej linii bez zawijania; wiersze niskie (zwarty w pionie).
+  var widths={"Urządzenia":[110,330,160,190,160,70,150,140,120,280,95],
+              "Moduły":[85,260,65,65,150,115,340,180],
+              "Podsumowanie":[230,95,200],"Dane":[260,700]};
   var reqs=[];
   order.forEach(function(title,idx){
     var sid=sheetIds[title];if(sid==null)return;
@@ -404,13 +405,17 @@ async function formatSpreadsheet(spreadsheetId,sheetIds,t){
         startIndex:c,endIndex:c+1},properties:{pixelSize:w},fields:"pixelSize"}});
     });
     if(title!=="Dane"){
-      // zawijanie tekstu + wyrównanie do góry + cienkie ramki w całej zakładce;
-      // najpierw czyszczenie starego tła (poprzedni, szerszy układ), potem kolory
+      // v29: bez zawijania — tekst ucinany (CLIP), jedna linia na wiersz,
+      // wiersze niskie (18 px), mniejsza czcionka; najpierw czyszczenie
+      // starego tła (poprzedni układ), potem kolory wierszy.
+      reqs.push({updateDimensionProperties:{range:{sheetId:sid,dimension:"ROWS",
+        startIndex:0,endIndex:2000},properties:{pixelSize:18},fields:"pixelSize"}});
       reqs.push({repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:2000,
           startColumnIndex:0,endColumnIndex:16},
         cell:{userEnteredFormat:{backgroundColor:hexRgb("#ffffff"),
-          wrapStrategy:"WRAP",verticalAlignment:"TOP"}},
-        fields:"userEnteredFormat(backgroundColor,wrapStrategy,verticalAlignment)"}});
+          wrapStrategy:"CLIP",verticalAlignment:"MIDDLE",
+          textFormat:{fontSize:10}}},
+        fields:"userEnteredFormat(backgroundColor,wrapStrategy,verticalAlignment,textFormat.fontSize)"}});
       var thin={style:"SOLID",color:hexRgb("#cfd8dc")};
       reqs.push({updateBorders:{range:{sheetId:sid,startRowIndex:0,
           endRowIndex:Math.max(1,((t&&t.rowCounts)||{})[title]||1),
@@ -418,8 +423,8 @@ async function formatSpreadsheet(spreadsheetId,sheetIds,t){
         top:thin,bottom:thin,left:thin,right:thin,innerHorizontal:thin,innerVertical:thin}});
       reqs.push({repeatCell:{range:{sheetId:sid,startRowIndex:0,endRowIndex:1},
         cell:{userEnteredFormat:{backgroundColor:hexRgb("#b9dfa8"),
-          textFormat:{bold:true}}},
-        fields:"userEnteredFormat(backgroundColor,textFormat)"}});
+          textFormat:{bold:true,fontSize:10}}},
+        fields:"userEnteredFormat(backgroundColor,textFormat.bold,textFormat.fontSize)"}});
     }
   });
   // kolory wierszy: pomieszczenia (Urządzenia), grupy modułów (Moduły),
@@ -3172,7 +3177,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v28: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v29: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
@@ -3386,17 +3391,45 @@ function buildSheetTables(p){
       const pa=String(a.roomNo).split(".").map(Number),pb=String(b.roomNo).split(".").map(Number);
       return (pa[0]-pb[0])||((pa[1]||0)-(pb[1]||0))||compareGrouped(a,b);
     });
+    // v29: krótkie opisy do arkusza — jedna linia, bez zbędnych słów.
+    const shortProt=v=>String(v)
+      .replace(/^zabezpieczenie: (\S+) wyjście (\d+) PS&B, bezpiecznik (\d+)A$/,"$1 wyj.$2 · $3A")
+      .replace(/^zabezpieczenie: PS&B nieprzypisane$/,"PS&B —")
+      .replace(/^zabezpieczenie: (\S+) PS&B, wybierz wyjście$/,"$1 wyj. —")
+      .replace(/^Funkcje centralne$/,"centralne");
+    const shortType=it=>{
+      const t=TYPES[it.type];
+      return (t.name||t.label).replace(/\s*\([^)]*\)/g,"")
+        .replace(/^Komunikacja /,"Kom. ").replace(/^Podtynkowy czujnik/,"Czujnik");
+    };
+    const shortCtrl=it=>{
+      if(isRack(it))return "Rack 1";
+      if(!it.mod)return "nieprzypisane";
+      if(it.mod==="brak")return "—";
+      const out=(it.modOut||"").trim().toUpperCase();
+      const psuTxt=(psu,o)=>psu?(" · "+psu+" wyj."+(parseInt(String(o||"").replace(/[^0-9]/g,""))||"—")):"";
+      if(isNanoId(it.mod)){
+        const np=exemplarPsuOf(it.mod);
+        return (out?it.mod+out:it.mod+" ?")+" · "+(it.nanoHost?it.nanoHost+"/"+Math.max(1,+it.nanoBus||1):"Tree —")+psuTxt(np.psu,np.out);
+      }
+      if(isRgbwId(it.mod))
+        return it.mod+" RGBW · "+(it.rgbwHost?it.rgbwHost+"/"+Math.max(1,+it.rgbwBus||1):"Tree —")+psuTxt(it.psuMod,it.psuOut);
+      const m=moduleById(it.mod);
+      const psu=(it.psuMod&&it.psuMod!==it.mod)?psuTxt(it.psuMod,it.psuOut):"";
+      if(isTreeDevice(it))return it.mod+"/"+treeBusOf(it)+(m?" "+moduleTypeLabel(m):"")+psu;
+      return (out?it.mod+out:it.mod+" ?")+(m?" "+moduleTypeLabel(m):"")+psu;
+    };
     const devices=[["Oznaczenie","Opis","Pomieszczenie","Typ","Kategoria","Wypusty","Kabel",
-                    "Zabezpieczenie","Różnicówka","Moduł / wyjście","Moc łączna [W]"]];
+                    "Zabezpieczenie","Różnicówka","Moduł / wyjście","Moc [W]"]];
     const deviceRowColors=[null];
     list.forEach(c=>{
       const it=c.it;
       deviceRowColors.push(roomColors[c.i%roomColors.length]);
-      devices.push([c.tag,descOf(it),c.roomNo+". "+c.roomName,TYPES[it.type].label,
-        TYPES[it.type].central,c.count,cableOf(it),
-        isRack(it)?"— bez zabezpieczenia (Rack 1)":protOf(it),
-        noRcd(it)?"— bez różnicówki":rcdLabel(c.i,c.j),
-        ctrlLabel(it),totalPower(it)||""]);
+      devices.push([c.tag,descShort(it),c.roomNo+". "+c.roomName,shortType(it),
+        TYPES[it.type].central.replace(/^Komunikacja /,"Kom. "),c.count,cableOf(it),
+        isRack(it)?"—":shortProt(protOf(it)),
+        noRcd(it)?"—":rcdLabel(c.i,c.j),
+        shortCtrl(it),totalPower(it)||""]);
     });
     // v25: Moduły — każde podpięte urządzenie w osobnym wierszu, moduł
     // powtarzany w każdym wierszu, grupa modułu w jednym kolorze.
@@ -3410,19 +3443,20 @@ function buildSheetTables(p){
       if(!devs.length){
         moduleBoldRows.push(mods.length);
         moduleRowColors.push(color);
-        mods.push([id,type,rail,pos,"","","— brak podpiętych urządzeń",""]);
+        mods.push([id,type,rail,pos,"","","— brak",""]);
         return;
       }
       devs.forEach((d,k)=>{
         if(k===0)moduleBoldRows.push(mods.length);
         moduleRowColors.push(color);
         mods.push([id,type,rail,pos,d.out||"",d.tag,
-          d.it?descOf(d.it):psuDevName(d),d.room||""]);
+          d.it?descShort(d.it):psuDevName(d),d.room||""]);
       });
     };
     sortedModules().forEach(m=>pushModuleRows(m.id,moduleTypeLabel(m),m.rail,m.pos));
     [...usedNanoNos().map(nanoId),...usedRgbwNos().map(rgbwId)].forEach(id=>{
-      pushModuleRows(id,exemplarPsuFields(id).type+" (nie na szynie) · "+exemplarPsuLabel(id),"—","—");
+      pushModuleRows(id,(exemplarPsuFields(id).type+" · "+exemplarPsuLabel(id))
+        .replace("zasilanie: ","").replace("wyjście ","wyj."),"—","—");
     });
     const groups=protectionGroups();
     // v25: Podsumowanie — urządzenia zabezpieczenia też w osobnych wierszach,
@@ -3442,7 +3476,7 @@ function buildSheetTables(p){
       const color=groupColors[gi%groupColors.length];
       if(!g.devices.length){
         summaryBoldRows.push(summary.length);summaryRowColors.push(color);
-        summary.push([label,0,"— brak urządzeń"]);
+        summary.push([label,0,"— brak"]);
         return;
       }
       g.devices.forEach((d,k)=>{
