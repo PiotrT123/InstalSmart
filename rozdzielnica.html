@@ -26,6 +26,7 @@ th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:to
 th{background:#eef6ee}
 .small{color:#555;font-size:13px}.note{background:#fff8e1;border:1px solid #e6cf7a;border-radius:10px;padding:10px}
 .warn{background:#fdecea;border:1px solid #e57373;color:#7b1a12;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
+.info{background:#eef6ee;border:1px solid #9dbf8a;color:#24501c;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
 .ctrl{background:#eef6ee;border:1px dashed #9dbf8a;border-radius:8px;padding:6px 8px;margin-top:6px}
 .rcdbox{background:#fdf6e3;border:1px dashed #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
 .legend span{display:inline-block;background:#eef6ee;border:1px solid #cfe3c5;border-radius:8px;padding:3px 8px;margin:2px;font-size:13px}
@@ -66,7 +67,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 .itemline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .itemline .meta{font-size:13px;color:#33512e}
 @media(max-width:640px){table{font-size:12px}th,td{padding:4px}.modalOverlay{padding:0}.modal{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0}.fgrid{grid-template-columns:1fr}}
-</style></head><body>
+</style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
  <div style="background:#fff;border-radius:16px;padding:28px;max-width:380px;width:100%;box-shadow:0 4px 24px #0003;text-align:center">
   <h1 style="color:#24501c;font-size:22px;margin:0 0 8px">Program do rozdzielnicy</h1>
@@ -97,13 +98,14 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v17</h1>
+<header><h1>Program do rozdzielnicy – v18</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 <p>Najpierw układasz <b>moduły Loxone w rozdzielnicy (szyny/rzędy)</b>, potem urządzenia pojedynczo (lampa, gniazdko…) grupowane w obwody z wypustami, z oznaczeniami jak w arkuszu punktów. <b>Podpięcie do modułu (np. M7Q7, M6B, M4I11), zabezpieczenia i różnicówki grupujesz dopiero w dolnej tabeli</b> — w oknie urządzenia ustawiasz tylko typ, parametry i kabel. Każdy moduł ma <b>prawdziwe wejścia/wyjścia wg Loxone</b> (Miniserver i Miniserver Compact to osobne typy — Compact ma tylko Q1–Q2 i I1–I4, a drugą magistralę Tree tylko po świadomym przełączeniu Link na Tree). Wizualizacja rozdzielnicy (szyny z modułami i podpiętymi urządzeniami oraz zabezpieczenia) jest na samym dole strony, jako ostatnia sekcja, i aktualizuje się na żywo.</p></header>
 <main>
 <div class="card"><h2>Projekty / klienci</h2>
 <div id="projectBar"></div>
-<p class="note"><b>Autozapis:</b> każda zmiana zapisuje się sama w pamięci tej przeglądarki (localStorage) — po odświeżeniu strony wraca dokładnie to, co było, osobno dla każdego projektu/klienta. <b>Uwaga:</b> pamięć przeglądarki działa tylko na tym komputerze i w tej przeglądarce; na inny komputer projekt przeniesiesz przyciskiem <b>Eksport JSON</b> (plik kopii zapasowej), a tam wczytasz go przyciskiem <b>Import JSON</b>.</p>
+<div id="driveBar" style="margin:8px 0"></div>
+<p class="note"><b>Autozapis:</b> każda zmiana zapisuje się sama w pamięci tej przeglądarki (localStorage) — po odświeżeniu strony wraca dokładnie to, co było, osobno dla każdego projektu/klienta. Po kliknięciu <b>Zaloguj przez Google / połącz z Dyskiem</b> projekty zapisują się dodatkowo na <b>Dysku Google</b> w folderze <b>„Program rozdzielnica”</b> (każdy projekt osobny plik JSON o nazwie klienta) — wtedy otworzysz je na innym komputerze po zalogowaniu tym samym kontem Google. Pamięć przeglądarki zostaje jako kopia offline. <b>Eksport JSON</b> / <b>Import JSON</b> działają jak dotąd (plik kopii zapasowej).</p>
 </div>
 
 <div class="card"><h2>1. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
@@ -129,7 +131,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 <div class="ctrl" id="bulk"></div>
 <div class="ctrl" id="filters"></div>
 <div class="tablewrap" id="wiring"></div>
-<p class="note">Kabel wybierasz w oknie urządzenia — program pokazuje tylko propozycję i <b>nigdy nie nadpisuje twojego wyboru</b>, także po zmianie mocy. Moduł i wyjście wybierasz tylko tutaj, w tabeli; oznaczenie wykonawcy składa się bez spacji, jak w arkuszu: <b>M7Q7</b>, <b>M6B</b> (kanał RGBW), <b>M4I11</b>. Urządzenia Tree (TLox, Cob, siłowniki) podpinasz tylko pod <b>Tree Extension (2 gałęzie), Miniserver (1 magistrala Tree) albo Miniserver Compact (1 magistrala Tree; druga tylko, gdy w sekcji 1 świadomie przełączysz Link na Tree — wtedy bez Extensions)</b>, do 50 urządzeń na gałęzi, przy ok. 40 program podpowie dołożenie kolejnej. Wejścia przewodowe KT/Pd: DI Extension I1–I20, Miniserver I1–I8, Compact I1–I4 albo Dimmer Extension I1–I8. Wyjście wybierasz tylko z rzeczywistych wyjść modułu; obciążenie wyjścia Miniservera powyżej 5 A wymaga przekaźnika sprzęgającego, a Compact powyżej 16 A przekracza obciążalność. Jeśli dwa obwody dostaną ten sam moduł i wyjście, program pokaże ostrzeżenie o kolizji (kanały RGBW liczą się osobno). <b>Za cienki przewód świeci na czerwono</b> — obciążalność Cu wg sposobu A2 (PN-HD 60364-5-52, 2 żyły obciążone): 0,75 mm² = 6 A, 1 = 10 A, 1,5 = 13,5 A, 2,5 = 18,5 A, 4 = 25 A, 6 = 32 A, 10 = 44 A; przekrój musi wytrzymać obciążenie i zabezpieczenie (np. 4×1500 W przy 230 V to ok. 26 A — minimum 6 mm²). Gniazda GD/GDs są bez mocy obciążenia — liczy się przepustowość <b>16A</b>: zabezpieczenie max <b>B16</b>, kabel min. <b>2,5 mm²</b>, a w sumach mocy gniazda się nie liczą. Internet (Int) i kamera (Kam) idą z <b>Rack 1</b> (bez modułu, zabezpieczenia i różnicówki), a sterowanie drzwi (SN) podpinasz pod wolne wyjście przekaźnikowe Q. <b>Nano 2 Relay Tree nie jest modułem na szynę</b> — nie dodajesz go w sekcji 1; przy zacienianiu i innych obwodach przekaźnikowych wybierasz go tutaj, w tabeli, jako <b>Nano 1, Nano 2, Nano 3…</b> (kolejne egzemplarze), z wyjściem <b>Q1/Q2</b> (góra/dół, oznaczenie np. <b>Nano1Q1</b>) i magistralą Tree, na której siedzi — każdy egzemplarz liczy się jako 1 urządzenie Tree na tej magistrali.</p></div>
+<p class="note">Kabel wybierasz w oknie urządzenia — program pokazuje tylko propozycję i <b>nigdy nie nadpisuje twojego wyboru</b>, także po zmianie mocy. Moduł i wyjście wybierasz tylko tutaj, w tabeli; oznaczenie wykonawcy składa się bez spacji, jak w arkuszu: <b>M7Q7</b>, <b>M6B</b> (kanał RGBW), <b>M4I11</b>. Urządzenia Tree (TLox, Cob, siłowniki) podpinasz tylko pod <b>Tree Extension (2 gałęzie), Miniserver (1 magistrala Tree) albo Miniserver Compact (1 magistrala Tree; druga tylko, gdy w sekcji 1 świadomie przełączysz Link na Tree — wtedy bez Extensions)</b>, do 50 urządzeń na gałęzi, przy ok. 40 program podpowie dołożenie kolejnej. Wejścia przewodowe KT/Pd: DI Extension I1–I20, Miniserver I1–I8, Compact I1–I4 albo Dimmer Extension I1–I8. Wyjście wybierasz tylko z rzeczywistych wyjść modułu; obciążenie wyjścia Miniservera powyżej 5 A wymaga przekaźnika sprzęgającego, a Compact powyżej 16 A przekracza obciążalność. Jeśli dwa obwody dostaną ten sam moduł i wyjście, program pokaże ostrzeżenie o kolizji (kanały RGBW liczą się osobno). <b>Za cienki przewód świeci na czerwono</b> — obciążalność Cu wg sposobu A2 (PN-HD 60364-5-52, 2 żyły obciążone): 0,75 mm² = 6 A, 1 = 10 A, 1,5 = 13,5 A, 2,5 = 18,5 A, 4 = 25 A, 6 = 32 A, 10 = 44 A; przekrój musi wytrzymać obciążenie i zabezpieczenie (np. 4×1500 W przy 230 V to ok. 26 A — minimum 6 mm²). Gniazda GD/GDs są bez mocy obciążenia — liczy się przepustowość <b>16A</b>: zabezpieczenie max <b>B16</b>, kabel min. <b>2,5 mm²</b>, a w sumach mocy gniazda się nie liczą. Internet (Int) i kamera (Kam) idą z <b>Rack 1</b> (bez modułu, zabezpieczenia i różnicówki), a sterowanie drzwi (SN) podpinasz pod wolne wyjście przekaźnikowe Q. <b>Oświetlenie LED 24V/12V nie ma zabezpieczenia ani różnicówki</b> — w tabeli wybierasz dla niego tylko moduł i kanał (np. RGBW Dimmer). Limit kanału RGBW Dimmera to <b>50W przy 24V</b> (25W przy 12V); mocniejszy obwód, np. taśma RGBW 100W, idzie przez <b>wzmacniacz sygnału PWM</b> — zaznaczasz to w oknie urządzenia („wzmacniacz PWM”), a program oznaczy urządzenie i pokaże tylko informację zamiast ostrzeżenia o limicie kanału. <b>Nano 2 Relay Tree nie jest modułem na szynę</b> — nie dodajesz go w sekcji 1; przy zacienianiu i innych obwodach przekaźnikowych wybierasz go tutaj, w tabeli, jako <b>Nano 1, Nano 2, Nano 3…</b> (kolejne egzemplarze), z wyjściem <b>Q1/Q2</b> (góra/dół, oznaczenie np. <b>Nano1Q1</b>) i magistralą Tree, na której siedzi — każdy egzemplarz liczy się jako 1 urządzenie Tree na tej magistrali.</p></div>
 
 <div class="card"><h2>Podsumowanie</h2><div id="summary"></div></div>
 
@@ -147,6 +149,411 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
   <div class="modalFoot"><button class="ghost" onclick="closeModal()">Anuluj</button><button id="saveBtn" onclick="saveModal()">Zapisz</button></div>
  </div>
 </div>
+<script id="drive-sync">
+// ===== Zapis projektów na Dysku Google (v18) =====
+// Logowanie: Google Identity Services (token client, zakres drive.file —
+// program widzi tylko pliki, które sam utworzył). Projekty leżą na Dysku
+// w folderze „Program rozdzielnica”, każdy projekt jako osobny plik JSON
+// o nazwie klienta. localStorage zostaje jako kopia offline; po zalogowaniu
+// lista projektów łączy się z listą z Dysku, a każda zmiana zapisuje się
+// na Dysk automatycznie po kilku sekundach. Konflikt (ten sam projekt
+// zmieniony w dwóch miejscach): wygrywa nowszy zapis, z komunikatem.
+(function(){
+"use strict";
+var GOOGLE_CLIENT_ID="927322753413-r3254ehd8rhper0aug44v5t75i5ttjsm.apps.googleusercontent.com";
+var DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
+var DRIVE_FOLDER_NAME="Program rozdzielnica";
+var PENDING_DELETES_KEY="rozdzielnica-drive-pending-deletes";
+var hooks=null;
+var accessToken=null,tokenClient=null,folderId=null;
+var connected=false,connecting=false,lastDriveSavedAt="";
+var statusKind="local",statusMsg="Zapis lokalny — połącz z Dyskiem";
+var saveTimers={},saving={},saveQueued={},ongoing=[];
+var debounceMs=3000;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function nowTime(){return new Date().toLocaleTimeString("pl-PL");}
+function track(p){ongoing.push(p);p.then(function(){},function(){});return p;}
+function whenIdle(){return Promise.allSettled(ongoing.slice());}
+function validState(st){return !!st&&Array.isArray(st.modules)&&Array.isArray(st.rcds)&&Array.isArray(st.rooms);}
+function driveFileNameFor(name){
+  var base=String(name||"Projekt").replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/\s+/g," ").trim().replace(/\.+$/,"");
+  if(!base)base="Projekt";
+  return base+".json";
+}
+function buildPayload(p){
+  return {format:"rozdzielnica-projekt",version:18,projectId:p.id,name:p.name,
+    createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
+    savedAt:new Date().toISOString(),state:p.state};
+}
+function parsePayload(data,fileName,fileModifiedTime){
+  if(!data||!validState(data.state))return null;
+  var name=String(data.name||"").trim()||String(fileName||"Projekt").replace(/\.json$/i,"");
+  return {projectId:data.projectId||null,name:name,createdAt:data.createdAt||null,
+    updatedAt:data.updatedAt||fileModifiedTime||null,state:data.state};
+}
+// Decyzja synchronizacji: "adopt" = weź wersję z Dysku, "upload" = wyślij lokalną,
+// "upload-conflict" = obie strony zmienione, lokalna nowsza (nadpisz Dysk, z komunikatem),
+// "none" = nic do zrobienia. Nowszy zapis wygrywa.
+function decideSync(localUpdatedAt,localSyncedUpdatedAt,remoteUpdatedAt,remoteChanged){
+  var localChanged=localSyncedUpdatedAt?(localUpdatedAt!==localSyncedUpdatedAt):null;
+  if(!remoteChanged){
+    if(localChanged===true)return "upload";
+    if(localChanged===false)return "none";
+    return (localUpdatedAt&&remoteUpdatedAt&&localUpdatedAt>remoteUpdatedAt)?"upload":"none";
+  }
+  if(localChanged===false)return "adopt";
+  if(localChanged===true)return (remoteUpdatedAt&&localUpdatedAt&&remoteUpdatedAt>localUpdatedAt)?"adopt":"upload-conflict";
+  return (remoteUpdatedAt&&localUpdatedAt&&remoteUpdatedAt>localUpdatedAt)?"adopt":"upload";
+}
+function setStatus(kind,msg){statusKind=kind;statusMsg=msg;renderDriveBar();}
+function showMessage(msg){setStatus("info",msg);if(typeof alert!=="undefined")alert(msg);}
+function renderDriveBar(){
+  if(typeof document==="undefined")return;
+  var bar=document.getElementById("driveBar");if(!bar)return;
+  var btn;
+  if(connected){
+    btn='<button class="ghost" disabled>Połączono z Dyskiem Google ✓</button>'+
+        '<button class="ghost" onclick="DriveSync.saveCurrentNow()">Zapisz na Dysku teraz</button>'+
+        '<button class="ghost" onclick="DriveSync.disconnect()">Wyloguj z Dysku</button>';
+  }else{
+    btn='<button onclick="DriveSync.connect()"'+(connecting?" disabled":"")+'>Zaloguj przez Google / połącz z Dyskiem</button>';
+  }
+  bar.innerHTML=btn+' <span class="small" id="driveStatus">'+esc(statusMsg)+'</span>';
+}
+function authError(status,body){
+  var e=new Error("Drive API "+status+(body?": "+String(body).slice(0,200):""));
+  e.status=status;return e;
+}
+async function apiFetch(url,options){
+  options=options||{};
+  options.headers=Object.assign({},options.headers||{},{Authorization:"Bearer "+accessToken});
+  var res=await fetch(url,options);
+  if(res.status===401){
+    connected=false;accessToken=null;folderId=null;
+    setStatus("local","Sesja Google wygasła — zapis lokalny działa. Kliknij „Zaloguj przez Google / połącz z Dyskiem”, aby znów zapisywać na Dysku.");
+    throw authError(401,"");
+  }
+  if(!res.ok)throw authError(res.status,await res.text());
+  return res;
+}
+async function apiJson(url,options){
+  var res=await apiFetch(url,options);
+  var txt=await res.text();
+  return txt?JSON.parse(txt):{};
+}
+function qEscape(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
+async function ensureFolder(){
+  var q="name='"+qEscape(DRIVE_FOLDER_NAME)+"' and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  var data=await apiJson("https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
+    "&fields=files(id,name,modifiedTime)&spaces=drive");
+  if(data.files&&data.files.length){folderId=data.files[0].id;return folderId;}
+  var created=await apiJson("https://www.googleapis.com/drive/v3/files?fields=id,name",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:DRIVE_FOLDER_NAME,mimeType:"application/vnd.google-apps.folder"})});
+  folderId=created.id;return folderId;
+}
+async function listDriveFiles(){
+  var files=[],pageToken="";
+  do{
+    var q="'"+folderId+"' in parents and trashed=false and mimeType='application/json'";
+    var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
+      "&fields=nextPageToken,files(id,name,modifiedTime,size)&pageSize=100&spaces=drive"+
+      (pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
+    var data=await apiJson(url);
+    files=files.concat(data.files||[]);
+    pageToken=data.nextPageToken||"";
+  }while(pageToken);
+  return files;
+}
+async function downloadPayload(file){
+  var res=await apiFetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(file.id)+"?alt=media");
+  var txt=await res.text();
+  return parsePayload(JSON.parse(txt),file.name,file.modifiedTime);
+}
+function getMetadata(fileId){
+  return apiJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+
+    "?fields=id,name,modifiedTime,trashed");
+}
+async function createDriveFile(p){
+  var boundary="rozdzielnica-"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+  var metadata={name:driveFileNameFor(p.name),mimeType:"application/json",parents:[folderId]};
+  var body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
+    JSON.stringify(metadata)+"\r\n--"+boundary+
+    "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
+    JSON.stringify(buildPayload(p))+"\r\n--"+boundary+"--";
+  return apiJson("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime",{
+    method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body:body});
+}
+function updateDriveFile(p){
+  return apiJson("https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(p.driveFileId)+
+    "?uploadType=media&fields=id,name,modifiedTime",{
+    method:"PATCH",headers:{"Content-Type":"application/json; charset=UTF-8"},
+    body:JSON.stringify(buildPayload(p))});
+}
+function renameDriveFile(fileId,name){
+  return apiJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+
+    "?fields=id,name,modifiedTime",{
+    method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name})});
+}
+function trashDriveFile(fileId){
+  return apiJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+
+    "?fields=id,trashed",{
+    method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})});
+}
+function store(){return hooks.getStore();}
+function findProject(id){var s=store();return s?s.projects.find(function(p){return p.id===id;}):null;}
+function adoptRemote(p,remote,file){
+  p.name=remote.name;p.state=remote.state;
+  if(remote.createdAt)p.createdAt=remote.createdAt;
+  p.updatedAt=remote.updatedAt||p.updatedAt;
+  p.driveFileId=file.id;p.driveModifiedTime=file.modifiedTime;p.driveFileName=file.name;
+  p.driveSyncedUpdatedAt=p.updatedAt;
+  hooks.persist();
+  var cur=hooks.getCurrent();
+  if(cur&&cur.id===p.id)hooks.applyProjectToScreen(p);else hooks.renderProjectBar();
+}
+async function saveProjectNow(id){
+  if(!connected)return false;
+  if(saving[id]){saveQueued[id]=true;return false;}
+  var p=findProject(id);if(!p)return false;
+  var cur=hooks.getCurrent();
+  if(cur&&cur.id===id)hooks.flushLocal();
+  if(saveTimers[id]){clearTimeout(saveTimers[id]);delete saveTimers[id];}
+  p=findProject(id);if(!p)return false;
+  saving[id]=true;
+  var uploadedUpdatedAt=p.updatedAt;
+  try{
+    setStatus("saving","Zapisywanie na Dysku…");
+    if(p.driveFileId){
+      var meta=null;
+      try{meta=await getMetadata(p.driveFileId);}
+      catch(e){if(e.status===404){p.driveFileId=null;p.driveModifiedTime=null;}else throw e;}
+      if(meta&&meta.trashed){p.driveFileId=null;p.driveModifiedTime=null;meta=null;}
+      if(meta){
+        var remoteChanged=!!p.driveModifiedTime&&meta.modifiedTime!==p.driveModifiedTime;
+        if(remoteChanged){
+          var remote=await downloadPayload(meta);
+          if(remote){
+            var decision=decideSync(p.updatedAt,p.driveSyncedUpdatedAt,remote.updatedAt,true);
+            if(decision==="adopt"){
+              adoptRemote(p,remote,meta);
+              showMessage("Projekt „"+p.name+"”: na Dysku był nowszy zapis (z innego komputera lub przeglądarki) — wczytano wersję z Dysku, żeby niczego nie nadpisać.");
+              return true;
+            }
+            if(decision==="upload-conflict"){
+              showMessage("Projekt „"+p.name+"”: na Dysku była inna wersja, ale twój zapis jest nowszy — nadpisano wersję na Dysku.");
+            }
+          }
+        }
+        var desired=driveFileNameFor(p.name);
+        if(meta.name!==desired){
+          var renamed=await renameDriveFile(p.driveFileId,desired);
+          p.driveFileName=renamed.name;p.driveModifiedTime=renamed.modifiedTime;
+        }else{p.driveFileName=meta.name;}
+      }
+    }
+    var result;
+    if(p.driveFileId){
+      try{result=await updateDriveFile(p);}
+      catch(e){
+        if(e.status!==404)throw e;
+        p.driveFileId=null;result=await createDriveFile(p);
+      }
+    }else{
+      if(!folderId)await ensureFolder();
+      result=await createDriveFile(p);
+    }
+    p.driveFileId=result.id;p.driveModifiedTime=result.modifiedTime;p.driveFileName=result.name;
+    p.driveSyncedUpdatedAt=uploadedUpdatedAt;
+    hooks.persist();hooks.renderProjectBar();
+    lastDriveSavedAt=nowTime();
+    setStatus("saved","Zapisano na Dysku o "+lastDriveSavedAt);
+    return true;
+  }catch(e){
+    if(e.status!==401){
+      setStatus("error","Błąd zapisu na Dysku ("+e.message+"). Zapis lokalny działa — spróbuj „Zapisz na Dysku teraz”.");
+    }
+    return false;
+  }finally{
+    saving[id]=false;
+    var after=findProject(id);
+    if(saveQueued[id]||(after&&after.updatedAt!==uploadedUpdatedAt&&after.driveSyncedUpdatedAt!==after.updatedAt)){
+      saveQueued[id]=false;scheduleSave(id);
+    }
+  }
+}
+function scheduleSave(id){
+  if(!connected||!id)return;
+  if(saveTimers[id])clearTimeout(saveTimers[id]);
+  setStatus("pending","Zapisano lokalnie — zapis na Dysk za chwilę…");
+  saveTimers[id]=setTimeout(function(){delete saveTimers[id];track(saveProjectNow(id));},debounceMs);
+}
+function pendingDeletes(){
+  try{return JSON.parse(localStorage.getItem(PENDING_DELETES_KEY)||"[]");}catch(e){return [];}
+}
+function setPendingDeletes(list){
+  try{localStorage.setItem(PENDING_DELETES_KEY,JSON.stringify(list));}catch(e){}
+}
+async function processPendingDeletes(){
+  var list=pendingDeletes();if(!list.length)return;
+  var left=[];
+  for(var i=0;i<list.length;i++){
+    try{await trashDriveFile(list[i]);}
+    catch(e){if(e.status!==404)left.push(list[i]);}
+  }
+  setPendingDeletes(left);
+}
+async function syncAllAfterLogin(){
+  await ensureFolder();
+  await processPendingDeletes();
+  var files=await listDriveFiles();
+  var s=store();var added=0,adopted=0,skipped=0;var uploads=[];
+  for(var i=0;i<files.length;i++){
+    var file=files[i];var remote=null;
+    try{remote=await downloadPayload(file);}catch(e){remote=null;}
+    if(!remote){skipped++;continue;}
+    var local=s.projects.find(function(p){return p.driveFileId===file.id;})||
+      (remote.projectId?s.projects.find(function(p){return p.id===remote.projectId;}):null)||
+      s.projects.find(function(p){return !p.driveFileId&&p.name===remote.name;});
+    if(!local){
+      var id=(remote.projectId&&!s.projects.some(function(p){return p.id===remote.projectId;}))
+        ?remote.projectId:hooks.newProjectId();
+      s.projects.push({id:id,name:remote.name,createdAt:remote.createdAt||new Date().toISOString(),
+        updatedAt:remote.updatedAt||new Date().toISOString(),state:remote.state,
+        driveFileId:file.id,driveModifiedTime:file.modifiedTime,driveFileName:file.name,
+        driveSyncedUpdatedAt:remote.updatedAt||null});
+      added++;
+    }else{
+      var remoteChanged=local.driveFileId===file.id
+        ?(!!local.driveModifiedTime&&file.modifiedTime!==local.driveModifiedTime)
+        :true;
+      var decision=decideSync(local.updatedAt,local.driveSyncedUpdatedAt,remote.updatedAt,remoteChanged);
+      local.driveFileId=file.id;local.driveFileName=file.name;
+      if(decision==="adopt"){adoptRemote(local,remote,file);adopted++;}
+      else{
+        local.driveModifiedTime=file.modifiedTime;
+        if(decision==="upload"||decision==="upload-conflict")uploads.push(local.id);
+        else local.driveSyncedUpdatedAt=local.updatedAt;
+      }
+    }
+  }
+  // Projekty istniejące tylko lokalnie (np. sprzed pierwszego logowania) wgraj na Dysk.
+  // Przykładowego projektu startowego nie wgrywamy samoczynnie — wejdzie na Dysk,
+  // gdy zaczniesz go edytować albo klikniesz „Zapisz na Dysku teraz”.
+  s.projects.forEach(function(p){
+    if(!p.driveFileId&&p.name!=="Przykład"&&uploads.indexOf(p.id)<0)uploads.push(p.id);
+  });
+  hooks.persist();hooks.renderProjectBar();
+  for(var j=0;j<uploads.length;j++)await saveProjectNow(uploads[j]);
+  var parts=["Połączono z Dyskiem Google (folder „"+DRIVE_FOLDER_NAME+"”)."];
+  if(files.length)parts.push("Projektów na Dysku: "+files.length+".");
+  if(added)parts.push("Wczytano nowych projektów: "+added+".");
+  if(adopted)parts.push("Zaktualizowano z Dysku (nowszy zapis): "+adopted+".");
+  if(uploads.length)parts.push("Wysłano na Dysk: "+uploads.length+".");
+  if(skipped)parts.push("Pominięto plików niebędących projektem: "+skipped+".");
+  if(lastDriveSavedAt)parts.push("Zapisano na Dysku o "+lastDriveSavedAt+".");
+  setStatus("saved",parts.join(" "));
+}
+async function onTokenResponse(resp){
+  connecting=false;
+  if(!resp||resp.error||!resp.access_token){
+    setStatus("local","Logowanie Google nie powiodło się"+(resp&&resp.error?" ("+resp.error+")":"")+
+      ". Zapis lokalny — połącz z Dyskiem, gdy będziesz gotowy.");
+    return;
+  }
+  accessToken=resp.access_token;connected=true;
+  setStatus("saving","Połączono z Google — wczytuję projekty z Dysku…");
+  try{await syncAllAfterLogin();}
+  catch(e){
+    if(e.status!==401){
+      setStatus("error","Połączono z Google, ale nie udało się wczytać projektów z Dysku ("+e.message+
+        "). Zapis lokalny działa.");
+    }
+  }
+}
+function connect(){
+  if(connected)return;
+  if(typeof google==="undefined"||!google.accounts||!google.accounts.oauth2){
+    setStatus("error","Nie udało się wczytać logowania Google (brak internetu albo blokada w przeglądarce). "+
+      "Zapis lokalny działa; logowanie działa na stronie instalsmart.net.");
+    return;
+  }
+  if(!tokenClient){
+    tokenClient=google.accounts.oauth2.initTokenClient({
+      client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,
+      callback:function(resp){track(onTokenResponse(resp));},
+      error_callback:function(err){
+        connecting=false;
+        setStatus("local","Logowanie Google przerwane"+(err&&err.type?" ("+err.type+")":"")+
+          ". Zapis lokalny — połącz z Dyskiem, gdy będziesz gotowy.");
+      }});
+  }
+  connecting=true;renderDriveBar();
+  tokenClient.requestAccessToken({prompt:""});
+}
+function disconnect(){
+  if(accessToken&&typeof google!=="undefined"&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.revoke){
+    try{google.accounts.oauth2.revoke(accessToken,function(){});}catch(e){}
+  }
+  accessToken=null;connected=false;folderId=null;connecting=false;
+  setStatus("local","Wylogowano z Dysku. Zapis lokalny — połącz z Dyskiem, aby znów zapisywać na Dysku.");
+}
+async function syncOpenedProject(id){
+  var p=findProject(id);if(!p)return;
+  if(!p.driveFileId){
+    if(p.name!=="Przykład")await saveProjectNow(id);
+    return;
+  }
+  await saveProjectNow(id); // sprawdza konflikt: nowszy zapis z Dysku zostanie wczytany
+}
+var DriveSync={
+  init:function(h){hooks=h;renderDriveBar();},
+  connect:connect,
+  disconnect:disconnect,
+  scheduleSave:scheduleSave,
+  saveCurrentNow:function(){
+    var cur=hooks&&hooks.getCurrent();if(!cur)return;
+    if(!connected){setStatus("local","Zapis lokalny — połącz z Dyskiem, aby zapisać na Dysku.");return;}
+    track(saveProjectNow(cur.id));
+  },
+  projectRenamed:function(id){scheduleSave(id);},
+  projectOpened:function(id){if(connected)track(syncOpenedProject(id));},
+  projectDeleted:function(snapshot){
+    if(!snapshot||!snapshot.driveFileId)return;
+    if(saveTimers[snapshot.id]){clearTimeout(saveTimers[snapshot.id]);delete saveTimers[snapshot.id];}
+    if(connected){
+      track((async function(){
+        try{
+          await trashDriveFile(snapshot.driveFileId);
+          setStatus("saved","Projekt „"+snapshot.name+"” usunięty — plik na Dysku przeniesiony do kosza.");
+        }catch(e){
+          if(e.status!==404){
+            var list=pendingDeletes();list.push(snapshot.driveFileId);setPendingDeletes(list);
+            setStatus("error","Projekt usunięty lokalnie, ale nie udało się usunąć pliku z Dysku — spróbuję przy następnym logowaniu.");
+          }
+        }
+      })());
+    }else{
+      var list=pendingDeletes();list.push(snapshot.driveFileId);setPendingDeletes(list);
+    }
+  },
+  isConnected:function(){return connected;},
+  statusText:function(){return statusMsg;},
+  whenIdle:whenIdle,
+  _test:{decideSync:decideSync,driveFileNameFor:driveFileNameFor,buildPayload:buildPayload,
+    parsePayload:parsePayload,setDebounceMs:function(ms){debounceMs=ms;},
+    state:function(){return {connected:connected,folderId:folderId,statusKind:statusKind,
+      statusMsg:statusMsg,lastDriveSavedAt:lastDriveSavedAt};},
+    saveProjectNow:saveProjectNow,syncAllAfterLogin:syncAllAfterLogin}
+};
+if(typeof window!=="undefined")window.DriveSync=DriveSync;
+if(typeof globalThis!=="undefined")globalThis.DriveSync=DriveSync;
+if(typeof module!=="undefined"&&module.exports)module.exports=DriveSync;
+})();
+
+</script>
 <script>
 // Typy urządzeń — oznaczenia DOKŁADNIE z arkusza punktów instalacji (sasula.xlsx, Symbol/Nazwa/Kategoria)
 const TYPES={
@@ -377,7 +784,7 @@ function colValue(c,col){
   if(col==="kabel")return isOlox(it)?("Tree: "+cableTreeOf(it)+" + zasilanie: "+cablePowerOf(it)):cableOf(it);
   if(col==="zabezpieczenie")return protOf(it);
   if(col==="modul")return ctrlLabel(it);
-  if(col==="roznicowka"){const r=rcdOf(it);return r===""?"nieprzypisana":r;}
+  if(col==="roznicowka"){if(isLedLv(it))return "bez różnicówki";const r=rcdOf(it);return r===""?"nieprzypisana":r;}
   return "";
 }
 function colFilterMatch(c,exceptCol){
@@ -405,7 +812,7 @@ const roomColors=["#f6d7d7","#fdeeda","#e3f2d8","#dbeafe","#f3e8fd","#fff3cd","#
 let rooms=[
 {name:"Kuchnia",floor:"1",area:15,items:[
  {type:"lampa",name:"Lampa sufitowa",count:9,volt:"230V",power:12,dim:"tak",ledType:"",mod:"M3",modOut:"AQ1",rcd:"R1",prot:"B10"},
- {type:"led",name:"Taśma LED pod szafkami",count:1,volt:"24V",power:36,dim:"tak",ledType:"WW",mod:"M6",modOut:"W",rcd:"R1",prot:"Bezpiecznik DC"},
+ {type:"led",name:"Taśma LED pod szafkami",count:1,volt:"24V",power:36,dim:"tak",ledType:"WW",mod:"M6",modOut:"W"},
  {type:"gniazdo",name:"Gniazdko blat",count:4,volt:"230V",controlled:"nie",mod:"brak",rcd:"R2",prot:"B16"},
  {type:"gniazdo",name:"Lodówka",count:1,volt:"230V",controlled:"nie",mod:"brak",rcd:"R2",prot:"B16",z:2,zManual:true},
  {type:"zu",name:"Płyta indukcyjna",count:1,volt:"400V",power:7200,cable:"YDYp 5x2,5mm²",mod:"brak",rcd:"R3",prot:"C16 3P"},
@@ -416,7 +823,7 @@ let rooms=[
 ]},
 {name:"Salon",floor:"1",area:30,items:[
  {type:"lampa",name:"Lampa sufitowa",count:6,volt:"230V",power:12,dim:"tak",ledType:"",mod:"M3",modOut:"AQ2",rcd:"R1",prot:"B10"},
- {type:"led",name:"Taśma LED RGBW",count:1,volt:"24V",power:36,dim:"tak",ledType:"RGBW",mod:"M6",modOut:"B",rcd:"R1",prot:"Bezpiecznik DC"},
+ {type:"led",name:"Taśma LED RGBW",count:1,volt:"24V",power:36,dim:"tak",ledType:"RGBW",mod:"M6",modOut:"B"},
  {type:"gniazdo_sterowane",name:"Gniazdko sterowane TV",count:2,volt:"230V",controlled:"tak",mod:"M4",modOut:"Q7",rcd:"R2",prot:"B16",z:3,zManual:true},
  {type:"zaluzja",name:"Zacienianie",count:3,volt:"230V",power:120,mod:"Nano1",modOut:"Q1/Q2",nanoHost:"M2",nanoBus:1,rcd:"R1",prot:"C10"},
  {type:"touch",name:"Touch Tree",count:1,mod:"M1",treeBus:1,rcd:"brak"},
@@ -451,6 +858,13 @@ function prefixOf(it){
 // i różnicówki). Dotyczy też SN (drzwi) oraz Int/Kam (źródło Rack 1) — ale SN wolno mimo to
 // podpiąć pod wyjście przekaźnikowe Q w dolnej tabeli, a Olox (kind lamp) NIE jest centralne.
 function isCentral(it){return TYPES[it.type].kind==="tree"||TYPES[it.type].kind==="lv";}
+// Oświetlenie LED 24V/12V (taśmy itp.): CAŁKOWICIE bez zabezpieczenia i bez
+// różnicówki — w dolnej tabeli wybierasz dla niego tylko moduł i kanał.
+// Mocniejszy obwód niż limit kanału RGBW Dimmera (50W przy 24V, 25W przy 12V)
+// idzie przez wzmacniacz sygnału PWM: it.pwmAmp==="tak" oznacza urządzenie,
+// a limit kanału pokazuje się wtedy tylko jako informacja, nie ostrzeżenie.
+function isLedLv(it){return !!it&&(it.type==="led"||it.type==="lampa")&&(it.volt==="24V"||it.volt==="12V");}
+function hasPwmAmp(it){return isLedLv(it)&&it.pwmAmp==="tak";}
 // Gniazda GD/GDs: bez mocy obciążenia (nie wiadomo, co będzie wpięte) — liczy się
 // tylko przepustowość gniazda 16A: zabezpieczenie max B16, kabel min. pod 16A (2,5 mm² wg A2).
 function isSocket(it){return it.type==="gniazdo"||it.type==="gniazdo_sterowane";}
@@ -468,6 +882,7 @@ function suggestedProtection(it){
   const t=TYPES[it.type], p=totalPower(it), v=it.volt||"230V";
   const pick=(sizes,amps)=>sizes.find(x=>x>=amps)||sizes[sizes.length-1];
   if(isCentral(it))return "Funkcje centralne";
+  if(isLedLv(it))return "bez zabezpieczenia"; // LED 24V/12V: bez zabezpieczenia i różnicówki
   if(isSocket(it))return "B16"; // gniazdo 16A, bez mocy obciążenia
   if(it.type==="led"||it.type==="olox"||(it.type==="lampa"&&v!=="230V"&&v!=="DALI"))return "Bezpiecznik DC";
   if(v==="DALI")return "B10";
@@ -482,6 +897,7 @@ function suggestedProtection(it){
 // Zabezpieczenie przypisuje Piotrek dopiero w dolnej tabeli; brak wyboru = nieprzypisane
 function protOf(it){
   if(isCentral(it))return "Funkcje centralne";
+  if(isLedLv(it))return "bez zabezpieczenia";
   if(it.prot==="__custom")return (it.protCustom||"").trim()||"nieprzypisane";
   return it.prot||"nieprzypisane";
 }
@@ -716,7 +1132,8 @@ function moduleLoadWarnings(){
     }
     if(m.type==="RGBW 24V Dimmer Tree"&&/^[RGBW]$/.test(out)){
       const lim=(it.volt==="12V")?25:50;
-      if(totalPower(it)>lim)add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W kanału "+m.id+out+" RGBW Dimmera (2,1A na kanał).");
+      if(totalPower(it)>lim&&!hasPwmAmp(it))
+        add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W kanału "+m.id+out+" RGBW Dimmera (2,1A na kanał). Jeśli obwód idzie przez wzmacniacz sygnału PWM, zaznacz „wzmacniacz PWM” w oknie urządzenia.");
     }
     if(m.type==="Power Supply & Backup"&&out){
       psuOut[m.id+" "+out]=(psuOut[m.id+" "+out]||0)+amps;
@@ -759,6 +1176,21 @@ function moduleLoadWarnings(){
     }));
   });
   return warns;
+}
+// Informacje (nie ostrzeżenia): obwód LED mocniejszy niż limit kanału,
+// ale oznaczony jako idący przez wzmacniacz PWM — limit kanału nie blokuje.
+function pwmAmpInfos(){
+  const infos={};
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    if(!hasPwmAmp(it)||!it.mod||it.mod==="brak")return;
+    const m=moduleById(it.mod), out=(it.modOut||"").trim();
+    if(!m||m.type!=="RGBW 24V Dimmer Tree"||!/^[RGBW]$/.test(out))return;
+    const lim=(it.volt==="12V")?25:50;
+    if(totalPower(it)>lim)
+      (infos[i+":"+j]=infos[i+":"+j]||[]).push(
+        "Moc "+totalPower(it)+" W przekracza "+lim+"W kanału "+m.id+out+" RGBW Dimmera (2,1A na kanał) — oznaczone: przez wzmacniacz PWM, więc limit kanału nie blokuje (kanał steruje sygnałem, obciążenie idzie przez wzmacniacz).");
+  }));
+  return infos;
 }
 function ctrlWarnings(){
   const tags=computeTags(), byKey={}, warns={};
@@ -820,7 +1252,7 @@ function treeWarnings(){
 }
 // --- Różnicówki RCD (np. R1Z6, jak w arkuszu R3Z1) ---
 // Różnicówkę przypisuje Piotrek dopiero w dolnej tabeli; "" = nieprzypisana, "brak" = świadomie bez
-function rcdOf(it){return it.rcd||"";}
+function rcdOf(it){return isLedLv(it)?"brak":(it.rcd||"");} // LED 24V/12V: bez różnicówki
 // Numer Z: automatycznie kolejny w obrębie różnicówki, chyba że Piotrek wpisał własny
 function zOf(i,j){
   const g=protectionGroups().find(g=>g.devices.some(d=>d.i===i&&d.j===j));
@@ -842,7 +1274,7 @@ function zOf(i,j){
 function protectionGroups(){
   const tags=computeTags(), map=new Map(), order=[], entries=[];
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
-    if(isCentral(it))return;
+    if(isCentral(it)||isLedLv(it))return; // LED 24V/12V: bez zabezpieczenia i różnicówki
     const prot=protOf(it);
     if(prot==="nieprzypisane")return; // element pojawia się po przypisaniu zabezpieczenia w tabeli
     const rid=rcdOf(it)||"nieprzypisana";
@@ -947,6 +1379,7 @@ function dropProt(targetKey){
   dragProtKey="";renderAll();
 }
 function rcdLabel(i,j){
+  if(isLedLv(rooms[i].items[j]))return "— bez różnicówki";
   const rid=rcdOf(rooms[i].items[j]);
   if(rid==="")return "nieprzypisana";
   if(rid==="brak")return "— brak";
@@ -1035,6 +1468,9 @@ function ensureChoices(it){
   if(isTreeDevice(it)&&!it.treeBus)it.treeBus=1;
   ensureNanoFields(it);
   if(isCentral(it)&&it.rcd===undefined)it.rcd="brak"; // Funkcje centralne – bez różnicówki
+  if(isLedLv(it)){ // LED 24V/12V: zabezpieczenie i różnicówka całkowicie wylatują
+    delete it.prot;delete it.protCustom;delete it.z;delete it.zManual;it.rcd="brak";
+  }else if(it.pwmAmp!==undefined)delete it.pwmAmp; // wzmacniacz PWM tylko dla LED 24V/12V
   // Zabezpieczenie, różnicówka i moduł: bez domyślnego przypisania — grupowanie w dolnej tabeli
 }
 function descOf(it){
@@ -1053,6 +1489,7 @@ function descOf(it){
     if(it.power)bits.push(it.power+" W/szt.");
     bits.push(it.dim==="tak"?"ściemniane":"nieściemniane");
     if((it.volt==="24V"||it.volt==="12V")&&it.ledType)bits.push(it.ledType);
+    if(hasPwmAmp(it))bits.push("wzmacniacz PWM");
   }else if(isSocket(it)){
     bits.push("230V");bits.push("16A");
     bits.push(it.controlled==="tak"?"sterowane":"niesterowane");
@@ -1069,7 +1506,7 @@ function descShort(it){ // krótki opis do dolnej tabeli (pełny w title)
   const bits=[];
   if(isOlox(it)){bits.push(oloxModel(it).label);if(it.power)bits.push(fmtA(+it.power)+"W");}
   else if(it.type==="drzwi"){bits.push(it.snVolt==="beznapięciowy"||!it.snVolt?"beznapięciowy":it.snVolt);}
-  else if(t.kind==="lamp"){bits.push(it.volt||"230V");if(it.power)bits.push(it.power+"W");bits.push(it.dim==="tak"?"ściemn.":"nieściemn.");if((it.volt==="24V"||it.volt==="12V")&&it.ledType)bits.push(it.ledType);}
+  else if(t.kind==="lamp"){bits.push(it.volt||"230V");if(it.power)bits.push(it.power+"W");bits.push(it.dim==="tak"?"ściemn.":"nieściemn.");if((it.volt==="24V"||it.volt==="12V")&&it.ledType)bits.push(it.ledType);if(hasPwmAmp(it))bits.push("wzmacniacz PWM");}
   else if(isSocket(it)){bits.push("230V·16A");if(it.controlled==="tak")bits.push("sterowane");}
   else if(t.kind==="power"||t.kind==="motor"||t.kind==="lvpower"){if(it.volt)bits.push(it.volt);if(it.power)bits.push(it.power+"W");if(it.controlled==="tak")bits.push("sterowane");}
   return bits.length?d+" ("+bits.join("·")+")":d;
@@ -1155,7 +1592,7 @@ function renderModules(){
         const devs=moduleDevices(m.id);
         const devLine=d=>{
           const rid=rcdOf(d.it);
-          const prot=isCentral(d.it)?"Funkcje centralne":("zabezpieczenie: "+(rid&&rid!=="brak"?rcdLabel(d.i,d.j)+" · ":"")+protOf(d.it)+(rid==="brak"?" · bez różnicówki":rid?"":" · różnicówka nieprzypisana"));
+          const prot=isCentral(d.it)?"Funkcje centralne":isLedLv(d.it)?"bez zabezpieczenia i różnicówki (LED "+d.it.volt+")"+(hasPwmAmp(d.it)?" · przez wzmacniacz PWM":""):("zabezpieczenie: "+(rid&&rid!=="brak"?rcdLabel(d.i,d.j)+" · ":"")+protOf(d.it)+(rid==="brak"?" · bez różnicówki":rid?"":" · różnicówka nieprzypisana"));
           return `<b>${esc(d.tag)}</b> ${esc(descOf(d.it))} <span class="small">(${esc(d.room)})</span><br><span class="small">${esc(prot)}</span>`;
         };
         let body="";
@@ -1273,7 +1710,8 @@ function renderRooms(){
       const tag=tags.get(i+":"+j), count=+it.count||1;
       const cc=cableCheck(it);
       const cableWarn=""; // komunikat o kablu jest w ctrlWarnings
-      const itemWarns=(ctrlWarnings()[i+":"+j]||[]).map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")+cableWarn;
+      const itemWarns=(ctrlWarnings()[i+":"+j]||[]).map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")
+        +(pwmAmpInfos()[i+":"+j]||[]).map(w=>`<div class="info">ℹ ${esc(w)}</div>`).join("")+cableWarn;
       let chain;
       if(isPureTree(it)){
         chain=`<div class="chain">Urządzenie Tree (osobno, bez wypustów): <b>${tag}</b> — źródło: magistrala Tree modułu ${it.mod&&it.mod!=="brak"?("<b>"+esc(ctrlLabel(it))+"</b>"):"(moduł nieprzypisany w tabeli)"}.</div>`;
@@ -1371,15 +1809,16 @@ function toggleSelect(i,j,on){
 }
 function selectVisible(){visibleKeys.forEach(k=>selected.add(k));renderAll();}
 function clearSelection(){selected.clear();renderAll();}
-function setProt(i,j,v){rooms[i].items[j].prot=v;renderAll();}
-function setProtCustom(i,j,v){rooms[i].items[j].protCustom=v;renderAll();}
-function setRcdAssign(i,j,v){rooms[i].items[j].rcd=v;renderAll();}
+function setProt(i,j,v){if(isLedLv(rooms[i].items[j]))return;rooms[i].items[j].prot=v;renderAll();}
+function setProtCustom(i,j,v){if(isLedLv(rooms[i].items[j]))return;rooms[i].items[j].protCustom=v;renderAll();}
+function setRcdAssign(i,j,v){if(isLedLv(rooms[i].items[j]))return;rooms[i].items[j].rcd=v;renderAll();}
 function assignBulkProt(){
   if(!bulkProt||!selected.size)return;
   let done=0,skipped=0;
   selected.forEach(key=>{
     const [i,j]=key.split(":").map(Number);
     if(rooms[i]&&rooms[i].items[j]){
+      if(isLedLv(rooms[i].items[j])){skipped++;return;} // LED 24V/12V: bez zabezpieczenia
       if(isSocket(rooms[i].items[j])&&bulkProt!=="__none"&&!socketProtOk(bulkProt)){skipped++;return;} // gniazdo max B16
       done++;
       rooms[i].items[j].prot=(bulkProt==="__none"?"":bulkProt);
@@ -1387,7 +1826,7 @@ function assignBulkProt(){
       rooms[i].items[j].zManual=false;delete rooms[i].items[j].z;
     }
   });
-  bulkMsg="Przypisano zabezpieczenie: "+done+" obwodów"+(skipped?"; pominięto "+skipped+" gniazd (gniazdo 16A ma max B16)":"")+".";
+  bulkMsg="Przypisano zabezpieczenie: "+done+" obwodów"+(skipped?"; pominięto "+skipped+" (gniazdo 16A ma max B16; LED 24V/12V bez zabezpieczenia)":"")+".";
   renderAll();
 }
 function setModAssign(i,j,v){
@@ -1443,14 +1882,18 @@ function assignBulkMod(){
 }
 function assignBulkRcd(){
   if(!bulkRcd||!selected.size)return;
+  let done=0,skipped=0;
   selected.forEach(key=>{
     const [i,j]=key.split(":").map(Number);
     if(rooms[i]&&rooms[i].items[j]){
+      if(isLedLv(rooms[i].items[j])){skipped++;return;} // LED 24V/12V: bez różnicówki
+      done++;
       rooms[i].items[j].rcd=(bulkRcd==="__none"?"":bulkRcd);
       if(bulkZ!==""&&bulkRcd!=="__none"&&bulkRcd!=="brak"){rooms[i].items[j].z=+bulkZ;rooms[i].items[j].zManual=true;}
       else{rooms[i].items[j].zManual=false;delete rooms[i].items[j].z;} // ta sama różnicówka grupowo = łączy pod jedno zabezpieczenie
     }
   });
+  bulkMsg="Przypisano różnicówkę: "+done+" obwodów"+(skipped?"; pominięto "+skipped+" LED 24V/12V (bez różnicówki)":"")+".";
   renderAll();
 }
 function modFilterMatch(it){
@@ -1537,14 +1980,14 @@ function calc(){
       const protOpts=isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // gniazdo max B16
       if(it.prot&&it.prot!=="__custom"&&protOpts.indexOf(it.prot)<0)protOpts.push(it.prot); // stare za duże — pokaż z ostrzeżeniem
       const sockWarn=socketProtWarning(it);
-      const protCell=!first?"— ten sam":isRack(it)?"— bez zabezpieczenia (Rack 1)":isCentral(it)?"Funkcje centralne"
+      const protCell=!first?"— ten sam":isRack(it)?"— bez zabezpieczenia (Rack 1)":isCentral(it)?"Funkcje centralne":isLedLv(it)?"— bez zabezpieczenia (LED "+it.volt+")"
         : `<select onchange="setProt(${c.i},${c.j},this.value)"><option value="" ${!it.prot?"selected":""}>nieprzypisane</option>${protOpts.map(p=>`<option ${it.prot===p?"selected":""}>${p}${isSocket(it)&&!socketProtOk(p)?" ⚠ max B16":""}</option>`).join("")}<option value="__custom" ${it.prot==="__custom"?"selected":""}>własne…</option></select>`+
           (it.prot==="__custom"?`<br><input value="${esc(it.protCustom||"")}" size="8" placeholder="np. B16" onchange="setProtCustom(${c.i},${c.j},this.value)">`:"")+
           (protOf(it)!==sugP?`<div class="small">propozycja: ${esc(sugP)}</div>`:"")+
           (protGroupByDevice[c.i+":"+c.j]?`<div class="small">jedno zabezp.: <b>${esc(protGroupByDevice[c.i+":"+c.j].label)}</b> · urz.: <b>${protGroupByDevice[c.i+":"+c.j].devices.length}</b></div>`:"")+
           (isSocket(it)?`<div class="small">max B16 · kabel min. 2,5 mm²</div>`:"")+
           (sockWarn?`<div class="warn">⚠ ${esc(sockWarn)}</div>`:"");
-      const rcdCell=!first?"— ten sam":(isRack(it)||it.type==="drzwi")?"— bez różnicówki":
+      const rcdCell=!first?"— ten sam":(isRack(it)||it.type==="drzwi"||isLedLv(it))?"— bez różnicówki":
         `<select onchange="setRcdAssign(${c.i},${c.j},this.value)"><option value="" ${rid===""?"selected":""}>nieprzypisana</option><option value="brak" ${rid==="brak"?"selected":""}>brak</option>${rcds.map(r=>`<option value="${r.id}" ${rid===r.id?"selected":""}>${r.id}</option>`).join("")}</select>`+
           (rid&&rid!=="brak"?` <label>Z<input type="number" value="${it.zManual?it.z:""}" placeholder="auto" onchange="setZ(${c.i},${c.j},this.value)"></label><div class="small"><b>${esc(rcdLabel(c.i,c.j))}</b></div>`:"");
       const modCell=!first?"— ten sam":isRack(it)?"— Rack 1":(()=>{
@@ -1620,8 +2063,8 @@ function calc(){
     const rowsHtml=list.length?("<ul>"+list.map(x=>`<li><b>${esc(rcdLabel(x.i,x.j))}</b> · ${esc(x.tag)} ${esc(descOf(x.it))} (${esc(x.room)}) – zabezpieczenie ${esc(protOf(x.it))}, moduł ${esc(ctrlLabel(x.it))}</li>`).join("")+"</ul>"):'<p class="small">brak obwodów</p>';
     return `<div class="rcdbox"><b>${r.id}</b> – ${esc(rcdType(r.id))} · obwodów: ${list.length} · zabezpieczeń (elementów): ${groupsUnder.length} · suma zabezpieczeń: ${sumProt} A · obciążenie ${sockOut?"znane ":""}ok. ${sumLoad.toFixed(1)} A${sockOut?" · gniazda 16A: "+sockOut+" wypustów (poza sumą obciążenia)":""}${rowsHtml}${warn}</div>`;
   }).join("");
-  const unassigned=circuitsList.filter(c=>rcdOf(c.it)==="").map(c=>c.tag+" "+descOf(c.it));
-  const noRcd=circuitsList.filter(c=>rcdOf(c.it)==="brak").map(c=>c.tag+" "+descOf(c.it));
+  const unassigned=circuitsList.filter(c=>!isLedLv(c.it)&&rcdOf(c.it)==="").map(c=>c.tag+" "+descOf(c.it));
+  const noRcd=circuitsList.filter(c=>!isLedLv(c.it)&&rcdOf(c.it)==="brak").map(c=>c.tag+" "+descOf(c.it));
   const unassignedProt=circuitsList.filter(c=>protOf(c.it)==="nieprzypisane").length;
   // Magistrale Tree
   const counts=treeBusCounts();
@@ -1633,9 +2076,11 @@ function calc(){
   const treeWarnHtml=treeWarnings().map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("");
   const allWarns=ctrlWarnings();
   const warnHtml=Object.keys(allWarns).map(k=>allWarns[k].map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")).join("");
+  const allInfos=pwmAmpInfos();
+  const infoHtml=Object.keys(allInfos).map(k=>allInfos[k].map(w=>`<div class="info">ℹ ${esc(w)}</div>`).join("")).join("");
   document.getElementById("summary").innerHTML=
     `<p>Pomieszczeń: <b>${rooms.length}</b> · obwodów (grup): <b>${circuits}</b> · wypustów razem: <b>${totalOutlets}</b></p>
-     ${dupHtml}${warnHtml}${treeWarnHtml}
+     ${dupHtml}${warnHtml}${infoHtml}${treeWarnHtml}
      <p>Zabezpieczeń (elementów na dole rozdzielnicy): <b>${protectionGroups().length}</b> · Moduły w rozdzielnicy: <b>${modules.length}</b>${usedNanoNos().length?` · Nano 2 Relay Tree (nie na szynie): <b>${usedNanoNos().length}</b> (${usedNanoNos().map(no=>nanoId(no)).join(", ")})`:""}${unassignedMod?` · obwodów bez modułu (nieprzypisanych): <b>${unassignedMod}</b>`:" · wszystkie obwody mają moduł albo świadomie „brak”"}</p>
      <p>Elementy zabezpieczeń na dole rozdzielnicy (jedno zabezpieczenie może obsługiwać wiele urządzeń): ${(()=>{const els={};protectionGroups().forEach(g=>{els[g.prot]=(els[g.prot]||0)+1;});return Object.keys(els).map(b=>`<b>${esc(b)}</b> ×${els[b]}`).join(" · ")||"brak";})()}${unassignedProt?` · <b>do pogrupowania: ${unassignedProt}</b>`:""}</p>
      <h3>Zabezpieczenia — jedno na wiele urządzeń</h3>
@@ -1812,8 +2257,11 @@ function renderModal(){
   }else if(t.kind==="lamp"){
     params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","48V","24V","12V","DALI"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>
     <label>Ściemniane <select onchange="setDraft('dim',this.value)"><option value="tak" ${it.dim==="tak"?"selected":""}>tak</option><option value="nie" ${it.dim==="nie"?"selected":""}>nie</option></select></label>`;
-    if(it.volt==="24V"||it.volt==="12V")
-      params+=`<label>Rodzaj LED <select onchange="setDraft('ledType',this.value)">${["RGB","RGBW","WW","jednobarwna"].map(v=>`<option ${it.ledType===v?"selected":""}>${v}</option>`).join("")}</select></label>`;
+    if(it.volt==="24V"||it.volt==="12V"){
+      params+=`<label>Rodzaj LED <select onchange="setDraft('ledType',this.value)">${["RGB","RGBW","WW","jednobarwna"].map(v=>`<option ${it.ledType===v?"selected":""}>${v}</option>`).join("")}</select></label>
+      <label>Wzmacniacz PWM <select onchange="setDraft('pwmAmp',this.value)"><option value="nie" ${it.pwmAmp!=="tak"?"selected":""}>nie</option><option value="tak" ${it.pwmAmp==="tak"?"selected":""}>tak — przez wzmacniacz sygnału PWM</option></select></label>
+      <div class="small">LED ${it.volt}: <b>bez zabezpieczenia i bez różnicówki</b> — w dolnej tabeli wybierasz tylko moduł i kanał. Limit kanału RGBW Dimmera to <b>${it.volt==="12V"?"25W":"50W"} na kanał</b>; jeśli obwód jest mocniejszy (np. taśma RGBW 100W) i idzie przez wzmacniacz sygnału PWM, zaznacz „tak” — program oznaczy urządzenie „wzmacniacz PWM” i pokaże tylko informację zamiast ostrzeżenia o limicie kanału. Kabel nadal dobierasz pod obciążenie.</div>`;
+    }
   }else if(isSocket(it)){
     params+=`<label>Napięcie <select disabled><option selected>230V</option></select></label>
     <label>Sterowane <select onchange="setDraft('controlled',this.value)"><option value="tak" ${it.controlled==="tak"?"selected":""}>tak</option><option value="nie" ${it.controlled==="nie"?"selected":""}>nie</option></select></label>
@@ -1866,7 +2314,7 @@ function renderModal(){
   </div>${ownList}
   ${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)} Przycisk Zapisz jest zablokowany, dopóki kabel jest za cienki.</div>`}
   ${editing.saveError?`<div class="warn">⚠ ${esc(editing.saveError)}</div>`:""}
-  <p class="small">Obciążalność Cu wg sposobu A2 (PN-HD 60364-5-52): 0,75 mm² = 6 A, 1 = 10 A, 1,5 = 13,5 A, 2,5 = 18,5 A, 4 = 25 A, 6 = 32 A, 10 = 44 A — przekrój musi wytrzymać obciążenie i zabezpieczenie. Skrętki Cat.5e/6/6A, kabel antenowy koncentryczny oraz magistrale Tree/Modbus bez kontroli obciążalności. Moduł i wyjście, zabezpieczenie i różnicówkę przypiszesz później, grupując obwody w dolnej tabeli (sekcja 3). Nowe urządzenie startuje nieprzypisane, a edycja tutaj nie kasuje przypisań z tabeli.</p></div>`;
+  <p class="small">Obciążalność Cu wg sposobu A2 (PN-HD 60364-5-52): 0,75 mm² = 6 A, 1 = 10 A, 1,5 = 13,5 A, 2,5 = 18,5 A, 4 = 25 A, 6 = 32 A, 10 = 44 A — przekrój musi wytrzymać obciążenie i zabezpieczenie. Skrętki Cat.5e/6/6A, kabel antenowy koncentryczny oraz magistrale Tree/Modbus bez kontroli obciążalności. Moduł i wyjście, zabezpieczenie i różnicówkę przypiszesz później, grupując obwody w dolnej tabeli (sekcja 3) — dla LED 24V/12V bez zabezpieczenia i różnicówki. Nowe urządzenie startuje nieprzypisane, a edycja tutaj nie kasuje przypisań z tabeli.</p></div>`;
 }
 function setDraftZ(v){
   const it=editing.draft;
@@ -1877,7 +2325,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v16) =====
+// ===== Projekty / klienci + autozapis (v18: localStorage + Dysk Google) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
@@ -1919,8 +2367,16 @@ function persistStore(){
 function autosave(){
   if(suppressAutosave||!projectStore)return;
   const p=currentProject();if(!p)return;
-  p.state=snapshotState();p.updatedAt=new Date().toISOString();
-  persistStore();renderProjectBar();
+  const snap=snapshotState();
+  // updatedAt podbijamy tylko przy prawdziwej zmianie — inaczej samo otwarcie
+  // strony wyglądałoby jak nowszy zapis i mogłoby nadpisać wersję z Dysku.
+  if(JSON.stringify(snap)!==JSON.stringify(p.state)){
+    p.state=snap;p.updatedAt=new Date().toISOString();
+    persistStore();renderProjectBar();
+    if(window.DriveSync)DriveSync.scheduleSave(p.id);
+  }else{
+    renderProjectBar();
+  }
 }
 function initProjects(){
   let store=null;
@@ -1957,7 +2413,7 @@ function renderProjectBar(){
       <input type="file" accept=".json,application/json" style="display:none" onchange="importProject(this)"></label>
     <button class="ghost" onclick="clearProject()">Wyczyść projekt</button>
     <button class="del" onclick="deleteProject()">Usuń projekt</button>
-    <span class="small">${lastSavedAt?"Zapisano automatycznie o "+esc(lastSavedAt)+" (pamięć tej przeglądarki).":"Autozapis włączony (pamięć tej przeglądarki)."}</span>`;
+    <span class="small">${lastSavedAt?"Zapis lokalny o "+esc(lastSavedAt)+".":"Autozapis lokalny włączony."}</span>`;
 }
 function switchToProject(id){
   const p=projectStore.projects.find(x=>x.id===id);if(!p)return;
@@ -1968,6 +2424,7 @@ function switchToProject(id){
 function openProject(id){
   if(!projectStore||id===projectStore.currentId){renderProjectBar();return;}
   autosave();switchToProject(id);
+  if(window.DriveSync)DriveSync.projectOpened(id);
 }
 function askProjectName(title,def){
   const n=(typeof prompt!=="undefined")?prompt(title,def||""):def;
@@ -1982,6 +2439,7 @@ function newProject(){
   projectStore.projects.push({id:id,name:name,createdAt:new Date().toISOString(),
     updatedAt:new Date().toISOString(),state:emptyState()});
   switchToProject(id);
+  if(window.DriveSync)DriveSync.scheduleSave(id);
 }
 function duplicateProject(){
   const cur=currentProject();if(!cur)return;
@@ -1991,15 +2449,21 @@ function duplicateProject(){
   projectStore.projects.push({id:id,name:name,createdAt:new Date().toISOString(),
     updatedAt:new Date().toISOString(),state:cloneState(cur.state)});
   switchToProject(id);
+  if(window.DriveSync)DriveSync.scheduleSave(id);
 }
 function renameProject(){
   const cur=currentProject();if(!cur)return;
   const name=askProjectName("Nowa nazwa projektu / klienta:",cur.name);if(!name)return;
   cur.name=name;cur.updatedAt=new Date().toISOString();persistStore();renderProjectBar();
+  if(window.DriveSync)DriveSync.projectRenamed(cur.id);
 }
 function deleteProject(){
   const cur=currentProject();if(!cur)return;
-  if(typeof confirm!=="undefined"&&!confirm("Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki? Tego nie da się cofnąć (chyba że masz eksport JSON)."))return;
+  const msg=cur.driveFileId
+    ?"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki i przenieść jego plik na Dysku Google do kosza? Z kosza Dysku da się go odzyskać przez 30 dni."
+    :"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki? Tego nie da się cofnąć (chyba że masz eksport JSON).";
+  if(typeof confirm!=="undefined"&&!confirm(msg))return;
+  const deleted={id:cur.id,name:cur.name,driveFileId:cur.driveFileId||null};
   projectStore.projects=projectStore.projects.filter(p=>p.id!==cur.id);
   if(!projectStore.projects.length){
     const id=newProjectId();
@@ -2007,6 +2471,7 @@ function deleteProject(){
       updatedAt:new Date().toISOString(),state:emptyState()});
   }
   switchToProject(projectStore.projects[0].id);
+  if(window.DriveSync)DriveSync.projectDeleted(deleted);
 }
 function clearProject(){
   const cur=currentProject();if(!cur)return;
@@ -2017,7 +2482,8 @@ function clearProject(){
 function exportProject(){
   const cur=currentProject();if(!cur)return;
   autosave();
-  const data={format:"rozdzielnica-projekt",version:16,name:cur.name,
+  const data={format:"rozdzielnica-projekt",version:18,projectId:cur.id,name:cur.name,
+    createdAt:cur.createdAt||null,updatedAt:cur.updatedAt||null,
     exportedAt:new Date().toISOString(),state:cloneState(cur.state)};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const a=document.createElement("a");
@@ -2041,6 +2507,7 @@ function importProject(input){
       projectStore.projects.push({id:id,name:name,createdAt:new Date().toISOString(),
         updatedAt:new Date().toISOString(),state:cloneState(st)});
       switchToProject(id);
+      if(window.DriveSync)DriveSync.scheduleSave(id);
     }catch(e){
       if(typeof alert!=="undefined")alert("Nie udało się wczytać pliku — to nie jest eksport projektu rozdzielnicy (JSON).");
     }
@@ -2052,5 +2519,16 @@ function importProject(input){
 function renderAll(){renderModules();renderRooms();calc();autosave();}
 initProjects();
 renderAll();
+if(window.DriveSync)DriveSync.init({
+  getStore:function(){return projectStore;},
+  getCurrent:function(){return currentProject();},
+  persist:function(){persistStore();},
+  renderProjectBar:function(){renderProjectBar();},
+  applyProjectToScreen:function(p){
+    suppressAutosave=true;applyState(p.state);suppressAutosave=false;renderAll();
+  },
+  flushLocal:function(){autosave();},
+  newProjectId:function(){return newProjectId();}
+});
 
 </script></body></html>
