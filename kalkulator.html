@@ -119,6 +119,14 @@ pre.zgloszenie{white-space:pre-wrap;word-break:break-word;background:#f9fcf6;bor
 <div class="row"><label>Imię i nazwisko</label><input type="text" id="klientImie"></div>
 <div class="row"><label>E-mail</label><input type="email" id="klientEmail"></div>
 <div class="row"><label>Telefon</label><input type="tel" id="klientTelefon"></div>
+<div style="margin-top:16px;padding:14px;border:1px solid #b9d8b4;border-radius:12px;background:#f2f8f0">
+<label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600">
+<input type="checkbox" id="zgodaRodo" style="width:20px;height:20px;margin-top:2px;flex:0 0 auto">
+<span>Wyrażam zgodę na przetwarzanie moich danych osobowych przez INSTALSMART Piotr Targosz w celu obsługi zapytania i przygotowania wyceny. *</span>
+</label>
+<p class="note" style="margin:10px 0 0">Administratorem danych jest INSTALSMART Piotr Targosz, Mucharz 414, e-mail: biuro@instalsmart.net, tel. 535 150 597. Dane (imię i nazwisko, e-mail, telefon oraz konfiguracja z porównywarki) przetwarzamy wyłącznie w celu obsługi zapytania i przygotowania wyceny. Zgodę możesz wycofać w każdej chwili, pisząc na biuro@instalsmart.net — wycofanie nie wpływa na zgodność z prawem przetwarzania dokonanego przed jej wycofaniem.</p>
+<p id="bladRodo" style="display:none;color:#b00020;font-weight:700;margin:10px 0 0">Zaznacz zgodę na przetwarzanie danych osobowych, aby wysłać zgłoszenie i zobaczyć wycenę.</p>
+</div>
 <button class="glowny" id="wyslij" style="margin-top:14px">Wyślij i zobacz wycenę</button>
 <p class="note">Pełna konfiguracja (funkcje, ilości, założenia i wycena) trafi do nas, żebyśmy mogli przygotować dokładną ofertę albo odpowiedzieć na Twoje pytania.</p>
 </div>
@@ -531,12 +539,14 @@ document.getElementById('wyslij').addEventListener('click',async ()=>{
  const {imie,email,telefon:tel}=daneKlienta();
  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
  const telOk=tel.replace(/\D/g,'').length>=9;
+ if(!document.getElementById('zgodaRodo').checked){document.getElementById('bladRodo').style.display='block';document.getElementById('zgodaRodo').focus();alert('Zaznacz zgodę na przetwarzanie danych osobowych (RODO), aby wysłać zgłoszenie i zobaczyć wycenę.');return;}
+ document.getElementById('bladRodo').style.display='none';
  if(!imie||(!emailOk&&!telOk)){alert('Podaj imię oraz poprawny e-mail lub numer telefonu (min. 9 cyfr), żeby zobaczyć wycenę.');return;}
  const przycisk=document.getElementById('wyslij'); if(przycisk.disabled)return;
  przycisk.disabled=true; przycisk.textContent='Wysyłam…';
  const tresc=biezaceZgloszenie();
  const payload={_subject:'Porównywarka Loxone — zgłoszenie: '+imie,
-  'Imię i nazwisko':imie,Email:email,Telefon:tel,
+  'Imię i nazwisko':imie,Email:email,Telefon:tel,'Zgoda RODO':'TAK — wyrażona przy wysyłce zgłoszenia '+new Date().toISOString(),
   'Pełna konfiguracja i wycena':tresc};
  try{
   if(WYSYLKA_PRAWDZIWA){
