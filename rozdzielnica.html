@@ -344,6 +344,37 @@ let modules=[
 let newModuleType="Relay Extension", newModuleRail=1, bulkMsg="";
 // Filtry tabeli (jak w Excelu) i zaznaczenie obwodów do grupowego przypisania
 let filters={prot:"",rcd:"",room:"",mod:"",out:""};
+// Filtry per kolumna jak w Excelu: klik w nagłówek kolumny -> lista wartości -> wybór.
+// Filtry z różnych kolumn łączą się (AND).
+let colFilters={typ:"",kategoria:"",pomieszczenie:"",kabel:"",zabezpieczenie:"",modul:"",roznicowka:""};
+let openColFilter=""; // która kolumna ma otwartą listę wartości
+const COL_LABELS={typ:"Typ",kategoria:"Kategoria",pomieszczenie:"Pomieszczenie",kabel:"Kabel",
+  zabezpieczenie:"Zabezpieczenie",modul:"Moduł / wyjście",roznicowka:"Różnicówka"};
+function colValue(c,col){
+  const it=c.it;
+  if(col==="typ")return TYPES[it.type].label;
+  if(col==="kategoria")return TYPES[it.type].central;
+  if(col==="pomieszczenie")return c.roomNo+". "+c.roomName;
+  if(col==="kabel")return isOlox(it)?("Tree: "+cableTreeOf(it)+" + zasilanie: "+cablePowerOf(it)):cableOf(it);
+  if(col==="zabezpieczenie")return protOf(it);
+  if(col==="modul")return ctrlLabel(it);
+  if(col==="roznicowka"){const r=rcdOf(it);return r===""?"nieprzypisana":r;}
+  return "";
+}
+function colFilterMatch(c,exceptCol){
+  for(const col in colFilters){
+    if(col===exceptCol)continue;
+    if(colFilters[col]&&colValue(c,col)!==colFilters[col])return false;
+  }
+  return true;
+}
+function toggleColFilter(col){openColFilter=(openColFilter===col)?"":col;renderAll();}
+function setColFilter(col,v){colFilters[col]=v;openColFilter="";renderAll();}
+function clearColFilters(){for(const col in colFilters)colFilters[col]="";openColFilter="";renderAll();}
+function thFilter(col,label){
+  const active=!!colFilters[col];
+  return `<th><button type="button" class="ghost" style="padding:4px 8px;${active?"background:#5a9e3d;color:#fff;font-weight:700":""}" title="Filtruj kolumnę ${label} jak w Excelu" onclick="toggleColFilter('${col}')">${label} ${active?"●":"▼"}</button>${active?`<div class="small">${esc(colFilters[col])}</div>`:""}</th>`;
+}
 let selected=new Set(); // klucze "i:j" obwodów zaznaczonych w tabeli
 let bulkProt="",bulkRcd="",bulkMod="",bulkOut="",bulkZ="";
 let protLayout={}; // klucz grupy zabezpieczenia -> {rail,pos} na dole wizualizacji; układ zachowywany przy zmianach
@@ -1222,14 +1253,23 @@ function calc(){
   const outOpts=[];
   circuitsList.forEach(c=>{const o=outOf(c.it);if(o&&outOpts.indexOf(o)<0)outOpts.push(o);});
   outOpts.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  const activeCols=Object.keys(colFilters).filter(col=>colFilters[col]);
+  let filterPanel="";
+  if(openColFilter){
+    const col=openColFilter, counts={};
+    circuitsList.filter(c=>colFilterMatch(c,col)).forEach(c=>{
+      const v=colValue(c,col);counts[v]=(counts[v]||0)+1;
+    });
+    const vals=Object.keys(counts).sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
+    filterPanel=`<div class="ctrl"><b>${esc(COL_LABELS[col])} — wybierz wartość:</b><br>`+
+      `<button class="ghost" onclick="setColFilter('${col}','')">wszystkie</button>`+
+      vals.map(v=>`<button class="${colFilters[col]===v?"":"ghost"}" data-v="${esc(v)}" onclick="setColFilter('${col}',this.dataset.v)">${esc(v)} (${counts[v]})</button>`).join("")+
+      `</div>`;
+  }
   document.getElementById("filters").innerHTML=
-    `<b>Filtry (jak w Excelu):</b>
-     <label>Zabezpieczenie <select onchange="setFilter('prot',this.value)"><option value="">wszystkie</option>${protOpts.map(p=>`<option ${filters.prot===p?"selected":""}>${esc(p)}</option>`).join("")}</select></label>
-     <label>Różnicówka <select onchange="setFilter('rcd',this.value)"><option value="">wszystkie</option><option value="nieprzypisana" ${filters.rcd==="nieprzypisana"?"selected":""}>nieprzypisana</option><option value="brak" ${filters.rcd==="brak"?"selected":""}>brak</option>${rcds.map(r=>`<option value="${r.id}" ${filters.rcd===r.id?"selected":""}>${r.id}</option>`).join("")}</select></label>
-     <label>Pomieszczenie <select onchange="setFilter('room',this.value)"><option value="">wszystkie</option>${rooms.map((r,i)=>{const v=roomNumber(i)+". "+r.name;return `<option value="${esc(v)}" ${filters.room===v?"selected":""}>${esc(v)}</option>`;}).join("")}</select></label>
-     <label>Moduł <select onchange="setFilter('mod',this.value)"><option value="">wszystkie</option><option value="nieprzypisane" ${filters.mod==="nieprzypisane"?"selected":""}>nieprzypisane</option><option value="brak" ${filters.mod==="brak"?"selected":""}>brak</option>${sortedModules().map(m=>`<option value="${esc(m.id)}" ${filters.mod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}</select></label>
-     <label>Wyjście <select onchange="setFilter('out',this.value)"><option value="">wszystkie</option>${outOpts.map(o=>`<option value="${esc(o)}" ${filters.out===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
-     ${(filters.prot||filters.rcd||filters.room||filters.mod||filters.out)?`<button class="ghost" onclick="filters={prot:'',rcd:'',room:'',mod:'',out:''};renderAll()">Wyczyść filtry</button>`:""}`;
+    `<b>Filtry jak w Excelu:</b> kliknij nagłówek kolumny w tabeli (Typ, Kategoria, Pomieszczenie, Kabel, Zabezpieczenie, Moduł / wyjście, Różnicówka), wybierz wartość z listy — np. Typ „Żaluzja” pokaże tylko żaluzje. Filtry z kilku kolumn łączą się.`+
+    (activeCols.length?`<br>Aktywne filtry: ${activeCols.map(col=>`<b>${esc(COL_LABELS[col])}: ${esc(colFilters[col])}</b>`).join(" · ")} <button class="ghost" onclick="clearColFilters()">Wyczyść filtry</button>`:"")+
+    filterPanel;
   document.getElementById("bulk").innerHTML=
     `<b>Grupowanie zaznaczonych obwodów:</b> zaznaczonych: <b>${selected.size}</b>
      <button class="ghost" onclick="selectVisible()">Zaznacz widoczne</button>
@@ -1245,17 +1285,7 @@ function calc(){
      ${bulkMsg?`<div class="small">${esc(bulkMsg)}</div>`:""}`;
   const protGroupByDevice={};
   protectionGroups().forEach(g=>g.devices.forEach(d=>{protGroupByDevice[d.i+":"+d.j]=g;}));
-  const visible=circuitsList.filter(c=>{
-    if(filters.prot&&protOf(c.it)!==filters.prot)return false;
-    if(filters.rcd){
-      const rid=rcdOf(c.it);
-      if(filters.rcd==="nieprzypisana"&&rid!=="")return false;
-      if(filters.rcd!=="nieprzypisana"&&rid!==filters.rcd)return false;
-    }
-    if(filters.room&&(c.roomNo+". "+c.roomName)!==filters.room)return false;
-    if(!modFilterMatch(c.it))return false;
-    return true;
-  });
+  const visible=circuitsList.filter(c=>colFilterMatch(c));
   visibleKeys=visible.map(c=>c.i+":"+c.j);
   let rows=[];
   visible.forEach(c=>{
@@ -1268,7 +1298,7 @@ function calc(){
   const totalOutlets=circuitsList.reduce((a,c)=>a+(isPureTree(c.it)?1:c.count),0);
   document.getElementById("wiring").innerHTML=
     `<p class="small">Widocznych obwodów: <b>${visible.length}</b> z ${circuitsList.length} · wypustów: <b>${outlets}</b> z ${totalOutlets}</p>`+
-    "<table><tr><th>✓</th><th>Prefab.</th><th>Okabl.</th><th>Opis</th><th>Pomieszczenie</th><th>Źródło</th><th>Oznaczenie</th><th>Kabel</th><th>Zabezpieczenie</th><th>Moduł / wyjście</th><th>Różnicówka</th><th>Funkcje centralne</th><th>Typ</th><th>Ilość</th></tr>"+
+    "<table><tr><th>✓</th><th>Prefab.</th><th>Okabl.</th><th>Opis</th>"+thFilter("pomieszczenie","Pomieszczenie")+"<th>Źródło</th><th>Oznaczenie</th>"+thFilter("kabel","Kabel")+thFilter("zabezpieczenie","Zabezpieczenie")+thFilter("modul","Moduł / wyjście")+thFilter("roznicowka","Różnicówka")+thFilter("kategoria","Kategoria")+thFilter("typ","Typ")+"<th>Ilość</th></tr>"+
     rows.map(x=>{
       const c=x.c,it=c.it,n=x.n,first=n===1;
       const sugP=suggestedProtection(it), rid=rcdOf(it);
@@ -1594,6 +1624,7 @@ function applyState(st){
   customCables=Array.isArray(st.customCables)?st.customCables.filter(c=>typeof c==="string"&&c.trim()):[];
   saveCustomCables();
   filters={prot:"",rcd:"",room:"",mod:"",out:""};selected=new Set();
+  for(const col in colFilters)colFilters[col]="";openColFilter="";
 }
 function emptyState(){
   return {modules:[],rcds:[{id:"R1",type:"2P 25A 30mA typ A"},{id:"R2",type:"2P 40A 30mA typ A"},{id:"R3",type:"4P 40A 30mA typ A"}],
