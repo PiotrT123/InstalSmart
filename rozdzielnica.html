@@ -29,6 +29,8 @@ th{background:#eef6ee}
 .info{background:#eef6ee;border:1px solid #9dbf8a;color:#24501c;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
 .ctrl{background:#eef6ee;border:1px dashed #9dbf8a;border-radius:8px;padding:6px 8px;margin-top:6px}
 .rcdbox{background:#fdf6e3;border:1px dashed #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
+.psubox{background:#fff8e1;border:1px solid #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
+.psubox b{color:#7a5b00}
 .legend span{display:inline-block;background:#eef6ee;border:1px solid #cfe3c5;border-radius:8px;padding:3px 8px;margin:2px;font-size:13px}
 .modalOverlay{display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .modalOverlay.open{display:flex}
@@ -98,7 +100,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v19</h1>
+<header><h1>Program do rozdzielnicy – v20</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 <p>Najpierw układasz <b>moduły Loxone w rozdzielnicy (szyny/rzędy)</b>, potem urządzenia pojedynczo (lampa, gniazdko…) grupowane w obwody z wypustami, z oznaczeniami jak w arkuszu punktów. <b>Podpięcie do modułu (np. M7Q7, RGBW1, M4I11), zabezpieczenia i różnicówki grupujesz dopiero w dolnej tabeli</b> — w oknie urządzenia ustawiasz tylko typ, parametry i kabel. Każdy moduł ma <b>prawdziwe wejścia/wyjścia wg Loxone</b> (Miniserver i Miniserver Compact to osobne typy — Compact ma tylko Q1–Q2 i I1–I4, a drugą magistralę Tree tylko po świadomym przełączeniu Link na Tree). Wizualizacja rozdzielnicy (szyny z modułami i podpiętymi urządzeniami oraz zabezpieczenia) jest na samym dole strony, jako ostatnia sekcja, i aktualizuje się na żywo.</p></header>
 <main>
@@ -124,14 +126,14 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 <p class="legend" id="legend"></p></div>
 
 <div class="card"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
-<p class="small">Tu, po wprowadzeniu wszystkich urządzeń, grupujesz obwody: przy każdym obwodzie wybierasz <b>moduł i wyjście</b> (np. <b>M7Q7</b>, cały moduł <b>RGBW1</b> dla taśmy RGBW, para kanałów <b>M6 R+G</b> dla WW, wejście <b>M4I11</b>, dla Tree magistralę — tyle, ile naprawdę ma moduł), <b>zabezpieczenie</b> i <b>różnicówkę</b> (np. <b>R1Z6</b>), albo zaznaczasz kilka obwodów i przypisujesz im naraz to samo. Filtry działają jak w Excelu — wybierz np. moduł <b>M7</b> i wyjście <b>Q7</b>, a zobaczysz tylko urządzenia podpięte tam. Nowe urządzenie startuje nieprzypisane.</p>
+<p class="small">Tu, po wprowadzeniu wszystkich urządzeń, grupujesz obwody: przy każdym obwodzie wybierasz <b>moduł i wyjście</b> (np. <b>M7Q7</b>, cały moduł <b>RGBW1</b> dla taśmy RGBW, para kanałów <b>M6 R+G</b> dla WW, wejście <b>M4I11</b>, dla Tree magistralę — tyle, ile naprawdę ma moduł), <b>zabezpieczenie</b> i <b>różnicówkę</b> (np. <b>R1Z6</b>), albo zaznaczasz kilka obwodów i przypisujesz im naraz to samo. <b>Jedno zabezpieczenie (np. R1Z2) ma jedną wartość wszędzie</b> — zmiana zabezpieczenia przy dowolnym urządzeniu z grupy zmienia je dla całej grupy; żeby wydzielić urządzenie na osobne zabezpieczenie, najpierw zmień mu numer Z. Filtry działają jak w Excelu — wybierz np. moduł <b>M7</b> i wyjście <b>Q7</b>, a zobaczysz tylko urządzenia podpięte tam. Nowe urządzenie startuje nieprzypisane.</p>
 <div class="rcdbox"><b>Różnicówki (RCD) w rozdzielnicy:</b> <span id="rcdList"></span>
 <button class="ghost" onclick="addRcd()">+ kolejna różnicówka</button>
 <div class="small">Typ różnicówki wybierasz tu; przypisanie obwodu do różnicówki i numer Z ustawiasz w tabeli poniżej.</div></div>
 <div class="ctrl" id="bulk"></div>
 <div class="ctrl" id="filters"></div>
 <div class="tablewrap" id="wiring"></div>
-<p class="note">Kabel wybierasz w oknie urządzenia — program pokazuje tylko propozycję i <b>nigdy nie nadpisuje twojego wyboru</b>, także po zmianie mocy. Moduł i wyjście wybierasz tylko tutaj, w tabeli; oznaczenie wykonawcy składa się bez spacji, jak w arkuszu: <b>M7Q7</b>, <b>RGBW1</b> (cały moduł RGBW Dimmera), <b>M6 R+G</b> (para kanałów WW), <b>M4I11</b>. Urządzenia Tree (TLox, Cob, siłowniki) podpinasz tylko pod <b>Tree Extension (2 gałęzie), Miniserver (1 magistrala Tree) albo Miniserver Compact (1 magistrala Tree; druga tylko, gdy w sekcji 1 świadomie przełączysz Link na Tree — wtedy bez Extensions)</b>, do 50 urządzeń na gałęzi, przy ok. 40 program podpowie dołożenie kolejnej. Wejścia przewodowe KT/Pd: DI Extension I1–I20, Miniserver I1–I8, Compact I1–I4 albo Dimmer Extension I1–I8. Wyjście wybierasz tylko z rzeczywistych wyjść modułu; obciążenie wyjścia Miniservera powyżej 5 A wymaga przekaźnika sprzęgającego, a Compact powyżej 16 A przekracza obciążalność. Jeśli dwa obwody dostaną ten sam moduł i wyjście, program pokaże ostrzeżenie o kolizji (kanały dimmera liczą się osobno, para WW zajmuje oba kanały, a RGBW cały moduł). <b>Za cienki przewód świeci na czerwono</b> — obciążalność Cu wg sposobu A2 (PN-HD 60364-5-52, 2 żyły obciążone): 0,75 mm² = 6 A, 1 = 10 A, 1,5 = 13,5 A, 2,5 = 18,5 A, 4 = 25 A, 6 = 32 A, 10 = 44 A; przekrój musi wytrzymać obciążenie i zabezpieczenie (np. 4×1500 W przy 230 V to ok. 26 A — minimum 6 mm²). Gniazda GD/GDs są bez mocy obciążenia — liczy się przepustowość <b>16A</b>: zabezpieczenie max <b>B16</b>, kabel min. <b>2,5 mm²</b>, a w sumach mocy gniazda się nie liczą. Internet (Int) i kamera (Kam) idą z <b>Rack 1</b> (bez modułu, zabezpieczenia i różnicówki), a sterowanie drzwi (SN) podpinasz pod wolne wyjście przekaźnikowe Q. <b>Oświetlenie LED 24V/12V nie ma zabezpieczenia ani różnicówki</b> — w tabeli przypisujesz dla niego tylko dimmer: <b>RGBW zajmuje cały moduł</b> RGBW 24V Dimmer Tree (egzemplarz <b>RGBW 1, RGBW 2…</b> jak Nano, z magistralą Tree, bez wyboru kanału, limit <b>200W</b> przy 24V), <b>WW</b> (biała ze zmienną barwą) zajmuje <b>dwa kanały</b> modułu na szynie — parę kanałów, np. <b>R+G</b> albo <b>B+W</b>, dwa kanały zostają wolne, limit <b>2×50W=100W</b> — a <b>jednokolorowe</b> LED jeden kanał, limit <b>50W</b> (przy 12V limity są połowę mniejsze). Mocniejszy obwód idzie przez <b>wzmacniacz sygnału PWM</b> — zaznaczasz to w oknie urządzenia („wzmacniacz PWM”), a program oznaczy urządzenie i pokaże tylko informację zamiast ostrzeżenia o limicie. <b>Nano 2 Relay Tree nie jest modułem na szynę</b> — nie dodajesz go w sekcji 1; przy zacienianiu i innych obwodach przekaźnikowych wybierasz go tutaj, w tabeli, jako <b>Nano 1, Nano 2, Nano 3…</b> (kolejne egzemplarze), z wyjściem <b>Q1/Q2</b> (góra/dół, oznaczenie np. <b>Nano1Q1</b>) i magistralą Tree, na której siedzi — każdy egzemplarz liczy się jako 1 urządzenie Tree na tej magistrali. <b>Power Supply &amp; Backup</b> też samo jest urządzeniem Tree — magistralę wybierasz przy module w sekcji 1 i liczy się jako 1 urządzenie Tree; urządzenia LED/24V przypisujesz w tabeli osobno do wyjścia PS&amp;B (wyjścia 1–7, 24V, fabrycznie bezpieczniki 1–2: 2A, 3–7: 10A), niezależnie od dimmera, a w wizualizacji widać, co siedzi na którym wyjściu.</p></div>
+<p class="note">Kabel wybierasz w oknie urządzenia — program pokazuje tylko propozycję i <b>nigdy nie nadpisuje twojego wyboru</b>, także po zmianie mocy. Moduł i wyjście wybierasz tylko tutaj, w tabeli; oznaczenie wykonawcy składa się bez spacji, jak w arkuszu: <b>M7Q7</b>, <b>RGBW1</b> (cały moduł RGBW Dimmera), <b>M6 R+G</b> (para kanałów WW), <b>M4I11</b>. Urządzenia Tree (TLox, Cob, siłowniki) podpinasz tylko pod <b>Tree Extension (2 gałęzie), Miniserver (1 magistrala Tree) albo Miniserver Compact (1 magistrala Tree; druga tylko, gdy w sekcji 1 świadomie przełączysz Link na Tree — wtedy bez Extensions)</b>, do 50 urządzeń na gałęzi, przy ok. 40 program podpowie dołożenie kolejnej. Wejścia przewodowe KT/Pd: DI Extension I1–I20, Miniserver I1–I8, Compact I1–I4 albo Dimmer Extension I1–I8. Wyjście wybierasz tylko z rzeczywistych wyjść modułu; obciążenie wyjścia Miniservera powyżej 5 A wymaga przekaźnika sprzęgającego, a Compact powyżej 16 A przekracza obciążalność. Jeśli dwa obwody dostaną ten sam moduł i wyjście, program pokaże ostrzeżenie o kolizji (kanały dimmera liczą się osobno, para WW zajmuje oba kanały, a RGBW cały moduł). <b>Za cienki przewód świeci na czerwono</b> — obciążalność Cu wg sposobu A2 (PN-HD 60364-5-52, 2 żyły obciążone): 0,75 mm² = 6 A, 1 = 10 A, 1,5 = 13,5 A, 2,5 = 18,5 A, 4 = 25 A, 6 = 32 A, 10 = 44 A; przekrój musi wytrzymać obciążenie i zabezpieczenie (np. 4×1500 W przy 230 V to ok. 26 A — minimum 6 mm²). Gniazda GD/GDs są bez mocy obciążenia — liczy się przepustowość <b>16A</b>: zabezpieczenie max <b>B16</b>, kabel min. <b>2,5 mm²</b>, a w sumach mocy gniazda się nie liczą. Internet (Int) i kamera (Kam) idą z <b>Rack 1</b> (bez modułu, zabezpieczenia i różnicówki), a sterowanie drzwi (SN) podpinasz pod wolne wyjście przekaźnikowe Q. <b>Oświetlenie LED 24V/12V nie ma zabezpieczenia ani różnicówki</b> — w tabeli przypisujesz dla niego tylko dimmer: <b>RGBW zajmuje cały moduł</b> RGBW 24V Dimmer Tree (egzemplarz <b>RGBW 1, RGBW 2…</b> jak Nano, z magistralą Tree, bez wyboru kanału, limit <b>200W</b> przy 24V), <b>WW</b> (biała ze zmienną barwą) zajmuje <b>dwa kanały</b> modułu na szynie — parę kanałów, np. <b>R+G</b> albo <b>B+W</b>, dwa kanały zostają wolne, limit <b>2×50W=100W</b> — a <b>jednokolorowe</b> LED jeden kanał, limit <b>50W</b> (przy 12V limity są połowę mniejsze). Mocniejszy obwód idzie przez <b>wzmacniacz sygnału PWM</b> — zaznaczasz to w oknie urządzenia („wzmacniacz PWM”), a program oznaczy urządzenie i pokaże tylko informację zamiast ostrzeżenia o limicie. <b>Nano 2 Relay Tree nie jest modułem na szynę</b> — nie dodajesz go w sekcji 1; przy zacienianiu i innych obwodach przekaźnikowych wybierasz go tutaj, w tabeli, jako <b>Nano 1, Nano 2, Nano 3…</b> (kolejne egzemplarze), z wyjściem <b>Q1/Q2</b> (góra/dół, oznaczenie np. <b>Nano1Q1</b>) i magistralą Tree, na której siedzi — każdy egzemplarz liczy się jako 1 urządzenie Tree na tej magistrali. <b>Power Supply &amp; Backup</b> też samo jest urządzeniem Tree — magistralę wybierasz przy module w sekcji 1 i liczy się jako 1 urządzenie Tree; przy każdym urządzeniu zasilanym 24V (LED, Olox, Touch, czujniki, zawór…) w tabeli jest osobna ramka <b>„Zasilanie 24V z PS&amp;B”</b> — wybierasz w niej Power Supply i wyjście 1–7 (fabrycznie bezpieczniki 1–2: 2A, 3–7: 10A), niezależnie od dimmera/modułu sterującego; moduły z sekcji 1 (Miniserver, Extensions) mają tę samą ramkę przy module. W wizualizacji i podsumowaniu widać, co siedzi na którym wyjściu.</p></div>
 
 <div class="card"><h2>Podsumowanie</h2><div id="summary"></div></div>
 
@@ -877,7 +879,7 @@ function allowedTerminals(it,m){
   return terms.filter(t=>t.kind==="out");
 }
 let modules=[
- {id:"M1",type:"Miniserver",rail:1,pos:1},
+ {id:"M1",type:"Miniserver",rail:1,pos:1,psuMod:"M7",psuOut:"wyjście 1"},
  {id:"M2",type:"Tree Extension",rail:1,pos:2},
  {id:"M3",type:"Dimmer Extension",rail:1,pos:3},
  {id:"M4",type:"Relay Extension",rail:1,pos:4},
@@ -1033,11 +1035,31 @@ function rgbwBusLabel(it){
 function isPsuModule(m){return !!m&&m.type==="Power Supply & Backup";}
 function psuModules(){return sortedModules().filter(isPsuModule);}
 function psuEligible(it){
-  if(!it||isPureTree(it)||isRack(it))return false;
-  if(isOlox(it))return true; // zasilanie 24V lamp osobnym kablem
+  // Wszystko zasilane 24V: LED/Olox, Touch i czujniki Tree, czujniki
+  // niskonapięciowe, zawór, zasilanie audio i każde urządzenie 24V.
+  // Bez: Rack 1 (PoE), kontaktron i przycisk (pasywne, bez zasilania),
+  // sterowanie drzwi inne niż 24V oraz obwody 230V/400V.
+  if(!it||isRack(it))return false;
+  if(it.type==="okno"||it.type==="przycisk")return false;
+  if(it.type==="drzwi")return it.snVolt==="24V";
+  if(isPureTree(it)||isOlox(it))return true;
   if(it.type==="audio_zasilanie")return true;
-  return it.volt==="24V"&&(isLedLv(it)||TYPES[it.type].kind==="power"||
-    TYPES[it.type].kind==="lvpower"||it.type==="zawor");
+  if(it.volt==="24V")return true;
+  return TYPES[it.type].kind==="lv"||TYPES[it.type].kind==="lvpower";
+}
+// Wspólna, wyraźna kontrolka wyboru zasilania z PS&B (urządzenia i moduły):
+// najpierw które PS&B, potem które wyjście 1–7 — oba pola zawsze widoczne.
+function psuCtlHtml(curPsu,curOut,onAssign,onOut){
+  const psus=psuModules();
+  if(!psus.length)
+    return `<div class="psubox"><b>Zasilanie 24V z PS&B:</b> <span class="small">brak Power Supply &amp; Backup — dodaj go w sekcji 1 (moduły), a tu wybierzesz, pod które wyjście 1–7 jest podpięte to urządzenie</span></div>`;
+  const outOpts=[1,2,3,4,5,6,7].map(n=>"wyjście "+n);
+  const cur=curPsu||"";
+  return `<div class="psubox"><b>Zasilanie 24V z PS&B:</b> `+
+    `<label>Power Supply <select onchange="${onAssign}"><option value="" ${!cur?"selected":""}>nieprzypisane</option>${psus.map(m=>`<option value="${esc(m.id)}" ${cur===m.id?"selected":""}>${esc(m.id)} Power Supply &amp; Backup</option>`).join("")}</select></label> `+
+    `<label>wyjście PS&B <select onchange="${onOut}" ${cur?"":"disabled"}>${outOpts.map(o=>`<option value="${o}" ${(curOut||"")===o?"selected":""}>${o} (24V, bezpiecznik fabrycznie ${psuFuseAmps(o)}A)</option>`).join("")}</select></label>`+
+    (cur?` <span class="small">podpięte pod <b>${esc(cur)} ${esc(curOut||"wyjście 3")}</b></span>`:` <span class="small">wybierz PS&B i wyjście 1–7</span>`)+
+    `</div>`;
 }
 function psuFuseAmps(out){const n=parseInt(String(out||"").replace(/[^0-9]/g,""))||0;return n>=1&&n<=2?2:10;}
 function ensurePsuTreeFields(m){
@@ -1058,11 +1080,19 @@ function psuDevices(mid){
     else if(it.mod===mid)
       out.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),room:roomNumber(i)+". "+r.name,out:(it.modOut||"").trim(),psu:false});
   }));
+  // moduły z sekcji 1 zasilane z wyjścia PS&B (Miniserver, Extensions itd.)
+  modules.forEach(m=>{
+    if(m.psuMod===mid&&m.id!==mid)
+      out.push({module:m,it:null,tag:m.id,room:"moduł w rozdzielnicy, szyna "+m.rail,
+        out:(m.psuOut||"").trim(),psu:true});
+  });
   return out;
 }
+function psuDevAmps(d){return d.it?itemAmps(d.it):0;} // pobór modułów nieznany — poza sumą
+function psuDevName(d){return d.it?descOf(d.it):moduleTypeLabel(d.module);}
 function psuOutputLoad(mid,out){
   return psuDevices(mid).filter(d=>d.out.toLowerCase()===String(out).toLowerCase())
-    .reduce((a,d)=>a+itemAmps(d.it),0);
+    .reduce((a,d)=>a+psuDevAmps(d),0);
 }
 // Gniazda GD/GDs: bez mocy obciążenia (nie wiadomo, co będzie wpięte) — liczy się
 // tylko przepustowość gniazda 16A: zabezpieczenie max B16, kabel min. pod 16A (2,5 mm² wg A2).
@@ -1177,7 +1207,11 @@ function addModule(){
 function delModule(k){
   const id=modules[k].id;
   // obwody podpięte pod usuwany moduł wracają do nieprzypisanych
-  rooms.forEach(r=>r.items.forEach(it=>{if(it.mod===id){it.mod="";it.modOut="";}}));
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(it.mod===id){it.mod="";it.modOut="";}
+    if(it.psuMod===id){it.psuMod="";it.psuOut="";}
+  }));
+  modules.forEach(x=>{if(x.psuMod===id){x.psuMod="";x.psuOut="";}});
   if(filters.mod===id)filters.mod="";
   modules.splice(k,1);renderAll();
 }
@@ -1188,7 +1222,13 @@ function setModuleField(k,field,v){
     const wasUnique=modules.filter(x=>x.id===old).length===1;
     m.id=nv;
     // przy duplikacie oznaczenia nie przepinamy urządzeń – nie wiadomo, którego modułu dotyczyły
-    if(nv!==old&&wasUnique)rooms.forEach(r=>r.items.forEach(it=>{if(it.mod===old)it.mod=nv;}));
+    if(nv!==old&&wasUnique){
+      rooms.forEach(r=>r.items.forEach(it=>{
+        if(it.mod===old)it.mod=nv;
+        if(it.psuMod===old)it.psuMod=nv;
+      }));
+      modules.forEach(x=>{if(x.psuMod===old)x.psuMod=nv;});
+    }
   }else if(field==="treeHostBus"){
     const parts=String(v||"").split("|");m.treeHost=parts[0]||"";m.treeBus=Math.max(1,+parts[1]||1);
   }else if(field==="rail"||field==="pos"){m[field]=Math.max(1,+v||1);}
@@ -1530,6 +1570,71 @@ function treeWarnings(){
 // --- Różnicówki RCD (np. R1Z6, jak w arkuszu R3Z1) ---
 // Różnicówkę przypisuje Piotrek dopiero w dolnej tabeli; "" = nieprzypisana, "brak" = świadomie bez
 function rcdOf(it){return isLedLv(it)?"brak":(it.rcd||"");} // LED 24V/12V: bez różnicówki
+// --- Jedno zabezpieczenie = jedna wartość (v20) ---
+// Zabezpieczenie w rozdzielnicy to fizycznie JEDEN element: różnicówka + numer Z
+// (np. R1Z2). Nie może mieć dwóch wartości naraz (C10 przy jednej żaluzji i B16
+// przy drugiej z tym samym R1Z2) — zmiana przy dowolnym urządzeniu grupy zmienia
+// je dla całej grupy, a niespójne dane ze starszych projektów ujednolicamy tu.
+function isProtDevice(it){return !isCentral(it)&&!isLedLv(it);}
+function explicitProtKey(it){
+  const rid=rcdOf(it);
+  if(rid.indexOf("R")!==0||!it.zManual||it.z===""||it.z==null)return null;
+  return rid+"|Z"+(+it.z);
+}
+function applyProtValue(it,prot,protCustom){
+  it.prot=prot;
+  if(prot==="__custom")it.protCustom=protCustom||"";
+}
+function normalizeProtectionValues(){
+  const groups={};
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(!isProtDevice(it))return;
+    const key=explicitProtKey(it);
+    if(!key)return;
+    (groups[key]=groups[key]||[]).push(it);
+  }));
+  Object.keys(groups).forEach(key=>{
+    const members=groups[key];
+    const assigned=members.find(it=>protOf(it)!=="nieprzypisane");
+    if(!assigned)return; // cała grupa nieprzypisana — nie ma czego ujednolicać
+    // zachowaj pozycję w układzie wizualizacji sprzed v20 (klucz zawierał wartość)
+    const newKey=key; // klucz grupy w protectionGroups(): rid+"|Z"+z
+    if(!protLayout[newKey]){
+      const oldKeys=members.map(it=>rcdOf(it)+"|"+protOf(it)+"|Z"+(+it.z))
+        .concat(members.map(it=>rcdOf(it)+"|"+protOf(it)+"|"));
+      const old=oldKeys.find(k=>protLayout[k]);
+      if(old)protLayout[newKey]=protLayout[old];
+    }
+    members.forEach(it=>applyProtValue(it,assigned.prot,assigned.protCustom));
+  });
+}
+// Urządzenia należące do tego samego zabezpieczenia co (i,j): grupa z
+// protectionGroups() (też automatyczna, bez ręcznego Z) + wszyscy z tym samym
+// ręcznym R+Z, także gdy zabezpieczenie jest jeszcze nieprzypisane.
+function protGroupDeviceRefs(i,j){
+  const refs=new Map();
+  const add=(a,b)=>refs.set(a+":"+b,{i:a,j:b});
+  add(i,j);
+  const g=protectionGroups().find(g=>g.devices.some(d=>d.i===i&&d.j===j));
+  if(g)g.devices.forEach(d=>add(d.i,d.j));
+  const key=explicitProtKey(rooms[i].items[j]);
+  if(key)rooms.forEach((r,a)=>r.items.forEach((it,b)=>{
+    if(isProtDevice(it)&&explicitProtKey(it)===key)add(a,b);
+  }));
+  return [...refs.values()];
+}
+// Wartość zabezpieczenia istniejącej grupy R+Z (bez urządzenia i,j) albo null.
+function existingGroupProt(i,j){
+  const key=explicitProtKey(rooms[i].items[j]);
+  if(!key)return null;
+  let found=null;
+  rooms.forEach((r,a)=>r.items.forEach((it,b)=>{
+    if(found||(a===i&&b===j))return;
+    if(isProtDevice(it)&&explicitProtKey(it)===key&&protOf(it)!=="nieprzypisane")
+      found={prot:it.prot,protCustom:it.protCustom};
+  }));
+  return found;
+}
 // Numer Z: automatycznie kolejny w obrębie różnicówki, chyba że Piotrek wpisał własny
 function zOf(i,j){
   const g=protectionGroups().find(g=>g.devices.some(d=>d.i===i&&d.j===j));
@@ -1562,17 +1667,24 @@ function protectionGroups(){
   // (np. B6 wybrane w 5 lampach pod R1). Ręczny numer Z rozdziela grupy tylko, gdy pod tą samą
   // różnicówką i typem występują RÓŻNE ręczne numery Z (świadomie osobne zabezpieczenia);
   // jeden ręczny Z obejmuje też urządzenia bez ręcznego Z o tym samym zabezpieczeniu.
+  // v20: tożsamość grupy ręcznej to różnicówka + Z (np. R1Z2), NIE wartość
+  // zabezpieczenia — R1Z2 nie może wystąpić dwa razy, z C10 i z B16. Wartość
+  // jest jedna dla całej grupy (normalizeProtectionValues + propagacja zmiany).
   const manualZs={};
   entries.forEach(e=>{
-    if(e.zMan===null)return;
+    if(e.zMan===null||e.rid.indexOf("R")!==0)return;
     const k=e.rid+"|"+e.prot;
     (manualZs[k]=manualZs[k]||new Set()).add(e.zMan);
   });
   entries.forEach(e=>{
-    const zs=manualZs[e.rid+"|"+e.prot];
-    const split=zs&&zs.size>1; // różne ręczne Z = osobne zabezpieczenia
-    const zGroup=split?e.zMan:(zs?[...zs][0]:null);
-    const key=e.rid+"|"+e.prot+"|"+(split?(e.zMan===null?"auto":"Z"+e.zMan):"");
+    let key,zGroup;
+    if(e.zMan!==null&&e.rid.indexOf("R")===0){
+      zGroup=e.zMan;key=e.rid+"|Z"+e.zMan; // jeden element R..Z.., jedna wartość
+    }else{
+      const zs=manualZs[e.rid+"|"+e.prot];
+      if(zs&&zs.size===1){zGroup=[...zs][0];key=e.rid+"|Z"+zGroup;} // dołącza do grupy ręcznej
+      else{zGroup=null;key=e.rid+"|"+e.prot+"|"+(zs&&zs.size>1?"auto":"");}
+    }
     if(!map.has(key)){const g={key:key,rcd:e.rid,prot:e.prot,z:zGroup,zManual:zGroup!==null,devices:[]};map.set(key,g);order.push(g);}
     map.get(key).devices.push({i:e.i,j:e.j,it:e.it,tag:e.tag,room:e.room});
   });
@@ -1851,6 +1963,7 @@ function compareGrouped(a,b){
     ||String(a.tag||"").localeCompare(String(b.tag||""),undefined,{numeric:true});
 }
 function devLineHtml(d){
+  if(!d.it)return `<b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span><br><span class="small">zasilanie 24V z tego wyjścia PS&B</span>`;
   const rid=rcdOf(d.it);
   const prot=isCentral(d.it)?"Funkcje centralne":isLedLv(d.it)?"bez zabezpieczenia i różnicówki (LED "+d.it.volt+")"+(hasPwmAmp(d.it)?" · przez wzmacniacz PWM":""):("zabezpieczenie: "+(rid&&rid!=="brak"?rcdLabel(d.i,d.j)+" · ":"")+protOf(d.it)+(rid==="brak"?" · bez różnicówki":rid?"":" · różnicówka nieprzypisana"));
   return `<b>${esc(d.tag)}</b> ${esc(descOf(d.it))} <span class="small">(${esc(d.room)})</span><br><span class="small">${esc(prot)}</span>`;
@@ -1876,6 +1989,7 @@ function renderModules(){
       ${m.type==="Miniserver Compact"?`<label>Link <select onchange="setModuleField(${k},'linkAsTree',this.value==='tree')"><option value="link" ${!m.linkAsTree?"selected":""}>Extensions (do 30) — 1 magistrala Tree</option><option value="tree" ${m.linkAsTree?"selected":""}>przełączony na Tree — 2. magistrala (50 urz.), bez Extensions</option></select></label>`:""}
       <div class="small">${esc(moduleTypeLabel(m))}${moduleSpec(m).art?" · art. "+moduleSpec(m).art:""}: ${esc(moduleSpec(m).desc)}</div>
       ${isPsuModule(m)?(()=>{ensurePsuTreeFields(m);const hosts=treeHosts();const opts=[];hosts.forEach(h=>{for(let b=1;b<=treeBranches(h);b++)opts.push({v:h.id+"|"+b,label:h.id+" magistrala "+b});});const cur=m.treeHost+"|"+Math.max(1,+m.treeBus||1);if(m.treeHost&&!opts.some(o=>o.v===cur))opts.push({v:cur,label:psuTreeLabel(m)+" ⚠"});return `<label>Magistrala Tree (PS&B samo jest urządzeniem Tree) <select onchange="setModuleField(${k},'treeHostBus',this.value)">${opts.length?opts.map(o=>`<option value="${esc(o.v)}" ${cur===o.v?"selected":""}>${esc(o.label)}</option>`).join(""):'<option value="">brak modułu z magistralą Tree</option>'}</select></label>`;})():""}
+      ${isPsuModule(m)?"":psuCtlHtml(m.psuMod||"",m.psuOut||"",`setModulePsu(${k},this.value)`,`setModulePsuOut(${k},this.value)`)}
       <label>Szyna/rząd <input type="number" min="1" value="${m.rail}" style="width:56px" onchange="setModuleField(${k},'rail',this.value)"></label>
       <label>Pozycja na szynie <input type="number" min="1" value="${m.pos}" style="width:56px" onchange="setModuleField(${k},'pos',this.value)"></label>
       <button class="del" title="Usuń moduł (obwody wrócą do nieprzypisanych)" onclick="delModule(${k})">usuń moduł</button></div>`).join("")+
@@ -1901,7 +2015,7 @@ function renderModules(){
             [1,2,3,4,5,6,7].map(n=>{
               const outName="wyjście "+n;
               const on=devs.filter(d=>d.out.toLowerCase()===outName);
-              const load=on.reduce((a,d)=>a+itemAmps(d.it),0);
+              const load=on.reduce((a,d)=>a+psuDevAmps(d),0);
               const fuse=psuFuseAmps(outName);
               const head=`<div class="moddev"><b class="out">24V wyjście ${n}</b> <span class="small">obciążenie ok. ${load.toFixed(1)} A / 10A · bezpiecznik fabrycznie ${fuse}A${load>fuse?' <b class="bad">— za mały bezpiecznik</b>':""}${on.length?"":" — wolne"}</span></div>`;
               return head+on.map(d=>`<div class="moddev busdev">${devLineHtml(d)}</div>`).join("");
@@ -2009,7 +2123,12 @@ function delRcd(k){
 function setZ(i,j,v){
   const it=rooms[i].items[j];
   if(v===""||v==null){it.zManual=false;delete it.z;}
-  else{it.z=+v;it.zManual=true;}
+  else{
+    it.z=+v;it.zManual=true;
+    // dołączenie do istniejącego zabezpieczenia R..Z.. = jego wartość obowiązuje
+    const grp=existingGroupProt(i,j);
+    if(grp)applyProtValue(it,grp.prot,grp.protCustom);
+  }
   renderAll();
 }
 function renderRooms(){
@@ -2126,9 +2245,36 @@ function toggleSelect(i,j,on){
 }
 function selectVisible(){visibleKeys.forEach(k=>selected.add(k));renderAll();}
 function clearSelection(){selected.clear();renderAll();}
-function setProt(i,j,v){if(isLedLv(rooms[i].items[j]))return;rooms[i].items[j].prot=v;renderAll();}
-function setProtCustom(i,j,v){if(isLedLv(rooms[i].items[j]))return;rooms[i].items[j].protCustom=v;renderAll();}
-function setRcdAssign(i,j,v){if(isLedLv(rooms[i].items[j]))return;rooms[i].items[j].rcd=v;renderAll();}
+// Zmiana zabezpieczenia przy dowolnym urządzeniu grupy zmienia je dla CAŁEJ
+// grupy (to samo R..Z.. / ta sama grupa automatyczna) — jedna wartość wszędzie:
+// we wszystkich wierszach tabeli, wizualizacji i podsumowaniu. Żeby wydzielić
+// jedno urządzenie na osobne zabezpieczenie, najpierw zmień mu numer Z.
+function setProt(i,j,v){
+  if(isLedLv(rooms[i].items[j]))return;
+  const src=rooms[i].items[j];
+  let custom=src.protCustom;
+  if(v==="__custom"&&!(custom||"").trim()){
+    const other=protGroupDeviceRefs(i,j).map(d=>rooms[d.i].items[d.j])
+      .find(it=>it.prot==="__custom"&&(it.protCustom||"").trim());
+    if(other)custom=other.protCustom;
+  }
+  protGroupDeviceRefs(i,j).forEach(d=>applyProtValue(rooms[d.i].items[d.j],v,custom));
+  renderAll();
+}
+function setProtCustom(i,j,v){
+  if(isLedLv(rooms[i].items[j]))return;
+  protGroupDeviceRefs(i,j).forEach(d=>applyProtValue(rooms[d.i].items[d.j],"__custom",v));
+  renderAll();
+}
+function setRcdAssign(i,j,v){
+  if(isLedLv(rooms[i].items[j]))return;
+  const it=rooms[i].items[j];
+  it.rcd=v;
+  // przeniesienie pod istniejące zabezpieczenie R..Z.. = jego wartość obowiązuje
+  const grp=existingGroupProt(i,j);
+  if(grp)applyProtValue(it,grp.prot,grp.protCustom);
+  renderAll();
+}
 function assignBulkProt(){
   if(!bulkProt||!selected.size)return;
   let done=0,skipped=0;
@@ -2174,6 +2320,14 @@ function setPsuAssign(i,j,v){
   renderAll();
 }
 function setPsuOut(i,j,v){rooms[i].items[j].psuOut=v;renderAll();}
+function setModulePsu(k,v){
+  const m=modules[k];
+  m.psuMod=v||"";
+  if(!m.psuMod)m.psuOut="";
+  else if(!m.psuOut)m.psuOut="wyjście 1"; // fabrycznie 2A — pod Miniserver/Extensions
+  renderAll();
+}
+function setModulePsuOut(k,v){modules[k].psuOut=v;renderAll();}
 function setRgbwBusAssign(i,j,v){
   const it=rooms[i].items[j], parts=String(v||"").split("|");
   it.rgbwHost=parts[0]||"";it.rgbwBus=Math.max(1,+parts[1]||1);
@@ -2228,13 +2382,24 @@ function assignBulkMod(){
 function assignBulkRcd(){
   if(!bulkRcd||!selected.size)return;
   let done=0,skipped=0;
+  // jeśli pod docelowym R..Z.. siedzi już zabezpieczenie, jego wartość
+  // obowiązuje też zaznaczone urządzenia (jedna wartość dla całej grupy)
+  let grpProt=null;
+  if(bulkZ!==""&&bulkRcd!=="__none"&&bulkRcd!=="brak"){
+    rooms.forEach((r,a)=>r.items.forEach((it,b)=>{
+      if(grpProt||selected.has(a+":"+b))return;
+      if(isProtDevice(it)&&explicitProtKey(it)===bulkRcd+"|Z"+(+bulkZ)&&protOf(it)!=="nieprzypisane")
+        grpProt={prot:it.prot,protCustom:it.protCustom};
+    }));
+  }
   selected.forEach(key=>{
     const [i,j]=key.split(":").map(Number);
     if(rooms[i]&&rooms[i].items[j]){
       if(isLedLv(rooms[i].items[j])){skipped++;return;} // LED 24V/12V: bez różnicówki
       done++;
       rooms[i].items[j].rcd=(bulkRcd==="__none"?"":bulkRcd);
-      if(bulkZ!==""&&bulkRcd!=="__none"&&bulkRcd!=="brak"){rooms[i].items[j].z=+bulkZ;rooms[i].items[j].zManual=true;}
+      if(bulkZ!==""&&bulkRcd!=="__none"&&bulkRcd!=="brak"){rooms[i].items[j].z=+bulkZ;rooms[i].items[j].zManual=true;
+        if(grpProt)applyProtValue(rooms[i].items[j],grpProt.prot,grpProt.protCustom);}
       else{rooms[i].items[j].zManual=false;delete rooms[i].items[j].z;} // ta sama różnicówka grupowo = łączy pod jedno zabezpieczenie
     }
   });
@@ -2394,15 +2559,9 @@ function calc(){
             }).join("")}</select></label>`;
           }
         }
-        const psuCtl=(()=>{ // osobne zasilanie 24V z wyjścia PS&B, niezależne od dimmera
-          if(!psuEligible(it)||isPsuModule(curMod))return "";
-          const psus=psuModules();
-          if(!psus.length)return `<div class="small">zasilanie 24V: brak Power Supply &amp; Backup w sekcji 1</div>`;
-          const curPsu=it.psuMod||"";
-          const outOpts=[1,2,3,4,5,6,7].map(n=>"wyjście "+n);
-          return `<br><label>zasilanie 24V (PS&B) <select onchange="setPsuAssign(${c.i},${c.j},this.value)"><option value="" ${!curPsu?"selected":""}>nieprzypisane</option>${psus.map(m=>`<option value="${esc(m.id)}" ${curPsu===m.id?"selected":""}>${esc(m.id)} Power Supply &amp; Backup</option>`).join("")}</select></label>`+
-            (curPsu?` <label>wyjście PS&B <select onchange="setPsuOut(${c.i},${c.j},this.value)">${outOpts.map(o=>`<option value="${o}" ${(it.psuOut||"")===o?"selected":""}>${o} (24V, bezpiecznik fabrycznie ${psuFuseAmps(o)}A)</option>`).join("")}</select></label>`:"");
-        })();
+        const psuCtl=(!psuEligible(it)||isPsuModule(curMod))?""
+          :psuCtlHtml(it.psuMod||"",it.psuOut||"",
+              `setPsuAssign(${c.i},${c.j},this.value)`,`setPsuOut(${c.i},${c.j},this.value)`);
         return `<select onchange="setModAssign(${c.i},${c.j},this.value)"><option value="" ${!it.mod?"selected":""}>nieprzypisane</option><option value="brak" ${it.mod==="brak"?"selected":""}>brak / niesterowane</option>${opts.map(m=>`<option value="${esc(m.id)}" ${it.mod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}${nanoOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(nanoLabel(id))} Nano 2 Relay Tree</option>`).join("")}${rgbwOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(rgbwLabel(id))} RGBW Dimmer (cały moduł)</option>`).join("")}</select>${outCtl}${psuCtl}<div class="small"><b>${esc(ctrlLabel(it))}</b>${!it.mod?` · propozycja: ${esc(suggestedModuleType(it))}`:""}</div>`;
       })();
       const cc=cableCheck(it);
@@ -2457,13 +2616,13 @@ function calc(){
      ${psuModules().length?`<h3>Power Supply &amp; Backup — wyjścia 24V</h3>`+psuModules().map(m=>{
        ensurePsuTreeFields(m);
        const devs=psuDevices(m.id);
-       const total=devs.reduce((a,d)=>a+itemAmps(d.it),0);
+       const total=devs.reduce((a,d)=>a+psuDevAmps(d),0);
        return `<div class="ctrl"><b>${esc(m.id)} Power Supply &amp; Backup</b> · Tree: <b>${esc(psuTreeLabel(m))}</b> (1 urządzenie Tree) · suma obciążeń ok. <b>${total.toFixed(1)} A / 40A</b><br>`+
          [1,2,3,4,5,6,7].map(n=>{
            const outName="wyjście "+n;
            const on=devs.filter(d=>d.out.toLowerCase()===outName);
-           const load=on.reduce((a,d)=>a+itemAmps(d.it),0);
-           return `<span class="small"><b>24V wyjście ${n}</b> (bezpiecznik fabrycznie ${psuFuseAmps(outName)}A, ok. ${load.toFixed(1)} A): ${on.length?on.map(d=>esc(d.tag)+" "+esc(descOf(d.it))).join(" · "):"wolne"}</span>`;
+           const load=on.reduce((a,d)=>a+psuDevAmps(d),0);
+           return `<span class="small"><b>24V wyjście ${n}</b> (bezpiecznik fabrycznie ${psuFuseAmps(outName)}A, ok. ${load.toFixed(1)} A): ${on.length?on.map(d=>esc(d.tag)+" "+esc(psuDevName(d))).join(" · "):"wolne"}</span>`;
          }).join("<br>")+`</div>`;
      }).join(""):""}
      <h3>Obwody pod różnicówkami</h3>${rcdHtml}
@@ -2710,7 +2869,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v19: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v20: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
@@ -2867,7 +3026,7 @@ function clearProject(){
 function exportProject(){
   const cur=currentProject();if(!cur)return;
   autosave();
-  const data={format:"rozdzielnica-projekt",version:19,projectId:cur.id,name:cur.name,
+  const data={format:"rozdzielnica-projekt",version:20,projectId:cur.id,name:cur.name,
     createdAt:cur.createdAt||null,updatedAt:cur.updatedAt||null,
     exportedAt:new Date().toISOString(),state:cloneState(cur.state)};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -2911,6 +3070,7 @@ function buildSheetTables(p){
     rooms=cloneState(p.state.rooms);
     protLayout=(p.state.protLayout&&typeof p.state.protLayout==="object")?cloneState(p.state.protLayout):{};
     rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
+    normalizeProtectionValues();
     const tags=computeTags();
     const list=[];
     rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
@@ -2955,7 +3115,7 @@ function buildSheetTables(p){
   }
 }
 
-function renderAll(){renderModules();renderRooms();calc();autosave();}
+function renderAll(){normalizeProtectionValues();renderModules();renderRooms();calc();autosave();}
 initProjects();
 renderAll();
 if(window.DriveSync)DriveSync.init({
