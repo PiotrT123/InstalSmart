@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy – INSTALSMART</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v26 – podgląd Krysia</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -99,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v26</h1>
+<header><h1>Program do rozdzielnicy – v27</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -190,7 +190,7 @@ function sheetNameFor(name){
 }
 function driveFileNameFor(name){return sheetNameFor(name)+".json";} // stare pliki JSON (v18)
 function buildPayload(p){
-  return {format:"rozdzielnica-projekt",version:26,projectId:p.id,name:p.name,
+  return {format:"rozdzielnica-projekt",version:27,projectId:p.id,name:p.name,
     createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
     savedAt:new Date().toISOString(),state:p.state};
 }
@@ -1172,6 +1172,18 @@ function psuCtlHtml(curPsu,curOut,onAssign,onOut){
     ` · wyjście <select onchange="${onOut}" ${cur?"":"disabled"}>${[1,2,3,4,5,6,7].map(n=>`<option value="wyjście ${n}" ${outNo===n?"selected":""}>${n}</option>`).join("")}</select></span>`;
 }
 function psuFuseAmps(out){const n=parseInt(String(out||"").replace(/[^0-9]/g,""))||0;return n>=1&&n<=2?2:10;}
+// Urządzenie bez własnego zabezpieczenia (LED 24V/12V, Touch, czujniki Tree…)
+// jest zabezpieczone bezpiecznikiem wyjścia PS&B, z którego jest zasilane:
+// wyjścia 1–2 fabrycznie 2A, 3–7 10A.
+function psuProtectionOf(it){
+  let psu=(it&&it.psuMod)||"", out=((it&&it.psuOut)||"").trim();
+  const f=it&&exemplarPsuFields(it.mod);
+  if(f){const cur=exemplarPsuOf(it.mod);if(cur.psu){psu=cur.psu;out=cur.out;}}
+  if(!psu)return "zabezpieczenie: PS&B nieprzypisane";
+  const n=parseInt(String(out).replace(/[^0-9]/g,""))||0;
+  if(!n)return "zabezpieczenie: "+psu+" PS&B, wybierz wyjście";
+  return "zabezpieczenie: "+psu+" wyjście "+n+" PS&B, bezpiecznik "+psuFuseAmps(out)+"A";
+}
 function ensurePsuTreeFields(m){
   if(!isPsuModule(m))return;
   if(!m.treeHost)m.treeHost=defaultNanoHost();
@@ -1263,8 +1275,8 @@ function totalPower(it){return isSocket(it)?0:(+it.power||0)*(+it.count||1);}
 function suggestedProtection(it){
   const t=TYPES[it.type], p=totalPower(it), v=it.volt||"230V";
   const pick=(sizes,amps)=>sizes.find(x=>x>=amps)||sizes[sizes.length-1];
-  if(isCentral(it))return "Funkcje centralne";
-  if(isLedLv(it))return "bez zabezpieczenia"; // LED 24V/12V: bez zabezpieczenia i różnicówki
+  if(isLedLv(it))return psuProtectionOf(it); // LED: bezpiecznik wyjścia PS&B
+  if(isCentral(it))return psuEligible(it)?psuProtectionOf(it):"Funkcje centralne";
   if(isSocket(it))return "B16"; // gniazdo 16A, bez mocy obciążenia
   if(it.type==="led"||it.type==="olox"||(it.type==="lampa"&&v!=="230V"&&v!=="DALI"))return "Bezpiecznik DC";
   if(v==="DALI")return "B10";
@@ -1278,8 +1290,8 @@ function suggestedProtection(it){
 }
 // Zabezpieczenie przypisuje Piotrek dopiero w dolnej tabeli; brak wyboru = nieprzypisane
 function protOf(it){
-  if(isCentral(it))return "Funkcje centralne";
-  if(isLedLv(it))return "bez zabezpieczenia";
+  if(isLedLv(it))return psuProtectionOf(it);
+  if(isCentral(it))return psuEligible(it)?psuProtectionOf(it):"Funkcje centralne";
   if(it.prot==="__custom")return (it.protCustom||"").trim()||"nieprzypisane";
   return it.prot||"nieprzypisane";
 }
@@ -2135,7 +2147,7 @@ function compareGrouped(a,b){
 function devLineHtml(d){
   if(!d.it)return `<b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span><br><span class="small">zasilanie 24V z tego wyjścia PS&B</span>`;
   const rid=rcdOf(d.it);
-  const prot=isCentral(d.it)?"Funkcje centralne":isLedLv(d.it)?"bez zabezpieczenia i różnicówki (LED "+d.it.volt+")"+(hasPwmAmp(d.it)?" · przez wzmacniacz PWM":""):("zabezpieczenie: "+(rid&&rid!=="brak"?rcdLabel(d.i,d.j)+" · ":"")+protOf(d.it)+(rid==="brak"?" · bez różnicówki":rid?"":" · różnicówka nieprzypisana"));
+  const prot=(isCentral(d.it)||isLedLv(d.it))?protOf(d.it)+(isLedLv(d.it)&&hasPwmAmp(d.it)?" · przez wzmacniacz PWM":""):("zabezpieczenie: "+(rid&&rid!=="brak"?rcdLabel(d.i,d.j)+" · ":"")+protOf(d.it)+(rid==="brak"?" · bez różnicówki":rid?"":" · różnicówka nieprzypisana"));
   return `<b>${esc(d.tag)}</b> ${esc(descOf(d.it))} <span class="small">(${esc(d.room)})</span><br><span class="small">${esc(prot)}</span>`;
 }
 function moduleDevices(mid){
@@ -2458,7 +2470,7 @@ function assignBulkProt(){
       rooms[i].items[j].zManual=false;delete rooms[i].items[j].z;
     }
   });
-  bulkMsg="Przypisano zabezpieczenie: "+done+" obwodów"+(skipped?"; pominięto "+skipped+" (gniazdo 16A ma max B16; LED 24V/12V bez zabezpieczenia)":"")+".";
+  bulkMsg="Przypisano zabezpieczenie: "+done+" obwodów"+(skipped?"; pominięto "+skipped+" (gniazdo 16A ma max B16; LED ma zabezpieczenie z wyjścia PS&B)":"")+".";
   renderAll();
 }
 function setModAssign(i,j,v){
@@ -2728,7 +2740,7 @@ function calc(){
       const protOpts=isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // gniazdo max B16
       if(it.prot&&it.prot!=="__custom"&&protOpts.indexOf(it.prot)<0)protOpts.push(it.prot); // stare za duże — pokaż z ostrzeżeniem
       const sockWarn=socketProtWarning(it);
-      const protCell=!first?"— ten sam":isRack(it)?"— bez zabezpieczenia (Rack 1)":isCentral(it)?"Funkcje centralne":isLedLv(it)?"— bez zabezpieczenia (LED "+it.volt+")"
+      const protCell=!first?"— ten sam":isRack(it)?"— bez zabezpieczenia (Rack 1)":(isCentral(it)||isLedLv(it))?esc(protOf(it))
         : `<select onchange="setProt(${c.i},${c.j},this.value)"><option value="" ${!it.prot?"selected":""}>nieprzypisane</option>${protOpts.map(p=>`<option ${it.prot===p?"selected":""}>${p}${isSocket(it)&&!socketProtOk(p)?" ⚠ max B16":""}</option>`).join("")}<option value="__custom" ${it.prot==="__custom"?"selected":""}>własne…</option></select>`+
           (it.prot==="__custom"?`<br><input value="${esc(it.protCustom||"")}" size="8" placeholder="np. B16" onchange="setProtCustom(${c.i},${c.j},this.value)">`:"")+
           (protOf(it)!==sugP?`<div class="small">propozycja: ${esc(sugP)}</div>`:"")+
@@ -3042,7 +3054,7 @@ function renderModal(){
     if(it.volt==="24V"||it.volt==="12V"){
       params+=`<label>Rodzaj LED <select onchange="setDraft('ledType',this.value)">${["RGB","RGBW","WW","jednobarwna"].map(v=>`<option ${it.ledType===v?"selected":""}>${v}</option>`).join("")}</select></label>
       <label>Wzmacniacz PWM <select onchange="setDraft('pwmAmp',this.value)"><option value="nie" ${it.pwmAmp!=="tak"?"selected":""}>nie</option><option value="tak" ${it.pwmAmp==="tak"?"selected":""}>tak — przez wzmacniacz sygnału PWM</option></select></label>
-      <div class="small">LED ${it.volt}: <b>bez zabezpieczenia i bez różnicówki</b>. ${isRgbLed(it)
+      <div class="small">LED ${it.volt}: <b>zabezpieczenie z wyjścia PS&B</b> (bezpiecznik wyjścia), bez różnicówki. ${isRgbLed(it)
         ?"RGBW zajmuje <b>cały moduł</b> RGBW Dimmera — w dolnej tabeli przypiszesz egzemplarz <b>RGBW 1, RGBW 2…</b> (jak Nano, z magistralą Tree), bez wyboru kanału; limit to <b>"+ledDimmerLimit(it)+"W</b> na cały moduł."
         :isWwLed(it)
         ?"WW zajmuje <b>dwa kanały</b> modułu RGBW Dimmera na szynie — w dolnej tabeli wybierzesz parę kanałów (np. R+G albo B+W), dwa kanały zostają wolne; limit to <b>"+ledDimmerLimit(it)+"W</b> (2 kanały)."
@@ -3112,7 +3124,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v26: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v27: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
