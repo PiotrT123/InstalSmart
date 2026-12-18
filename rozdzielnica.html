@@ -99,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v27</h1>
+<header><h1>Program do rozdzielnicy – v28</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -173,6 +173,35 @@ var accessToken=null,tokenClient=null,folderId=null;
 var connected=false,connecting=false,lastDriveSavedAt="";
 var statusKind="local",statusMsg="Zapis lokalny — połącz z Dyskiem";
 var GOOGLE_CONNECTED_KEY="rozdzielnica-google-polaczono";
+var GOOGLE_TOKEN_KEY="rozdzielnica-google-token"; // {token,exp} — sesja po odświeżeniu bez okna
+var GOOGLE_HINT_KEY="rozdzielnica-google-konto"; // e-mail konta do cichego odnowienia (hint)
+function cacheToken(token,expiresInSec){
+  var exp=Date.now()+(+expiresInSec||3600)*1000;
+  try{localStorage.setItem(GOOGLE_TOKEN_KEY,JSON.stringify({token:token,exp:exp}));}catch(e){}
+  return exp;
+}
+function cachedToken(){
+  try{
+    var raw=localStorage.getItem(GOOGLE_TOKEN_KEY);if(!raw)return null;
+    var c=JSON.parse(raw);
+    if(c&&c.token&&c.exp>Date.now()+120000)return c; // min. 2 min zapasu
+  }catch(e){}
+  return null;
+}
+function clearCachedToken(){try{localStorage.removeItem(GOOGLE_TOKEN_KEY);}catch(e){}}
+function storedHint(){try{return localStorage.getItem(GOOGLE_HINT_KEY)||"";}catch(e){return "";}}
+function scheduleTokenRefresh(expMs){
+  if(refreshTimer)clearTimeout(refreshTimer);
+  var wait=Math.max(60000,expMs-Date.now()-120000);
+  refreshTimer=setTimeout(function(){if(connected)connect(true);},wait);
+}
+async function rememberAccountHint(){
+  try{
+    var about=await apiJson("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)");
+    var email=about&&about.user&&about.user.emailAddress;
+    if(email)localStorage.setItem(GOOGLE_HINT_KEY,email);
+  }catch(e){/* hint to tylko ułatwienie cichego odnowienia */}
+}
 var pendingSilent=false,refreshTimer=null;
 var saveTimers={},saving={},saveQueued={},ongoing=[];
 var debounceMs=3000;
@@ -190,7 +219,7 @@ function sheetNameFor(name){
 }
 function driveFileNameFor(name){return sheetNameFor(name)+".json";} // stare pliki JSON (v18)
 function buildPayload(p){
-  return {format:"rozdzielnica-projekt",version:27,projectId:p.id,name:p.name,
+  return {format:"rozdzielnica-projekt",version:28,projectId:p.id,name:p.name,
     createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
     savedAt:new Date().toISOString(),state:p.state};
 }
@@ -300,7 +329,7 @@ async function apiFetch(url,options){
   options.headers=Object.assign({},options.headers||{},{Authorization:"Bearer "+accessToken});
   var res=await fetch(url,options);
   if(res.status===401){
-    connected=false;accessToken=null;folderId=null;
+    connected=false;accessToken=null;folderId=null;clearCachedToken();
     setStatus("local","Sesja Google wygasła — zapis lokalny działa. Kliknij „Zaloguj przez Google / połącz z Dyskiem”, aby znów zapisywać na Dysku.");
     throw authError(401,"");
   }
@@ -664,10 +693,10 @@ async function onTokenResponse(resp){
   }
   accessToken=resp.access_token;connected=true;
   try{localStorage.setItem(GOOGLE_CONNECTED_KEY,"1");}catch(e){}
-  // Odśwież token cicho przed wygaśnięciem, żeby sesja nie padała przy pracy.
-  if(refreshTimer)clearTimeout(refreshTimer);
-  var ttl=(+resp.expires_in||3600)*1000;
-  refreshTimer=setTimeout(function(){if(connected)connect(true);},Math.max(60000,ttl-120000));
+  // Token w localStorage: po odświeżeniu strony sesja wraca bez okna Google.
+  // Przed wygaśnięciem ciche odnowienie (prompt:"" + hint konta).
+  scheduleTokenRefresh(cacheToken(accessToken,resp.expires_in));
+  track(rememberAccountHint());
   setStatus("saving","Połączono z Google — wczytuję projekty z Dysku…");
   try{await syncAllAfterLogin();}
   catch(e){
@@ -687,7 +716,7 @@ function connect(silent){
   }
   if(!tokenClient){
     tokenClient=google.accounts.oauth2.initTokenClient({
-      client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,
+      client_id:GOOGLE_CLIENT_ID,scope:DRIVE_SCOPE,login_hint:storedHint()||undefined,
       callback:function(resp){track(onTokenResponse(resp));},
       error_callback:function(err){
         connecting=false;
@@ -698,14 +727,32 @@ function connect(silent){
       }});
   }
   connecting=true;pendingSilent=!!silent;renderDriveBar();
-  // silent: ciche odnowienie po odświeżeniu strony (bez okna logowania),
-  // jeśli konto Google jest zalogowane i zgoda była już udzielona.
-  tokenClient.requestAccessToken({prompt:silent?"none":""});
+  // Ciche odnowienie w GIS token client to prompt:"" (nie "none" — to
+  // wyskakujące okno, które samo się nie loguje) + hint zapamiętanego konta:
+  // przy zalogowanym koncie i udzielonej zgodzie okno zamyka się samo.
+  var req={prompt:""};
+  var hint=storedHint();if(hint)req.hint=hint;
+  tokenClient.requestAccessToken(req);
 }
 function trySilentConnect(){
   var was=false;
   try{was=localStorage.getItem(GOOGLE_CONNECTED_KEY)==="1";}catch(e){}
   if(!was||connected)return;
+  var cached=cachedToken();
+  if(cached){
+    // Ważny token z poprzedniej sesji — bez żadnego okna Google.
+    accessToken=cached.token;connected=true;
+    scheduleTokenRefresh(cached.exp);
+    setStatus("saving","Połączono z Google — wczytuję projekty z Dysku…");
+    track((async function(){
+      try{await syncAllAfterLogin();}
+      catch(e){
+        if(e.sheetsDisabled)setStatus("error",SHEETS_DISABLED_MSG);
+        else if(e.status!==401)setStatus("error","Połączono z Google, ale nie udało się wczytać projektów z Dysku ("+e.message+"). Zapis lokalny działa.");
+      }
+    })());
+    return;
+  }
   var tries=0;
   (function waitGis(){
     if(typeof google!=="undefined"&&google.accounts&&google.accounts.oauth2){connect(true);return;}
@@ -719,6 +766,7 @@ function disconnect(){
   accessToken=null;connected=false;folderId=null;connecting=false;
   if(refreshTimer){clearTimeout(refreshTimer);refreshTimer=null;}
   try{localStorage.removeItem(GOOGLE_CONNECTED_KEY);}catch(e){}
+  clearCachedToken();
   setStatus("local","Wylogowano z Dysku. Zapis lokalny — połącz z Dyskiem, aby znów zapisywać na Dysku.");
 }
 async function syncOpenedProject(id){
@@ -3124,7 +3172,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v27: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v28: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
