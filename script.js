@@ -68,6 +68,7 @@ const footerHTML = `
   <div class="container">
     <p>© ${new Date().getFullYear()} INSTALSMART — Wszystkie prawa zastrzeżone</p>
     <p class="muted">Mucharz 414 34-106 • NIP - 5512668896 • tel. +48 535 150 597</p>
+    <p class="muted"><a href="polityka-prywatnosci.html">Polityka prywatności</a></p>
   </div>`;
 
   // ===== Wstaw header i footer =====
