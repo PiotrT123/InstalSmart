@@ -100,7 +100,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v21</h1>
+<header><h1>Program do rozdzielnicy – v22</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 <p>Najpierw układasz <b>moduły Loxone w rozdzielnicy (szyny/rzędy)</b>, potem urządzenia pojedynczo (lampa, gniazdko…) grupowane w obwody z wypustami, z oznaczeniami jak w arkuszu punktów. <b>Podpięcie do modułu (np. M7Q7, RGBW1, M4I11), zabezpieczenia i różnicówki grupujesz dopiero w dolnej tabeli</b> — w oknie urządzenia ustawiasz tylko typ, parametry i kabel. Każdy moduł ma <b>prawdziwe wejścia/wyjścia wg Loxone</b> (Miniserver i Miniserver Compact to osobne typy — Compact ma tylko Q1–Q2 i I1–I4, a drugą magistralę Tree tylko po świadomym przełączeniu Link na Tree). Wizualizacja rozdzielnicy (szyny z modułami i podpiętymi urządzeniami oraz zabezpieczenia) jest na samym dole strony, jako ostatnia sekcja, i aktualizuje się na żywo.</p></header>
 <main>
@@ -922,7 +922,7 @@ function thFilter(col,label){
   return `<th><button type="button" class="ghost" style="padding:4px 8px;${active?"background:#5a9e3d;color:#fff;font-weight:700":""}" title="Filtruj kolumnę ${label}" onclick="toggleColFilter('${col}')">${label} ${active?"●":"▼"}</button>${active?`<div class="small">${esc(colFilters[col])}</div>`:""}</th>`;
 }
 let selected=new Set(); // klucze "i:j" obwodów zaznaczonych w tabeli
-let bulkProt="",bulkRcd="",bulkMod="",bulkOut="",bulkZ="";
+let bulkProt="",bulkRcd="",bulkMod="",bulkOut="",bulkZ="",bulkPsu="",bulkPsuOut="wyjście 2";
 let protLayout={}; // klucz grupy zabezpieczenia -> {rail,pos} na dole wizualizacji; układ zachowywany przy zmianach
 let dragProtKey="";
 const RCD_TYPES=["2P 25A 30mA typ A","2P 25A 30mA typ AC","2P 40A 30mA typ A","2P 40A 30mA typ AC","4P 25A 30mA typ A","4P 25A 30mA typ AC","4P 40A 30mA typ A","4P 40A 30mA typ AC","4P 63A 30mA typ A","4P 63A 30mA typ AC"];
@@ -2494,6 +2494,44 @@ function assignBulkRcd(){
   bulkMsg="Przypisano różnicówkę: "+done+" obwodów"+(skipped?"; pominięto "+skipped+" LED 24V/12V (bez różnicówki)":"")+".";
   renderAll();
 }
+// Grupowe zasilanie 24V z PS&B: zaznacz np. wszystkie Touch (filtr Typ +
+// „Zaznacz widoczne”) i jednym kliknięciem podepnij pod jeden Power Supply
+// i jedno wyjście — peryferia Tree biorą tak mało prądu, że zwykle idą
+// wszystkie pod jedno wyjście. Obejmuje urządzenia 24V (psuEligible) oraz
+// egzemplarze Nano/RGBW (zasilanie wspólne dla całego egzemplarza).
+function assignBulkPsu(){
+  if(!bulkPsu||!selected.size)return;
+  const clear=bulkPsu==="__none";
+  const out=bulkPsuOut||"wyjście 2";
+  let done=0,skipped=0;const exemplars=new Set();
+  selected.forEach(key=>{
+    const [i,j]=key.split(":").map(Number);
+    const it=rooms[i]&&rooms[i].items[j];
+    if(!it)return;
+    const f=exemplarPsuFields(it.mod);
+    if(f){
+      // egzemplarz Nano/RGBW: zasilanie wspólne dla wszystkich jego obwodów
+      if(!exemplars.has(it.mod)){
+        exemplars.add(it.mod);
+        rooms.forEach(r=>r.items.forEach(x=>{
+          if(x.mod!==it.mod)return;
+          if(clear){delete x[f.modF];delete x[f.outF];}
+          else{x[f.modF]=bulkPsu;x[f.outF]=out;}
+        }));
+      }
+      if(isRgbwId(it.mod)){it.psuMod=clear?"":bulkPsu;it.psuOut=clear?"":out;}
+      done++;return;
+    }
+    if(!psuEligible(it)){skipped++;return;} // 230V/400V, Rack 1, pasywne — bez zasilania 24V
+    it.psuMod=clear?"":bulkPsu;
+    it.psuOut=clear?"":out;
+    done++;
+  });
+  bulkMsg=(clear?"Wyczyszczono zasilanie 24V z PS&B: ":"Przypisano zasilanie 24V z PS&B "+bulkPsu+" "+out+": ")+done+" obwodów"+
+    (exemplars.size?"; egzemplarze Nano/RGBW: "+[...exemplars].join(", "):"")+
+    (skipped?"; pominięto "+skipped+" (bez zasilania 24V: 230V/400V, Rack 1, kontaktron/przycisk)":"")+".";
+  renderAll();
+}
 function modFilterMatch(it){
   if(filters.mod){
     if(filters.mod==="nieprzypisane"&&it.mod)return false;
@@ -2551,7 +2589,11 @@ function calc(){
      <button onclick="assignBulkRcd()">Przypisz zaznaczonym</button><br>
      <label>Moduł <select onchange="bulkMod=this.value"><option value="">— wybierz —</option><option value="__none" ${bulkMod==="__none"?"selected":""}>nieprzypisane (wyczyść)</option><option value="brak" ${bulkMod==="brak"?"selected":""}>brak / niesterowane</option>${sortedModules().map(m=>`<option value="${esc(m.id)}" ${bulkMod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}${nanoOptionIds(null).map(id=>`<option value="${id}" ${bulkMod===id?"selected":""}>${esc(nanoLabel(id))} Nano 2 Relay Tree</option>`).join("")}${rgbwOptionIds(null).map(id=>`<option value="${id}" ${bulkMod===id?"selected":""}>${esc(rgbwLabel(id))} RGBW Dimmer (cały moduł)</option>`).join("")}</select></label>
      <label>Wyjście/kanał/para/magistrala (opcjonalnie, np. Q7, B, R+G, 1) <input value="${esc(bulkOut)}" size="6" onchange="bulkOut=this.value"></label>
-     <button onclick="assignBulkMod()">Przypisz zaznaczone pod moduł</button>
+     <button onclick="assignBulkMod()">Przypisz zaznaczone pod moduł</button><br>
+     <label>Zasilanie 24V z PS&B <select onchange="bulkPsu=this.value"><option value="">— wybierz —</option><option value="__none" ${bulkPsu==="__none"?"selected":""}>nieprzypisane (wyczyść)</option>${psuModules().map(m=>`<option value="${esc(m.id)}" ${bulkPsu===m.id?"selected":""}>${esc(m.id)} Power Supply &amp; Backup</option>`).join("")}</select></label>
+     <label>wyjście PS&B <select onchange="bulkPsuOut=this.value">${[1,2,3,4,5,6,7].map(n=>`<option value="wyjście ${n}" ${bulkPsuOut==="wyjście "+n?"selected":""}>wyjście ${n} (24V, bezpiecznik fabrycznie ${psuFuseAmps("wyjście "+n)}A)</option>`).join("")}</select></label>
+     <button onclick="assignBulkPsu()">Przypisz zaznaczonym zasilanie 24V</button>
+     <span class="small">np. filtr Typ „Touch” + „Zaznacz widoczne”, potem jeden PS&amp;B i jedno wyjście dla wszystkich peryferiów Tree naraz (też Nano/RGBW)</span>
      ${bulkMsg?`<div class="small">${esc(bulkMsg)}</div>`:""}`;
   const protGroupByDevice={};
   protectionGroups().forEach(g=>g.devices.forEach(d=>{protGroupByDevice[d.i+":"+d.j]=g;}));
@@ -2961,7 +3003,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v21: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v22: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
