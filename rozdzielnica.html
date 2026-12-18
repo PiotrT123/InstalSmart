@@ -99,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v29</h1>
+<header><h1>Program do rozdzielnicy – v30</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -2198,7 +2198,7 @@ function compareGrouped(a,b){
     ||String(a.tag||"").localeCompare(String(b.tag||""),undefined,{numeric:true});
 }
 function devLineHtml(d){
-  if(!d.it)return `<b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span><br><span class="small">zasilanie 24V z tego wyjścia PS&B</span>`;
+  if(!d.it)return `<b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span><br><span class="small">${d.bus?"urządzenie na tej magistrali Tree":"zasilanie 24V z tego wyjścia PS&B"}</span>`;
   const rid=rcdOf(d.it);
   const prot=(isCentral(d.it)||isLedLv(d.it))?protOf(d.it)+(isLedLv(d.it)&&hasPwmAmp(d.it)?" · przez wzmacniacz PWM":""):("zabezpieczenie: "+(rid&&rid!=="brak"?rcdLabel(d.i,d.j)+" · ":"")+protOf(d.it)+(rid==="brak"?" · bez różnicówki":rid?"":" · różnicówka nieprzypisana"));
   return `<b>${esc(d.tag)}</b> ${esc(descOf(d.it))} <span class="small">(${esc(d.room)})</span><br><span class="small">${esc(prot)}</span>`;
@@ -2210,6 +2210,22 @@ function moduleDevices(mid){
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
     if(it.mod===mid)out.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),room:roomNumber(i)+". "+r.name,out:outOf(it)});
   }));
+  // v30: egzemplarze Nano/RGBW i PS&B siedzą na magistrali Tree hosta
+  // (nanoHost/rgbwHost/treeHost), a nie w it.mod — bez tego Miniserver
+  // pokazywał „brak podpiętych urządzeń” mimo urządzeń na magistrali.
+  const hosted=(id,hostF,busF)=>{
+    let found=null;rooms.forEach(r=>r.items.forEach(x=>{if(x.mod===id&&!found)found=x;}));
+    if(found&&found[hostF]===mid)
+      out.push({module:null,exemplar:id,it:null,tag:id,bus:true,
+        room:"moduł dodatkowy, nie na szynie",out:"magistrala "+Math.max(1,+found[busF]||1)});
+  };
+  usedNanoNos().map(nanoId).forEach(id=>hosted(id,"nanoHost","nanoBus"));
+  usedRgbwNos().map(rgbwId).forEach(id=>hosted(id,"rgbwHost","rgbwBus"));
+  modules.forEach(m=>{
+    if(isPsuModule(m)&&m.treeHost===mid)
+      out.push({module:m,it:null,tag:m.id,bus:true,
+        room:"moduł w rozdzielnicy, szyna "+m.rail,out:"magistrala "+Math.max(1,+m.treeBus||1)});
+  });
   out.sort((a,b)=>a.out.localeCompare(b.out,undefined,{numeric:true})||a.tag.localeCompare(b.tag));
   return out;
 }
@@ -2274,13 +2290,8 @@ function renderModules(){
               const n=t.kind==="tree"?(counts[m.id+" "+t.id]||0):on.reduce((s,d)=>s+(+d.it.count||1),0);
               const lim=t.kind==="tree"?50:(t.id==="Air"?128:10);
               const busNo=+String(t.id).replace(/[^0-9]/g,"")||1;
-              const nanos=t.kind==="tree"?usedNanoNos().filter(no=>{
-                let found=null;rooms.forEach(r=>r.items.forEach(x=>{if(x.mod===nanoId(no)&&!found)found=x;}));
-                return found&&found.nanoHost===m.id&&Math.max(1,+found.nanoBus||1)===busNo;
-              }):[];
-              const head=`<div class="moddev"><b class="out">${esc(t.label)}</b> (${n}/${lim} urz.)${on.length||nanos.length?"":" — wolne"}</div>`;
-              return head+on.map(d=>`<div class="moddev busdev">${devLineHtml(d)}</div>`).join("")
-                +nanos.map(no=>`<div class="moddev busdev"><b>${esc(nanoId(no))}</b> Nano 2 Relay Tree <span class="small">(nie na szynie, wybrany w tabeli)</span></div>`).join("");
+              const head=`<div class="moddev"><b class="out">${esc(t.label)}</b> (${n}/${lim} urz.)${on.length?"":" — wolne"}</div>`;
+              return head+on.map(d=>`<div class="moddev busdev">${devLineHtml(d)}</div>`).join("");
             }
             if(on.length)return on.map(d=>`<div class="moddev"><b class="out">${esc(t.label)}</b> ${devLineHtml(d)}</div>`).join("");
             return `<div class="moddev small"><b class="out">${esc(t.label)}</b> — wolne</div>`;
@@ -3177,7 +3188,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v29: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v30: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
