@@ -100,7 +100,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v22</h1>
+<header><h1>Program do rozdzielnicy – v23</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 <p>Najpierw układasz <b>moduły Loxone w rozdzielnicy (szyny/rzędy)</b>, potem urządzenia pojedynczo (lampa, gniazdko…) grupowane w obwody z wypustami, z oznaczeniami jak w arkuszu punktów. <b>Podpięcie do modułu (np. M7Q7, RGBW1, M4I11), zabezpieczenia i różnicówki grupujesz dopiero w dolnej tabeli</b> — w oknie urządzenia ustawiasz tylko typ, parametry i kabel. Każdy moduł ma <b>prawdziwe wejścia/wyjścia wg Loxone</b> (Miniserver i Miniserver Compact to osobne typy — Compact ma tylko Q1–Q2 i I1–I4, a drugą magistralę Tree tylko po świadomym przełączeniu Link na Tree). Wizualizacja rozdzielnicy (szyny z modułami i podpiętymi urządzeniami oraz zabezpieczenia) jest na samym dole strony, jako ostatnia sekcja, i aktualizuje się na żywo.</p></header>
 <main>
@@ -890,9 +890,10 @@ let modules=[
 let newModuleType="Relay Extension", newModuleRail=1, bulkMsg="";
 // Filtry tabeli (jak w Excelu) i zaznaczenie obwodów do grupowego przypisania
 let filters={prot:"",rcd:"",room:"",mod:"",out:""};
-// Filtry per kolumna jak w Excelu: klik w nagłówek kolumny -> lista wartości -> wybór.
-// Filtry z różnych kolumn łączą się (AND).
-let colFilters={typ:"",kategoria:"",pomieszczenie:"",kabel:"",zabezpieczenie:"",modul:"",roznicowka:""};
+// Filtry per kolumna: klik w nagłówek kolumny -> lista wartości z checkboxami.
+// W jednej kolumnie można zaznaczyć kilka wartości (np. Typ: czujniki i Touch);
+// zaznaczone wartości w kolumnie łączą się OR, kolumny łączą się AND.
+let colFilters={typ:[],kategoria:[],pomieszczenie:[],kabel:[],zabezpieczenie:[],modul:[],roznicowka:[]};
 let openColFilter=""; // która kolumna ma otwartą listę wartości
 const COL_LABELS={typ:"Typ",kategoria:"Kategoria",pomieszczenie:"Pomieszczenie",kabel:"Kabel",
   zabezpieczenie:"Zabezpieczenie",modul:"Moduł / wyjście",roznicowka:"Różnicówka"};
@@ -910,16 +911,22 @@ function colValue(c,col){
 function colFilterMatch(c,exceptCol){
   for(const col in colFilters){
     if(col===exceptCol)continue;
-    if(colFilters[col]&&colValue(c,col)!==colFilters[col])return false;
+    if(colFilters[col].length&&colFilters[col].indexOf(colValue(c,col))<0)return false;
   }
   return true;
 }
 function toggleColFilter(col){openColFilter=(openColFilter===col)?"":col;renderAll();}
-function setColFilter(col,v){colFilters[col]=v;openColFilter="";renderAll();}
-function clearColFilters(){for(const col in colFilters)colFilters[col]="";openColFilter="";renderAll();}
+function setColFilter(col,v){colFilters[col]=v?[v]:[];renderAll();}
+function toggleColFilterValue(col,v){
+  const i=colFilters[col].indexOf(v);
+  if(i>=0)colFilters[col].splice(i,1);else colFilters[col].push(v);
+  renderAll(); // panel zostaje otwarty, żeby dało się zaznaczyć kolejne wartości
+}
+function clearColFilter(col){colFilters[col]=[];renderAll();}
+function clearColFilters(){for(const col in colFilters)colFilters[col]=[];openColFilter="";renderAll();}
 function thFilter(col,label){
-  const active=!!colFilters[col];
-  return `<th><button type="button" class="ghost" style="padding:4px 8px;${active?"background:#5a9e3d;color:#fff;font-weight:700":""}" title="Filtruj kolumnę ${label}" onclick="toggleColFilter('${col}')">${label} ${active?"●":"▼"}</button>${active?`<div class="small">${esc(colFilters[col])}</div>`:""}</th>`;
+  const active=colFilters[col].length>0;
+  return `<th><button type="button" class="ghost" style="padding:4px 8px;${active?"background:#5a9e3d;color:#fff;font-weight:700":""}" title="Filtruj kolumnę ${label}" onclick="toggleColFilter('${col}')">${label} ${active?"●":"▼"}</button>${active?`<div class="small">${esc(colFilters[col].join(", "))}</div>`:""}</th>`;
 }
 let selected=new Set(); // klucze "i:j" obwodów zaznaczonych w tabeli
 let bulkProt="",bulkRcd="",bulkMod="",bulkOut="",bulkZ="",bulkPsu="",bulkPsuOut="wyjście 2";
@@ -2561,7 +2568,7 @@ function calc(){
   const outOpts=[];
   circuitsList.forEach(c=>{const o=outOf(c.it);if(o&&outOpts.indexOf(o)<0)outOpts.push(o);});
   outOpts.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
-  const activeCols=Object.keys(colFilters).filter(col=>colFilters[col]);
+  const activeCols=Object.keys(colFilters).filter(col=>colFilters[col].length);
   let filterPanel="";
   if(openColFilter){
     const col=openColFilter, counts={};
@@ -2569,14 +2576,14 @@ function calc(){
       const v=colValue(c,col);counts[v]=(counts[v]||0)+1;
     });
     const vals=Object.keys(counts).sort((a,b)=>a.localeCompare(b,"pl",{numeric:true}));
-    filterPanel=`<div class="ctrl"><b>${esc(COL_LABELS[col])} — wybierz wartość:</b><br>`+
-      `<button class="ghost" onclick="setColFilter('${col}','')">wszystkie</button>`+
-      vals.map(v=>`<button class="${colFilters[col]===v?"":"ghost"}" data-v="${esc(v)}" onclick="setColFilter('${col}',this.dataset.v)">${esc(v)} (${counts[v]})</button>`).join("")+
-      `</div>`;
+    filterPanel=`<div class="ctrl"><b>${esc(COL_LABELS[col])} — zaznacz jedną lub kilka wartości:</b><br>`+
+      `<button class="ghost" onclick="clearColFilter('${col}')">wszystkie</button> `+
+      vals.map(v=>`<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-v="${esc(v)}" ${colFilters[col].indexOf(v)>=0?"checked":""} onchange="toggleColFilterValue('${col}',this.dataset.v)"> ${esc(v)} (${counts[v]})</label>`).join("")+
+      `<br><span class="small">Zaznaczone wartości w tej kolumnie łączą się (np. czujniki i Touch naraz); filtry z kilku kolumn muszą pasować jednocześnie.</span></div>`;
   }
   document.getElementById("filters").innerHTML=
-    `<b>Filtry:</b> kliknij nagłówek kolumny w tabeli (Typ, Kategoria, Pomieszczenie, Kabel, Zabezpieczenie, Moduł / wyjście, Różnicówka), wybierz wartość z listy — np. Typ „Zacienianie” pokaże tylko zacienianie. Filtry z kilku kolumn łączą się. Urządzenia są pogrupowane typami (oświetlenie, gniazda, zacienianie, Touch, czujniki…) — w pomieszczeniach i w tabeli.`+
-    (activeCols.length?`<br>Aktywne filtry: ${activeCols.map(col=>`<b>${esc(COL_LABELS[col])}: ${esc(colFilters[col])}</b>`).join(" · ")} <button class="ghost" onclick="clearColFilters()">Wyczyść filtry</button>`:"")+
+    `<b>Filtry:</b> kliknij nagłówek kolumny w tabeli (Typ, Kategoria, Pomieszczenie, Kabel, Zabezpieczenie, Moduł / wyjście, Różnicówka) i zaznacz checkboxami jedną lub kilka wartości — np. Typ „Podtynkowy czujnik obecności” i „Touch Tree/Touch Pure CO2/NFC” pokażą czujniki i touche naraz. Wartości w jednej kolumnie łączą się, a filtry z kilku kolumn muszą pasować jednocześnie. Urządzenia są pogrupowane typami (oświetlenie, gniazda, zacienianie, Touch, czujniki…) — w pomieszczeniach i w tabeli.`+
+    (activeCols.length?`<br>Aktywne filtry: ${activeCols.map(col=>`<b>${esc(COL_LABELS[col])}: ${esc(colFilters[col].join(", "))}</b>`).join(" · ")} <button class="ghost" onclick="clearColFilters()">Wyczyść filtry</button>`:"")+
     filterPanel;
   document.getElementById("bulk").innerHTML=
     `<b>Grupowanie zaznaczonych obwodów:</b> zaznaczonych: <b>${selected.size}</b>
@@ -3003,7 +3010,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v22: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v23: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
@@ -3025,7 +3032,7 @@ function applyState(st){
   customCables=Array.isArray(st.customCables)?st.customCables.filter(c=>typeof c==="string"&&c.trim()):[];
   saveCustomCables();
   filters={prot:"",rcd:"",room:"",mod:"",out:""};selected=new Set();
-  for(const col in colFilters)colFilters[col]="";openColFilter="";
+  for(const col in colFilters)colFilters[col]=[];openColFilter="";
 }
 function emptyState(){
   return {modules:[],rcds:[{id:"R1",type:"2P 25A 30mA typ A"},{id:"R2",type:"2P 40A 30mA typ A"},{id:"R3",type:"4P 40A 30mA typ A"}],
