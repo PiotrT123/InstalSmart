@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v26 – podgląd Krysia</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v31 – podgląd Krysia</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -99,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v30</h1>
+<header><h1>Program do rozdzielnicy – v31</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -3031,10 +3031,35 @@ function setDraftAmps(v){
 function draftOutlet(d){
   const it=editing.draft;
   if(isPureTree(it)){ // Tree: „+ taka sama” = kolejne osobne urządzenie po zapisaniu
-    editing.clones=Math.max(0,(editing.clones||0)+d);
+    editing.clones=Math.max(0,Math.min(99,(editing.clones||0)+d));
     renderModal();return;
   }
   it.count=Math.max(1,(+it.count||1)+d);
+  renderModal();
+}
+// v31: kopia obwodu — te same parametry, kabel, liczba wypustów, zabezpieczenie,
+// różnicówka (z numerem Z, czyli ta sama grupa zabezpieczenia) i zasilanie PS&B.
+// Moduł zostaje, ale konkretny terminal (Q/I/AQ/kanał/adres) kopia dostaje
+// nieprzypisany — inaczej kopie kolidowałyby na tym samym wyjściu; terminal
+// wybierasz w dolnej tabeli (można grupowo). Wyjątki, gdzie wspólne wyjście
+// ma sens i zostaje: magistrala Tree (urządzenia Tree/Olox), Rack 1,
+// wyjścia PS&B i Air. Nano/RGBW: każda kopia dostaje kolejny wolny egzemplarz
+// (Nano 2, Nano 3… / RGBW 2…) z tą samą magistralą i zasilaniem.
+function circuitCopy(it,taken){
+  const c=JSON.parse(JSON.stringify(it));
+  if(isNanoId(c.mod)){
+    let n=1;while(taken.nano.has(n))n++;taken.nano.add(n);c.mod=nanoId(n);
+  }else if(isRgbwId(c.mod)){
+    let n=1;while(taken.rgbw.has(n))n++;taken.rgbw.add(n);c.mod=rgbwId(n);
+  }else if(c.mod&&c.mod!=="brak"&&!isTreeDevice(c)){
+    const m=moduleById(c.mod);
+    if(!(m&&(m.type==="Power Supply & Backup"||m.type==="Air Base Extension")))
+      c.modOut=""; // terminal do wyboru w tabeli, bez kolizji z oryginałem
+  }
+  return c;
+}
+function setCopies(v){
+  editing.clones=Math.max(0,Math.min(99,Math.floor(+v)||0));
   renderModal();
 }
 function saveModal(){
@@ -3060,7 +3085,10 @@ function saveModal(){
   if(it.detail===undefined)it.detail="";
   const target=Math.min(editing.room,rooms.length-1);
   const clones=[];
-  for(let n=0;n<(editing.clones||0);n++)clones.push(JSON.parse(JSON.stringify(it)));
+  const taken={nano:new Set(usedNanoNos()),rgbw:new Set(usedRgbwNos())};
+  if(isNanoId(it.mod))taken.nano.add(parseInt(it.mod.slice(4))||0);
+  if(isRgbwId(it.mod))taken.rgbw.add(parseInt(it.mod.slice(4))||0);
+  for(let n=0;n<(editing.clones||0);n++)clones.push(circuitCopy(it,taken));
   if(editing.j===null){
     rooms[target].items.push(it);
     clones.forEach(function(c){rooms[target].items.push(c);});
@@ -3177,7 +3205,13 @@ function renderModal(){
   </div>${ownList}
   ${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)} Przycisk Zapisz jest zablokowany, dopóki kabel jest za cienki.</div>`}
   ${editing.saveError?`<div class="warn">⚠ ${esc(editing.saveError)}</div>`:""}
-  </div>`;
+  </div>
+  <div class="fsec"><h3>Kopia obwodu</h3><div class="fgrid">
+    <label>Kopia obwodu, ilość sztuk <input type="number" min="0" max="99" step="1" value="${editing.clones||0}" onchange="setCopies(this.value)"></label>
+    <div class="small">${editing.clones
+      ? "Po zapisaniu powstaną <b>"+editing.clones+" dodatkowe takie same obwody</b> z kolejnymi oznaczeniami (razem z tym: <b>"+(editing.clones+1)+"</b>) — te same parametry, kabel, zabezpieczenie, różnicówka i zasilanie. Wyjście modułu kopie dostają nieprzypisane (wybierzesz w tabeli), Nano/RGBW — kolejny egzemplarz."
+      : "0 = bez kopii. Wpisz np. 5, a po zapisaniu powstanie 5 dodatkowych takich samych obwodów z kolejnymi oznaczeniami."}</div>
+  </div></div>`;
 }
 function setDraftZ(v){
   const it=editing.draft;
@@ -3188,7 +3222,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v30: localStorage + Arkusz Google na Dysku) =====
+// ===== Projekty / klienci + autozapis (v31: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
