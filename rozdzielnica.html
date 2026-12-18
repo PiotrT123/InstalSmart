@@ -98,14 +98,14 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v18</h1>
+<header><h1>Program do rozdzielnicy – v19</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 <p>Najpierw układasz <b>moduły Loxone w rozdzielnicy (szyny/rzędy)</b>, potem urządzenia pojedynczo (lampa, gniazdko…) grupowane w obwody z wypustami, z oznaczeniami jak w arkuszu punktów. <b>Podpięcie do modułu (np. M7Q7, RGBW1, M4I11), zabezpieczenia i różnicówki grupujesz dopiero w dolnej tabeli</b> — w oknie urządzenia ustawiasz tylko typ, parametry i kabel. Każdy moduł ma <b>prawdziwe wejścia/wyjścia wg Loxone</b> (Miniserver i Miniserver Compact to osobne typy — Compact ma tylko Q1–Q2 i I1–I4, a drugą magistralę Tree tylko po świadomym przełączeniu Link na Tree). Wizualizacja rozdzielnicy (szyny z modułami i podpiętymi urządzeniami oraz zabezpieczenia) jest na samym dole strony, jako ostatnia sekcja, i aktualizuje się na żywo.</p></header>
 <main>
 <div class="card"><h2>Projekty / klienci</h2>
 <div id="projectBar"></div>
 <div id="driveBar" style="margin:8px 0"></div>
-<p class="note"><b>Autozapis:</b> każda zmiana zapisuje się sama w pamięci tej przeglądarki (localStorage) — po odświeżeniu strony wraca dokładnie to, co było, osobno dla każdego projektu/klienta. Po kliknięciu <b>Zaloguj przez Google / połącz z Dyskiem</b> projekty zapisują się dodatkowo na <b>Dysku Google</b> w folderze <b>„Program rozdzielnica”</b> (każdy projekt osobny plik JSON o nazwie klienta) — wtedy otworzysz je na innym komputerze po zalogowaniu tym samym kontem Google. Pamięć przeglądarki zostaje jako kopia offline. <b>Eksport JSON</b> / <b>Import JSON</b> działają jak dotąd (plik kopii zapasowej).</p>
+<p class="note"><b>Autozapis:</b> każda zmiana zapisuje się sama w pamięci tej przeglądarki (localStorage) — po odświeżeniu strony wraca dokładnie to, co było, osobno dla każdego projektu/klienta. Po kliknięciu <b>Zaloguj przez Google / połącz z Dyskiem</b> projekty zapisują się dodatkowo jako <b>Arkusze Google</b> na <b>Dysku Google</b> w folderze <b>„Program rozdzielnica”</b> (każdy projekt osobny arkusz o nazwie klienta, z zakładkami <b>Urządzenia</b>, <b>Moduły</b> i <b>Podsumowanie</b> do podglądu oraz <b>Dane</b>, z której program wczytuje projekt — tej zakładki nie edytuj ręcznie) — wtedy otworzysz je na innym komputerze po zalogowaniu tym samym kontem Google. Pamięć przeglądarki zostaje jako kopia offline. <b>Eksport JSON</b> / <b>Import JSON</b> działają jak dotąd (plik kopii zapasowej).</p>
 </div>
 
 <div class="card"><h2>1. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
@@ -150,20 +150,28 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
  </div>
 </div>
 <script id="drive-sync">
-// ===== Zapis projektów na Dysku Google (v18) =====
+// ===== Zapis projektów w Arkuszu Google na Dysku (v19) =====
 // Logowanie: Google Identity Services (token client, zakres drive.file —
-// program widzi tylko pliki, które sam utworzył). Projekty leżą na Dysku
-// w folderze „Program rozdzielnica”, każdy projekt jako osobny plik JSON
-// o nazwie klienta. localStorage zostaje jako kopia offline; po zalogowaniu
-// lista projektów łączy się z listą z Dysku, a każda zmiana zapisuje się
-// na Dysk automatycznie po kilku sekundach. Konflikt (ten sam projekt
-// zmieniony w dwóch miejscach): wygrywa nowszy zapis, z komunikatem.
+// program widzi tylko pliki, które sam utworzył; zakres ten obejmuje też
+// arkusze utworzone przez program przez Sheets API, więc osobny zakres
+// „spreadsheets” nie jest potrzebny — trzeba tylko włączyć Google Sheets API
+// w projekcie Google Cloud). Każdy projekt to osobny Arkusz Google w folderze
+// „Program rozdzielnica” o nazwie klienta, z zakładkami: Dane (pełny stan
+// projektu do wczytania — nie edytuj ręcznie), Urządzenia, Moduły,
+// Podsumowanie (czytelne tabele jak w programie). Stare pliki JSON z v18 są
+// nadal wczytywane, a przy pierwszym zapisie zamieniane na arkusz (plik JSON
+// trafia do kosza Dysku). localStorage zostaje jako kopia offline; konflikt
+// (ten sam projekt zmieniony w dwóch miejscach): wygrywa nowszy zapis,
+// z komunikatem.
 (function(){
 "use strict";
 var GOOGLE_CLIENT_ID="927322753413-r3254ehd8rhper0aug44v5t75i5ttjsm.apps.googleusercontent.com";
 var DRIVE_SCOPE="https://www.googleapis.com/auth/drive.file";
 var DRIVE_FOLDER_NAME="Program rozdzielnica";
 var PENDING_DELETES_KEY="rozdzielnica-drive-pending-deletes";
+var SHEET_MIME="application/vnd.google-apps.spreadsheet";
+var SHEET_TABS=["Dane","Urządzenia","Moduły","Podsumowanie"];
+var STATE_CHUNK=40000; // limit komórki arkusza to 50000 znaków
 var hooks=null;
 var accessToken=null,tokenClient=null,folderId=null;
 var connected=false,connecting=false,lastDriveSavedAt="";
@@ -177,13 +185,14 @@ function nowTime(){return new Date().toLocaleTimeString("pl-PL");}
 function track(p){ongoing.push(p);p.then(function(){},function(){});return p;}
 function whenIdle(){return Promise.allSettled(ongoing.slice());}
 function validState(st){return !!st&&Array.isArray(st.modules)&&Array.isArray(st.rcds)&&Array.isArray(st.rooms);}
-function driveFileNameFor(name){
+function sheetNameFor(name){
   var base=String(name||"Projekt").replace(/[\\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/\s+/g," ").trim().replace(/\.+$/,"");
   if(!base)base="Projekt";
-  return base+".json";
+  return base;
 }
+function driveFileNameFor(name){return sheetNameFor(name)+".json";} // stare pliki JSON (v18)
 function buildPayload(p){
-  return {format:"rozdzielnica-projekt",version:18,projectId:p.id,name:p.name,
+  return {format:"rozdzielnica-projekt",version:19,projectId:p.id,name:p.name,
     createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
     savedAt:new Date().toISOString(),state:p.state};
 }
@@ -192,6 +201,52 @@ function parsePayload(data,fileName,fileModifiedTime){
   var name=String(data.name||"").trim()||String(fileName||"Projekt").replace(/\.json$/i,"");
   return {projectId:data.projectId||null,name:name,createdAt:data.createdAt||null,
     updatedAt:data.updatedAt||fileModifiedTime||null,state:data.state};
+}
+// Zakładka „Dane”: wiersze klucz/wartość; pełny stan projektu jako JSON
+// pocięty na kawałki mieszczące się w komórkach (state_1, state_2, …).
+function buildDaneRows(p){
+  var payload=buildPayload(p);
+  var stateJson=JSON.stringify(payload.state);
+  var rows=[["Program do rozdzielnicy — dane projektu (nie edytuj ręcznie; program wczytuje projekt z tej zakładki)",""],
+    ["format",payload.format],["version",String(payload.version)],
+    ["projectId",payload.projectId||""],["name",payload.name||""],
+    ["createdAt",payload.createdAt||""],["updatedAt",payload.updatedAt||""],
+    ["savedAt",payload.savedAt||""]];
+  var n=Math.max(1,Math.ceil(stateJson.length/STATE_CHUNK));
+  rows.push(["stateChunks",String(n)]);
+  for(var i=0;i<n;i++)rows.push(["state_"+(i+1),stateJson.slice(i*STATE_CHUNK,(i+1)*STATE_CHUNK)]);
+  return rows;
+}
+function parseDaneRows(values,fileName,fileModifiedTime){
+  if(!Array.isArray(values))return null;
+  var map={};
+  values.forEach(function(r){if(r&&r[0]!=null)map[String(r[0])]=r[1]==null?"":String(r[1]);});
+  if(map.format!=="rozdzielnica-projekt")return null;
+  var n=parseInt(map.stateChunks,10)||0,json="";
+  for(var i=1;i<=n;i++){if(map["state_"+i]==null)return null;json+=map["state_"+i];}
+  var state=null;
+  try{state=JSON.parse(json);}catch(e){return null;}
+  return parsePayload({projectId:map.projectId||null,name:map.name||"",
+    createdAt:map.createdAt||null,updatedAt:map.updatedAt||null,state:state},
+    fileName,fileModifiedTime);
+}
+// Czytelne zakładki buduje program (hook buildSheetTables); tu tylko awaryjny
+// wariant generyczny, gdyby hooka nie było.
+function sheetTablesFor(p){
+  var t=null;
+  try{t=hooks&&hooks.buildSheetTables?hooks.buildSheetTables(p):null;}catch(e){t=null;}
+  if(t&&t.devices&&t.modules&&t.summary)return t;
+  var st=p.state||{};
+  var devices=[["Pomieszczenie","Nazwa","Typ","Wypusty","Kabel","Zabezpieczenie","Różnicówka","Moduł"]];
+  (st.rooms||[]).forEach(function(r){(r.items||[]).forEach(function(it){
+    devices.push([r.name||"",it.name||"",it.type||"",it.count||1,it.cable||"",
+      it.prot||"",it.rcd||"",it.mod||""]);});});
+  var modules=[["Oznaczenie","Typ","Szyna","Pozycja"]];
+  (st.modules||[]).forEach(function(m){modules.push([m.id||"",m.type||"",m.rail||"",m.pos||""]);});
+  var summary=[["Projekt",p.name||""],["Zapisano",new Date().toISOString()],
+    ["Pomieszczeń",(st.rooms||[]).length],["Modułów",(st.modules||[]).length],
+    ["Różnicówek",(st.rcds||[]).length]];
+  return {devices:devices,modules:modules,summary:summary};
 }
 // Decyzja synchronizacji: "adopt" = weź wersję z Dysku, "upload" = wyślij lokalną,
 // "upload-conflict" = obie strony zmienione, lokalna nowsza (nadpisz Dysk, z komunikatem),
@@ -223,9 +278,16 @@ function renderDriveBar(){
   bar.innerHTML=btn+' <span class="small" id="driveStatus">'+esc(statusMsg)+'</span>';
 }
 function authError(status,body){
-  var e=new Error("Drive API "+status+(body?": "+String(body).slice(0,200):""));
-  e.status=status;return e;
+  var e=new Error("Google API "+status+(body?": "+String(body).slice(0,200):""));
+  e.status=status;
+  if(status===403&&body&&/sheets\.googleapis\.com|SERVICE_DISABLED|has not been used/i.test(String(body)))
+    e.sheetsDisabled=true;
+  return e;
 }
+var SHEETS_DISABLED_MSG="Google Sheets API nie jest jeszcze włączone w projekcie „instalsmart-rozdzielnica”, "+
+  "więc projekt zapisuje się na razie tylko lokalnie. Włącz je raz: console.cloud.google.com → projekt "+
+  "„Instalsmart rozdzielnica” → Interfejsy API i usługi → Biblioteka → „Google Sheets API” → Włącz. "+
+  "Potem kliknij „Zapisz na Dysku teraz”.";
 async function apiFetch(url,options){
   options=options||{};
   options.headers=Object.assign({},options.headers||{},{Authorization:"Bearer "+accessToken});
@@ -257,9 +319,9 @@ async function ensureFolder(){
 async function listDriveFiles(){
   var files=[],pageToken="";
   do{
-    var q="'"+folderId+"' in parents and trashed=false and mimeType='application/json'";
+    var q="'"+folderId+"' in parents and trashed=false and (mimeType='"+SHEET_MIME+"' or mimeType='application/json')";
     var url="https://www.googleapis.com/drive/v3/files?q="+encodeURIComponent(q)+
-      "&fields=nextPageToken,files(id,name,modifiedTime,size)&pageSize=100&spaces=drive"+
+      "&fields=nextPageToken,files(id,name,modifiedTime,mimeType,size)&pageSize=100&spaces=drive"+
       (pageToken?"&pageToken="+encodeURIComponent(pageToken):"");
     var data=await apiJson(url);
     files=files.concat(data.files||[]);
@@ -268,30 +330,64 @@ async function listDriveFiles(){
   return files;
 }
 async function downloadPayload(file){
+  if(file.mimeType===SHEET_MIME||file.kind==="sheet"){
+    var data=await apiJson("https://sheets.googleapis.com/v4/spreadsheets/"+
+      encodeURIComponent(file.id)+"/values/"+encodeURIComponent("Dane!A:B"));
+    return parseDaneRows(data.values,file.name,file.modifiedTime);
+  }
   var res=await apiFetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(file.id)+"?alt=media");
   var txt=await res.text();
   return parsePayload(JSON.parse(txt),file.name,file.modifiedTime);
 }
 function getMetadata(fileId){
   return apiJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+
-    "?fields=id,name,modifiedTime,trashed");
+    "?fields=id,name,modifiedTime,trashed,mimeType");
+}
+async function ensureSheetTabs(spreadsheetId){
+  var meta=await apiJson("https://sheets.googleapis.com/v4/spreadsheets/"+
+    encodeURIComponent(spreadsheetId)+"?fields=sheets.properties(title,sheetId)");
+  var titles=(meta.sheets||[]).map(function(sh){return sh.properties.title;});
+  var requests=[];
+  // Świeży arkusz ma jedną zakładkę „Sheet1”/„Arkusz1” — przemianuj ją na „Dane”.
+  if(titles.indexOf("Dane")<0&&titles.length===1&&/^(Sheet1|Arkusz1)$/.test(titles[0])){
+    requests.push({updateSheetProperties:{properties:{
+      sheetId:meta.sheets[0].properties.sheetId,title:"Dane"},fields:"title"}});
+    titles=["Dane"];
+  }
+  SHEET_TABS.forEach(function(t){
+    if(titles.indexOf(t)<0)requests.push({addSheet:{properties:{title:t}}});
+  });
+  if(requests.length){
+    await apiJson("https://sheets.googleapis.com/v4/spreadsheets/"+
+      encodeURIComponent(spreadsheetId)+":batchUpdate",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({requests:requests})});
+  }
+}
+async function writeSpreadsheet(spreadsheetId,p){
+  await ensureSheetTabs(spreadsheetId);
+  var t=sheetTablesFor(p);
+  var tabs=[["Dane",buildDaneRows(p)],["Urządzenia",t.devices],
+            ["Moduły",t.modules],["Podsumowanie",t.summary]];
+  var base="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(spreadsheetId);
+  await apiJson(base+"/values:batchClear",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ranges:SHEET_TABS.map(function(x){return x+"!A:Z";})})});
+  await apiJson(base+"/values:batchUpdate",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({valueInputOption:"RAW",data:tabs.map(function(x){
+      return {range:x[0]+"!A1",majorDimension:"ROWS",values:x[1]};})})});
+  return getMetadata(spreadsheetId);
 }
 async function createDriveFile(p){
-  var boundary="rozdzielnica-"+Math.random().toString(36).slice(2)+Date.now().toString(36);
-  var metadata={name:driveFileNameFor(p.name),mimeType:"application/json",parents:[folderId]};
-  var body="--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
-    JSON.stringify(metadata)+"\r\n--"+boundary+
-    "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+
-    JSON.stringify(buildPayload(p))+"\r\n--"+boundary+"--";
-  return apiJson("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime",{
-    method:"POST",headers:{"Content-Type":"multipart/related; boundary="+boundary},body:body});
+  // Arkusz tworzymy przez Drive API od razu w folderze programu
+  // (spreadsheets.create nie przyjmuje folderu docelowego).
+  var created=await apiJson("https://www.googleapis.com/drive/v3/files?fields=id,name,modifiedTime,mimeType",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({name:sheetNameFor(p.name),mimeType:SHEET_MIME,parents:[folderId]})});
+  return writeSpreadsheet(created.id,p);
 }
-function updateDriveFile(p){
-  return apiJson("https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(p.driveFileId)+
-    "?uploadType=media&fields=id,name,modifiedTime",{
-    method:"PATCH",headers:{"Content-Type":"application/json; charset=UTF-8"},
-    body:JSON.stringify(buildPayload(p))});
-}
+function updateDriveFile(p){return writeSpreadsheet(p.driveFileId,p);}
 function renameDriveFile(fileId,name){
   return apiJson("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(fileId)+
     "?fields=id,name,modifiedTime",{
@@ -309,6 +405,7 @@ function adoptRemote(p,remote,file){
   if(remote.createdAt)p.createdAt=remote.createdAt;
   p.updatedAt=remote.updatedAt||p.updatedAt;
   p.driveFileId=file.id;p.driveModifiedTime=file.modifiedTime;p.driveFileName=file.name;
+  p.driveFileKind=(file.mimeType===SHEET_MIME||file.kind==="sheet")?"sheet":"json";
   p.driveSyncedUpdatedAt=p.updatedAt;
   hooks.persist();
   var cur=hooks.getCurrent();
@@ -331,6 +428,7 @@ async function saveProjectNow(id){
       try{meta=await getMetadata(p.driveFileId);}
       catch(e){if(e.status===404){p.driveFileId=null;p.driveModifiedTime=null;}else throw e;}
       if(meta&&meta.trashed){p.driveFileId=null;p.driveModifiedTime=null;meta=null;}
+      if(meta&&meta.mimeType)p.driveFileKind=meta.mimeType===SHEET_MIME?"sheet":"json";
       if(meta){
         var remoteChanged=!!p.driveModifiedTime&&meta.modifiedTime!==p.driveModifiedTime;
         if(remoteChanged){
@@ -347,32 +445,41 @@ async function saveProjectNow(id){
             }
           }
         }
-        var desired=driveFileNameFor(p.name);
+        var desired=sheetNameFor(p.name);
         if(meta.name!==desired){
           var renamed=await renameDriveFile(p.driveFileId,desired);
           p.driveFileName=renamed.name;p.driveModifiedTime=renamed.modifiedTime;
         }else{p.driveFileName=meta.name;}
       }
     }
-    var result;
-    if(p.driveFileId){
+    var result,migratedFromJson=null;
+    if(p.driveFileId&&p.driveFileKind==="sheet"){
       try{result=await updateDriveFile(p);}
       catch(e){
         if(e.status!==404)throw e;
         p.driveFileId=null;result=await createDriveFile(p);
       }
     }else{
+      // Brak pliku albo stary plik JSON (v18): zapis tworzy Arkusz Google,
+      // a stary JSON trafia do kosza Dysku dopiero po udanym zapisie arkusza.
       if(!folderId)await ensureFolder();
+      migratedFromJson=p.driveFileId||null;
       result=await createDriveFile(p);
+      if(migratedFromJson){
+        try{await trashDriveFile(migratedFromJson);}
+        catch(e){/* arkusz już zapisany; JSON w koszu to tylko porządek */}
+      }
     }
     p.driveFileId=result.id;p.driveModifiedTime=result.modifiedTime;p.driveFileName=result.name;
+    p.driveFileKind="sheet";
     p.driveSyncedUpdatedAt=uploadedUpdatedAt;
     hooks.persist();hooks.renderProjectBar();
     lastDriveSavedAt=nowTime();
-    setStatus("saved","Zapisano na Dysku o "+lastDriveSavedAt);
+    setStatus("saved","Zapisano w Arkuszu Google na Dysku o "+lastDriveSavedAt);
     return true;
   }catch(e){
-    if(e.status!==401){
+    if(e.sheetsDisabled){setStatus("error",SHEETS_DISABLED_MSG);}
+    else if(e.status!==401){
       setStatus("error","Błąd zapisu na Dysku ("+e.message+"). Zapis lokalny działa — spróbuj „Zapisz na Dysku teraz”.");
     }
     return false;
@@ -409,6 +516,13 @@ async function syncAllAfterLogin(){
   await ensureFolder();
   await processPendingDeletes();
   var files=await listDriveFiles();
+  // Gdy ten sam projekt istnieje i jako arkusz, i jako stary JSON (migracja
+  // przerwana przed koszem), bierzemy arkusz — JSON pomijamy.
+  var sheetNames={};
+  files.forEach(function(f){if(f.mimeType===SHEET_MIME)sheetNames[f.name]=true;});
+  files=files.filter(function(f){
+    return !(f.mimeType==="application/json"&&sheetNames[f.name.replace(/\.json$/i,"")]);
+  });
   var s=store();var added=0,adopted=0,skipped=0;var uploads=[];
   for(var i=0;i<files.length;i++){
     var file=files[i];var remote=null;
@@ -423,6 +537,7 @@ async function syncAllAfterLogin(){
       s.projects.push({id:id,name:remote.name,createdAt:remote.createdAt||new Date().toISOString(),
         updatedAt:remote.updatedAt||new Date().toISOString(),state:remote.state,
         driveFileId:file.id,driveModifiedTime:file.modifiedTime,driveFileName:file.name,
+        driveFileKind:file.mimeType===SHEET_MIME?"sheet":"json",
         driveSyncedUpdatedAt:remote.updatedAt||null});
       added++;
     }else{
@@ -431,6 +546,7 @@ async function syncAllAfterLogin(){
         :true;
       var decision=decideSync(local.updatedAt,local.driveSyncedUpdatedAt,remote.updatedAt,remoteChanged);
       local.driveFileId=file.id;local.driveFileName=file.name;
+      local.driveFileKind=file.mimeType===SHEET_MIME?"sheet":"json";
       if(decision==="adopt"){adoptRemote(local,remote,file);adopted++;}
       else{
         local.driveModifiedTime=file.modifiedTime;
@@ -453,7 +569,7 @@ async function syncAllAfterLogin(){
   if(adopted)parts.push("Zaktualizowano z Dysku (nowszy zapis): "+adopted+".");
   if(uploads.length)parts.push("Wysłano na Dysk: "+uploads.length+".");
   if(skipped)parts.push("Pominięto plików niebędących projektem: "+skipped+".");
-  if(lastDriveSavedAt)parts.push("Zapisano na Dysku o "+lastDriveSavedAt+".");
+  if(lastDriveSavedAt)parts.push("Zapisano w Arkuszu Google o "+lastDriveSavedAt+".");
   setStatus("saved",parts.join(" "));
 }
 async function onTokenResponse(resp){
@@ -467,7 +583,8 @@ async function onTokenResponse(resp){
   setStatus("saving","Połączono z Google — wczytuję projekty z Dysku…");
   try{await syncAllAfterLogin();}
   catch(e){
-    if(e.status!==401){
+    if(e.sheetsDisabled){setStatus("error",SHEETS_DISABLED_MSG);}
+    else if(e.status!==401){
       setStatus("error","Połączono z Google, ale nie udało się wczytać projektów z Dysku ("+e.message+
         "). Zapis lokalny działa.");
     }
@@ -527,7 +644,7 @@ var DriveSync={
       track((async function(){
         try{
           await trashDriveFile(snapshot.driveFileId);
-          setStatus("saved","Projekt „"+snapshot.name+"” usunięty — plik na Dysku przeniesiony do kosza.");
+          setStatus("saved","Projekt „"+snapshot.name+"” usunięty — arkusz na Dysku przeniesiony do kosza.");
         }catch(e){
           if(e.status!==404){
             var list=pendingDeletes();list.push(snapshot.driveFileId);setPendingDeletes(list);
@@ -542,8 +659,9 @@ var DriveSync={
   isConnected:function(){return connected;},
   statusText:function(){return statusMsg;},
   whenIdle:whenIdle,
-  _test:{decideSync:decideSync,driveFileNameFor:driveFileNameFor,buildPayload:buildPayload,
-    parsePayload:parsePayload,setDebounceMs:function(ms){debounceMs=ms;},
+  _test:{decideSync:decideSync,driveFileNameFor:driveFileNameFor,sheetNameFor:sheetNameFor,
+    buildPayload:buildPayload,parsePayload:parsePayload,buildDaneRows:buildDaneRows,
+    parseDaneRows:parseDaneRows,setDebounceMs:function(ms){debounceMs=ms;},
     state:function(){return {connected:connected,folderId:folderId,statusKind:statusKind,
       statusMsg:statusMsg,lastDriveSavedAt:lastDriveSavedAt};},
     saveProjectNow:saveProjectNow,syncAllAfterLogin:syncAllAfterLogin}
@@ -552,7 +670,6 @@ if(typeof window!=="undefined")window.DriveSync=DriveSync;
 if(typeof globalThis!=="undefined")globalThis.DriveSync=DriveSync;
 if(typeof module!=="undefined"&&module.exports)module.exports=DriveSync;
 })();
-
 </script>
 <script>
 // Typy urządzeń — oznaczenia DOKŁADNIE z arkusza punktów instalacji (sasula.xlsx, Symbol/Nazwa/Kategoria)
@@ -2593,7 +2710,7 @@ function setDraftZ(v){
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeModal();});
 
 
-// ===== Projekty / klienci + autozapis (v18: localStorage + Dysk Google) =====
+// ===== Projekty / klienci + autozapis (v19: localStorage + Arkusz Google na Dysku) =====
 // Cały stan projektu (moduły, różnicówki, pomieszczenia z urządzeniami i przypisaniami,
 // układ zabezpieczeń, własne kable) zapisuje się sam przy każdej zmianie w localStorage
 // tej przeglądarki, osobno dla każdego projektu. Eksport/import JSON = kopia zapasowa
@@ -2728,7 +2845,7 @@ function renameProject(){
 function deleteProject(){
   const cur=currentProject();if(!cur)return;
   const msg=cur.driveFileId
-    ?"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki i przenieść jego plik na Dysku Google do kosza? Z kosza Dysku da się go odzyskać przez 30 dni."
+    ?"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki i przenieść jego arkusz na Dysku Google do kosza? Z kosza Dysku da się go odzyskać przez 30 dni."
     :"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki? Tego nie da się cofnąć (chyba że masz eksport JSON).";
   if(typeof confirm!=="undefined"&&!confirm(msg))return;
   const deleted={id:cur.id,name:cur.name,driveFileId:cur.driveFileId||null};
@@ -2750,7 +2867,7 @@ function clearProject(){
 function exportProject(){
   const cur=currentProject();if(!cur)return;
   autosave();
-  const data={format:"rozdzielnica-projekt",version:18,projectId:cur.id,name:cur.name,
+  const data={format:"rozdzielnica-projekt",version:19,projectId:cur.id,name:cur.name,
     createdAt:cur.createdAt||null,updatedAt:cur.updatedAt||null,
     exportedAt:new Date().toISOString(),state:cloneState(cur.state)};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
@@ -2784,6 +2901,60 @@ function importProject(input){
   reader.readAsText(file);
 }
 
+// Czytelne zakładki Arkusza Google (Urządzenia / Moduły / Podsumowanie).
+// Budowane z zapisanego stanu projektu tymi samymi funkcjami co tabela
+// programu; zakładka „Dane” (pełny stan do wczytania) dokłada synchronizacja.
+function buildSheetTables(p){
+  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout};
+  try{
+    modules=cloneState(p.state.modules);rcds=cloneState(p.state.rcds);
+    rooms=cloneState(p.state.rooms);
+    protLayout=(p.state.protLayout&&typeof p.state.protLayout==="object")?cloneState(p.state.protLayout):{};
+    rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
+    const tags=computeTags();
+    const list=[];
+    rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+      list.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),roomNo:roomNumber(i),roomName:r.name,
+                 count:isPureTree(it)?1:(+it.count||1)});
+    }));
+    list.sort(compareGrouped);
+    const devices=[["Oznaczenie","Opis","Pomieszczenie","Typ","Kategoria","Wypusty","Kabel",
+                    "Zabezpieczenie","Różnicówka","Moduł / wyjście","Moc łączna [W]"]];
+    list.forEach(c=>{
+      const it=c.it;
+      devices.push([c.tag,descOf(it),c.roomNo+". "+c.roomName,TYPES[it.type].label,
+        TYPES[it.type].central,c.count,cableOf(it),
+        isRack(it)?"— bez zabezpieczenia (Rack 1)":protOf(it),
+        (isRack(it)||it.type==="drzwi")?"— bez różnicówki":rcdLabel(c.i,c.j),
+        ctrlLabel(it),totalPower(it)||""]);
+    });
+    const mods=[["Oznaczenie","Typ modułu","Szyna","Pozycja","Podpięte urządzenia"]];
+    sortedModules().forEach(m=>{
+      const devs=moduleDevices(m.id).map(d=>d.tag+" ("+d.out+")").join(", ");
+      mods.push([m.id,moduleTypeLabel(m),m.rail,m.pos,devs]);
+    });
+    const groups=protectionGroups();
+    const summary=[["Projekt",p.name||""],
+      ["Zapisano",new Date().toLocaleString("pl-PL")],
+      ["Pomieszczeń",rooms.length],
+      ["Obwodów",list.length],
+      ["Wypustów",list.reduce((a,c)=>a+c.count,0)],
+      ["Modułów Loxone",modules.length],
+      ["Różnicówek",rcds.length],
+      ["",""],
+      ["Zabezpieczenie","Urządzeń","Urządzenia"]];
+    groups.forEach(g=>{
+      summary.push([(g.rcd&&g.rcd!=="nieprzypisana"?g.rcd+"Z"+g.z+" ":"")+g.prot,
+        g.devices.length,g.devices.map(d=>d.tag).join(", ")]);
+    });
+    summary.push(["",""],["Różnicówka","Typ"]);
+    rcds.forEach(r=>summary.push([r.id,rcdType(r.id)]));
+    return {devices:devices,modules:mods,summary:summary};
+  }finally{
+    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;
+  }
+}
+
 function renderAll(){renderModules();renderRooms();calc();autosave();}
 initProjects();
 renderAll();
@@ -2796,7 +2967,8 @@ if(window.DriveSync)DriveSync.init({
     suppressAutosave=true;applyState(p.state);suppressAutosave=false;renderAll();
   },
   flushLocal:function(){autosave();},
-  newProjectId:function(){return newProjectId();}
+  newProjectId:function(){return newProjectId();},
+  buildSheetTables:function(p){return buildSheetTables(p);}
 });
 
 </script></body></html>
