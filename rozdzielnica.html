@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v50</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v51</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -26,6 +26,11 @@ th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:to
 th{background:#eef6ee}
 .small{color:#555;font-size:13px}.note{background:#fff8e1;border:1px solid #e6cf7a;border-radius:10px;padding:10px}
 .warn{background:#fdecea;border:1px solid #e57373;color:#7b1a12;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
+/* v51: błąd w podsumowaniu jest przyciskiem — klik prowadzi do wiersza tabeli */
+.warnLink,.infoLink{display:block;width:100%;text-align:left;cursor:pointer;font:inherit}
+.warnLink:hover{background:#fbd9d4;border-color:#b00020}
+.infoLink:hover{border-color:#2f5d23}
+#wiring tr.errorFlash td{outline:3px solid #b00020;outline-offset:-3px;background:#fdecea!important}
 .info{background:#eef6ee;border:1px solid #9dbf8a;color:#24501c;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
 .ctrl{background:#eef6ee;border:1px dashed #9dbf8a;border-radius:8px;padding:6px 8px;margin-top:6px}
 .rcdbox{background:#fdf6e3;border:1px dashed #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
@@ -252,11 +257,11 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 </div>
 
 
-<div class="card"><h2>2. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
+<div class="card" id="modulesCard"><h2>2. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
 <div id="modules"></div>
 </div>
 
-<div class="card"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
+<div class="card" id="wiringCard"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
 <p class="small">Grupowanie: moduł/wyjście, zabezpieczenie i różnicówka — pojedynczo albo zaznaczonym naraz. Jedno zabezpieczenie (np. R1Z2) ma jedną wartość wszędzie; wydzielenie urządzenia = najpierw zmień numer Z.</p>
 <div class="rcdbox"><b>Różnicówki (RCD) w rozdzielnicy:</b> <span id="rcdList"></span>
 <button class="ghost" onclick="addRcd()">+ kolejna różnicówka</button>
@@ -1387,6 +1392,42 @@ let filters={prot:"",rcd:"",room:"",mod:"",out:""};
 let colFilters={typ:[],kategoria:[],pomieszczenie:[],kabel:[],zabezpieczenie:[],modul:[],roznicowka:[]};
 let openColFilter=""; // która kolumna ma otwartą listę wartości
 let incompleteFirst=false; // checkbox: nieuzupełnione wiersze na samej górze tabeli
+let erroneousFirst=false; // checkbox: błędne wiersze na samej górze tabeli
+let errorHighlightKey=""; // wiersz podświetlony po kliknięciu błędu w podsumowaniu
+// Błędy wiersza: ostrzeżenia obwodu (ctrlWarnings) + niezgodność faz;
+// wiersze centralne 0.0 dodatkowo kabel. To samo źródło zasila podsumowanie
+// (klikalne błędy) i sortowanie „błędne na górę”.
+function erroneousReasons(c,allWarns){
+  const out=[];
+  if(c.i>=0&&allWarns&&allWarns[c.i+":"+c.j])out.push.apply(out,allWarns[c.i+":"+c.j]);
+  if(phaseConflict(protOf(c.it),rcdOf(c.it)))
+    out.push("Zabezpieczenie 3P wisi na różnicówce jednofazowej "+rcdOf(c.it)+" — przenieś pod różnicówkę trójfazową (4P).");
+  if(c.it.centralEntry){
+    const cc=cableCheck(c.it);
+    if(cc&&!cc.ok&&out.indexOf(cc.msg)<0)out.push(cc.msg);
+  }
+  return out;
+}
+function isErroneous(c,allWarns){return erroneousReasons(c,allWarns).length>0;}
+// Kliknięcie błędu w podsumowaniu: czyści filtry kolumn (żeby wiersz był
+// widoczny), podświetla wiersz i przewija do niego.
+function goToErrorRow(i,j){
+  errorHighlightKey=i+":"+j;
+  for(const col in colFilters)colFilters[col]=[];
+  openColFilter="";
+  renderAll();
+  requestAnimationFrame(()=>{
+    const el=document.getElementById("wiring-row-"+i+"-"+j);
+    if(!el)return;
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    const f=el.querySelector("select,input,button");
+    if(f)f.focus({preventScroll:true});
+  });
+}
+function goToSection(id){
+  const el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+}
 // Wiersz nieuzupełniony: brak zabezpieczenia / różnicówki / modułu / wyjścia
 // albo zasilania PS&B, albo kabel niezgodny z obciążeniem. Po uzupełnieniu
 // wiersz sam schodzi z góry tabeli.
@@ -3361,10 +3402,13 @@ function calc(){
       vals.map(v=>`<label style="display:inline-block;margin:2px 10px 2px 0"><input type="checkbox" data-v="${esc(v)}" ${colFilters[col].indexOf(v)>=0?"checked":""} onchange="toggleColFilterValue('${col}',this.dataset.v)"> ${esc(v)} (${counts[v]})</label>`).join("")+
       `</div>`;
   }
+  const allWarns=ctrlWarnings();
   const incompleteCount=circuitsList.filter(isIncomplete).length;
+  const erroneousCount=circuitsList.filter(c=>isErroneous(c,allWarns)).length;
   document.getElementById("filters").innerHTML=
     `<b>Filtry:</b> kliknij nagłówek kolumny i zaznacz wartości.<br>
-     <label><input type="checkbox" ${incompleteFirst?"checked":""} onchange="incompleteFirst=this.checked;renderAll()"> <b>nieuzupełnione na górę</b> (${incompleteCount}) — braki na samej górze tabeli, znikają stamtąd w miarę uzupełniania</label>`+
+     <label><input type="checkbox" ${incompleteFirst?"checked":""} onchange="incompleteFirst=this.checked;renderAll()"> <b>nieuzupełnione na górę</b> (${incompleteCount}) — braki na samej górze tabeli, znikają stamtąd w miarę uzupełniania</label><br>
+     <label><input type="checkbox" ${erroneousFirst?"checked":""} onchange="erroneousFirst=this.checked;renderAll()"> <b>błędne na górę</b> (${erroneousCount}) — wiersze z błędami na samej górze tabeli</label>`+
     (activeCols.length?`<br>Aktywne filtry: ${activeCols.map(col=>`<b>${esc(COL_LABELS[col])}: ${esc(colFilters[col].join(", "))}</b>`).join(" · ")} <button class="ghost" onclick="clearColFilters()">Wyczyść filtry</button>`:"")+
     filterPanel;
   document.getElementById("bulk").innerHTML=
@@ -3387,6 +3431,10 @@ function calc(){
   const protGroupByDevice={};
   protectionGroups().forEach(g=>g.devices.forEach(d=>{protGroupByDevice[d.i+":"+d.j]=g;}));
   const visible=circuitsList.filter(c=>colFilterMatch(c)).slice().sort((a,b)=>{
+    if(erroneousFirst){
+      const d=(isErroneous(b,allWarns)?1:0)-(isErroneous(a,allWarns)?1:0);
+      if(d)return d;
+    }
     if(incompleteFirst){
       const d=(isIncomplete(b)?1:0)-(isIncomplete(a)?1:0);
       if(d)return d;
@@ -3416,7 +3464,7 @@ function calc(){
       return centralEmpty+rows.map(x=>{
       const c=x.c,it=c.it,n=x.n,first=n===1;
       const grp=typeGroup(it);
-      const groupRow=(!incompleteFirst&&first&&grp.idx!==lastG)?`<tr class="grouprow"><td colspan="14">${esc(grp.label)}</td></tr>`:"";
+      const groupRow=(!incompleteFirst&&!erroneousFirst&&first&&grp.idx!==lastG)?`<tr class="grouprow"><td colspan="14">${esc(grp.label)}</td></tr>`:"";
       if(first)lastG=grp.idx;
       const sugP=suggestedProtection(it), rid=rcdOf(it);
       const protOpts=isForceSocket(it)?["B10 3P","B13 3P","B16 3P","C16 3P"]:isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // gniazdo max B16 (siłowe 3P)
@@ -3525,7 +3573,8 @@ function calc(){
         ? `zasilanie 24V (dimmer): <span class="${cc.ok?"":"bad"}">${esc(cablePowerOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`
         : `<span class="${cc.ok?"":"bad"}">${esc(cableOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`;
       const inc=incompleteFirst&&first?incompleteReasons(c):[];
-      return groupRow+`<tr style="background:${inc.length?"#fdecea":roomBgs[c.i%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first&&!it.centralEntry?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${inc.length?`<span class="warn">⚠ uzupełnij: ${esc(inc.join(", "))}</span><br>`:""}${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${sourceCell}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(it.centralEntry?"Centralne":TYPES[it.type].central)}</td><td>${esc(it.centralEntry?it.name:TYPES[it.type].label)}</td><td>1</td></tr>`;
+      const err=(first&&(erroneousFirst||errorHighlightKey===c.i+":"+c.j))?erroneousReasons(c,allWarns):[];
+      return groupRow+`<tr ${first?`id="wiring-row-${c.i}-${c.j}"`:""} class="${errorHighlightKey===c.i+":"+c.j?"errorFlash":""}" style="background:${(err.length||inc.length)?"#fdecea":roomBgs[Math.max(0,c.i)%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first&&!it.centralEntry?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${err.length?`<span class="warn">⚠ błąd: ${esc(err.join(" · "))}</span><br>`:""}${inc.length?`<span class="warn">⚠ uzupełnij: ${esc(inc.join(", "))}</span><br>`:""}${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${sourceCell}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(it.centralEntry?"Centralne":TYPES[it.type].central)}</td><td>${esc(it.centralEntry?it.name:TYPES[it.type].label)}</td><td>1</td></tr>`;
     }).join("");})()+
     "</table>";
   const sizes=[60,100,150,240,480], need=total24*1.2, psu=sizes.find(s=>s>=need);
@@ -3539,8 +3588,8 @@ function calc(){
     const sockOut=list.reduce((a,x)=>a+(isSocket(x.it)?(+x.it.count||1):0),0);
     const amps=rcdAmps(r.id);
     let warn="";
-    if(amps&&sumLoad>amps)warn=`<div class="warn">⚠ ${r.id}: obciążenie obwodów ok. ${sumLoad.toFixed(1)} A przekracza prąd znamionowy różnicówki ${amps} A – rozdziel obwody na kolejną różnicówkę.</div>`;
-    else if(amps&&sumProt>amps)warn=`<div class="warn">⚠ ${r.id}: suma zabezpieczeń pod różnicówką to ${sumProt} A przy jej prądzie znamionowym ${amps} A (orientacyjnie, z uwzględnieniem jednoczesności może być OK) – sprawdź podział obwodów.</div>`;
+    if(amps&&sumLoad>amps)warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: obciążenie obwodów ok. ${sumLoad.toFixed(1)} A przekracza prąd znamionowy różnicówki ${amps} A – rozdziel obwody na kolejną różnicówkę. <b>→ pokaż tabelę</b></button>`;
+    else if(amps&&sumProt>amps)warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: suma zabezpieczeń pod różnicówką to ${sumProt} A przy jej prądzie znamionowym ${amps} A (orientacyjnie, z uwzględnieniem jednoczesności może być OK) – sprawdź podział obwodów. <b>→ pokaż tabelę</b></button>`;
     const rowsHtml=list.length?("<ul>"+list.map(x=>`<li><b>${esc(rcdLabel(x.i,x.j))}</b> · ${esc(x.tag)} ${esc(descOf(x.it))} (${esc(x.room)}) – zabezpieczenie ${esc(protOf(x.it))}, moduł ${esc(ctrlLabel(x.it))}</li>`).join("")+"</ul>"):'<p class="small">brak obwodów</p>';
     return `<div class="rcdbox"><b>${r.id}</b> – ${esc(rcdType(r.id))} · obwodów: ${list.length} · zabezpieczeń (elementów): ${groupsUnder.length} · suma zabezpieczeń: ${sumProt} A · obciążenie ${sockOut?"znane ":""}ok. ${sumLoad.toFixed(1)} A${sockOut?" · gniazda 16A: "+sockOut+" wypustów (poza sumą obciążenia)":""}${rowsHtml}${warn}</div>`;
   }).join("");
@@ -3553,12 +3602,23 @@ function calc(){
     `<div class="ctrl"><b>${esc(key)}</b>: <b>${counts[key]}</b> / 50 urządzeń Tree${counts[key]>50?' <b>— PRZEKROCZONY LIMIT</b>':counts[key]>=40?' — zbliża się do limitu, rozważ kolejną magistralę / Tree Extension':''}</div>`
   ).join("")||'<p class="small">brak przypisanych urządzeń Tree</p>';
   const unassignedMod=circuitsList.filter(c=>!c.it.mod&&!c.it.centralEntry).length;
-  const dupHtml=duplicateModuleIds().map(id=>`<div class="warn">⚠ Duplikat oznaczenia modułu: <b>${esc(id)}</b> – każde oznaczenie M może wystąpić tylko raz.</div>`).join("");
-  const treeWarnHtml=treeWarnings().map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("");
-  const allWarns=ctrlWarnings();
-  const warnHtml=Object.keys(allWarns).map(k=>allWarns[k].map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")).join("");
+  const dupHtml=duplicateModuleIds().map(id=>`<button type="button" class="warn warnLink" title="Przejdź do modułów" onclick="goToSection('modulesCard')">⚠ Duplikat oznaczenia modułu: <b>${esc(id)}</b> – każde oznaczenie M może wystąpić tylko raz. <b>→ pokaż moduły</b></button>`).join("");
+  const treeWarnHtml=treeWarnings().map(w=>`<button type="button" class="warn warnLink" title="Przejdź do modułów" onclick="goToSection('modulesCard')">⚠ ${esc(w)} <b>→ pokaż moduły</b></button>`).join("");
+  // v51: każdy błąd obwodu jest klikalny i prowadzi do jego wiersza tabeli;
+  // w treści widać oznaczenie i pomieszczenie, żeby było wiadomo, gdzie to jest.
+  const circuitByKey={};
+  circuitsList.forEach(c=>{circuitByKey[c.i+":"+c.j]=c;});
+  const warnBtn=(c,w)=>`<button type="button" class="warn warnLink" title="Przejdź do wiersza z błędem" onclick="goToErrorRow(${c.i},${c.j})">⚠ <b>${esc(c.tag)} (${esc(c.roomNo+". "+c.roomName)}):</b> ${esc(w)} <b>→ pokaż wiersz</b></button>`;
+  const warnHtml=Object.keys(allWarns).map(k=>{
+      const c=circuitByKey[k];if(!c)return "";
+      return erroneousReasons(c,allWarns).map(w=>warnBtn(c,w)).join("");
+    }).join("")+
+    circuitsList.filter(c=>c.i<0).map(c=>erroneousReasons(c,allWarns).map(w=>warnBtn(c,w)).join("")).join("");
   const allInfos=pwmAmpInfos();
-  const infoHtml=Object.keys(allInfos).map(k=>allInfos[k].map(w=>`<div class="info">ℹ ${esc(w)}</div>`).join("")).join("");
+  const infoHtml=Object.keys(allInfos).map(k=>{
+      const c=circuitByKey[k];if(!c)return "";
+      return allInfos[k].map(w=>`<button type="button" class="info infoLink" title="Przejdź do wiersza" onclick="goToErrorRow(${c.i},${c.j})">ℹ <b>${esc(c.tag)} (${esc(c.roomNo+". "+c.roomName)}):</b> ${esc(w)} <b>→ pokaż wiersz</b></button>`).join("");
+    }).join("");
   document.getElementById("summary").innerHTML=
     `<p>Pomieszczeń: <b>${rooms.length} + centralne 0.0</b> · obwodów (grup): <b>${circuits}</b> · wypustów razem: <b>${totalOutlets}</b></p>
      ${dupHtml}${warnHtml}${infoHtml}${treeWarnHtml}
