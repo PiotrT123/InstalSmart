@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v44</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v45</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -177,6 +177,34 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 .planPalette button.planType{flex:1 1 150px;text-align:left}
 @media(max-width:900px){.planTools{grid-template-columns:1fr 1fr}.planGroup.wide{grid-column:1/-1}}
 @media(max-width:640px){.planTools{grid-template-columns:1fr}.planPalette button.planType{flex:1 1 44%}}
+
+/* v45: kafelek Urządzenie nad rzutem — rozwijana lista typów i warstw */
+.planDeviceTile{border:1px solid #d8e8cf;border-radius:12px;padding:10px;background:#fbfdf9;margin-top:8px}
+.planDeviceTile h3{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#2f5d23}
+.planDeviceRow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.planDeviceRow>label{display:flex;gap:6px;align-items:center;font-weight:700;flex:1 1 280px;min-width:0}
+.planTypeSelect{flex:1 1 220px;width:100%;min-width:0;max-width:100%;min-height:44px;font-size:16px;margin:0}
+.planLayerDrop{flex:1 1 280px;min-width:0;position:relative}
+.planLayerSummary{width:100%;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #9dbf8a;border-radius:10px;background:#e4f0dc;color:#24501c;font-weight:700;cursor:pointer;text-align:left}
+.planLayerPanel{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;max-height:min(62vh,580px);overflow:auto;border:1px solid #9dbf8a;border-radius:12px;padding:10px;background:#fff;box-shadow:0 14px 36px #0004}
+.planLayerPanel>.planRow{margin:0 0 8px}
+.planLayerGroup{margin:8px 0}
+.planLayerGroup>b{display:block;font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:#2f5d23;margin-bottom:4px}
+.planLayerChecks{display:flex;flex-wrap:wrap;gap:6px}
+.planLayerChecks label{display:flex;gap:6px;align-items:center;background:#eef6ee;border:1px solid #d8e8cf;border-radius:999px;padding:7px 10px;font-size:14px;cursor:pointer}
+.planLayerChecks input{width:18px;height:18px;margin:0}
+.planDeviceTile .status{font-size:13px;color:#5b7a52;margin:8px 0 0}
+.planZoomPalette{flex-wrap:wrap;overflow:visible}
+.planZoomPalette label{display:flex;gap:6px;align-items:center;font-weight:700;flex:1 1 280px;min-width:0}
+.planZoomPalette .planTypeSelect{flex:1 1 220px;min-width:0}
+.planZoomLayer{align-self:center;background:#17301b;color:#fff;border-radius:999px;padding:8px 12px;font-weight:700;white-space:nowrap}
+@media(max-width:640px){.planDeviceRow>label,.planLayerDrop{flex-basis:100%}.planLayerChecks label{flex:1 1 44%}}
+/* v45: trasa taśmy LED rysowana kreską na planie */
+.planRoutes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.planRoutePt{position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #17301b;transform:translate(-50%,-50%);z-index:6;pointer-events:none;box-shadow:0 1px 4px #0006}
+.planRouteBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+.planRouteBar button{min-height:42px}
+.planRouteBar .routeInfo{font-weight:700;color:#24501c}
 @media(max-width:640px){table{font-size:12px}th,td{padding:4px}.modalOverlay{padding:0}.modal{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0}.fgrid{grid-template-columns:1fr}}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
@@ -208,7 +236,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v44</h1>
+<header><h1>Program do rozdzielnicy – v45</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -2343,6 +2371,8 @@ function ensureChoices(it){
     }
     ensureRgbwFields(it);
   }else if(it.pwmAmp!==undefined)delete it.pwmAmp; // wzmacniacz PWM tylko dla LED 24V/12V
+  normalizePlanPositions(it); // v45: marker każdego wypustu, zgodność ze starym planPos
+  normalizePlanRoute(it); // v45: trasa taśmy tylko dla Ol
   // Zabezpieczenie, różnicówka i moduł: bez domyślnego przypisania — grupowanie w dolnej tabeli
 }
 function descOf(it){
@@ -2638,11 +2668,13 @@ function addOutlet(i,j,d){
   if(isPureTree(it)){
     if(d>0){ // „+ taka sama” dla Tree = NOWE urządzenie (klon), count zawsze 1
       const clone=JSON.parse(JSON.stringify(it));clone.count=1;
+      offsetPlanPositions(clone,1.8,1.8);
       rooms[i].items.splice(j+1,0,clone);
     }
     renderAll();return;
   }
   it.count=Math.max(1,(+it.count||1)+d);
+  normalizePlanPositions(it); // v45: nowy wypust dostaje własny marker
   renderAll();
 }
 let visibleKeys=[];
@@ -3253,9 +3285,11 @@ function saveModal(){
   if(isNanoId(it.mod))taken.nano.add(parseInt(it.mod.slice(4))||0);
   if(isRgbwId(it.mod))taken.rgbw.add(parseInt(it.mod.slice(4))||0);
   for(let n=0;n<(editing.clones||0);n++)clones.push(circuitCopy(it,taken));
-  clones.forEach(function(c,k){if(c.planPos)c.planPos={x:Math.min(98,c.planPos.x+(k+1)*1.8),y:Math.min(98,c.planPos.y+(k+1)*1.8)};});
+  clones.forEach(function(c,k){offsetPlanPositions(c,(k+1)*1.8,(k+1)*1.8);});
   if(editing.j!==null&&target!==editing.i&&rooms[target]&&rooms[target].planRect){
-    const rc=rooms[target].planRect;it.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};
+    const rc=rooms[target].planRect;
+    it.planPositions=[{x:rc.x+rc.w/2,y:rc.y+rc.h/2}];
+    it.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};normalizePlanPositions(it);delete it.planRoute;
   }
   if(editing.j===null){
     rooms[target].items.push(it);
@@ -3374,6 +3408,12 @@ function renderModal(){
   ${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)} Przycisk Zapisz jest zablokowany, dopóki kabel jest za cienki.</div>`}
   ${editing.saveError?`<div class="warn">⚠ ${esc(editing.saveError)}</div>`:""}
   </div>
+  ${it.type==="led"?`<div class="fsec"><h3>Trasa taśmy LED</h3><div class="fgrid">
+    <div><button type="button" class="ghost" onclick="startPlanRouteFromModal()">Rysuj / edytuj trasę taśmy na planie</button></div>
+    <div class="small">${Array.isArray(it.planRoute)&&it.planRoute.length>=2
+      ? "Zapisana trasa: <b>"+it.planRoute.length+" punktów</b> — kreska widoczna na rzucie i w powiększeniu warstwy Ol."
+      : "Brak zapisanej trasy. Po dodaniu Ol program od razu prosi o stukanie punktów przebiegu taśmy."}</div>
+  </div></div>`:""}
   <div class="fsec"><h3>Kopia obwodu</h3><div class="fgrid">
     <label>Kopia obwodu, ilość sztuk <input type="number" min="0" max="99" step="1" value="${editing.clones||0}" onchange="setCopies(this.value)"></label>
     <div class="small">${editing.clones
@@ -4241,8 +4281,219 @@ function createRoomOnPlan(rect){
     ". Kliknij je, żeby powiększyć i dodawać urządzenia, albo utwórz kolejne pomieszczenie.";
   return i;
 }
-const PLAN_TYPES=["touch","lampa","led","olox","gniazdo","gniazdo_sterowane","zaluzja",
-  "obecnosc","okno","przycisk","internet","kamera","zalania","rozdzielacz_lox"];
+const PLAN_TYPE_GROUPS=[
+ {label:"Touch i czujniki",types:["touch","obecnosc","laser","kurtynowy","zalania","okno","przycisk"]},
+ {label:"Oświetlenie",types:["lampa","led","olox"]},
+ {label:"Gniazda i zacienianie",types:["gniazdo","gniazdo_sterowane","zaluzja"]},
+ {label:"Internet i komunikacja",types:["internet","kamera","klima_kom","pompa_kom","mod"]},
+ {label:"Zasilania i sterowanie",types:["zu","zawor","drzwi"]},
+ {label:"Rozdzielacze",types:["rozdzielacz_lox","rozdzielacz"]},
+ {label:"Audio",types:["audio","audio_zasilanie"]},
+ {label:"Inne",types:["wlasne"]}
+];
+const PLAN_TYPES=PLAN_TYPE_GROUPS.reduce(function(all,g){return all.concat(g.types);},[]);
+const PLAN_SHORT={touch:"Touch",obecnosc:"Czujnik obecności",laser:"Czujnik laserowy",
+  kurtynowy:"Czujnik kurtynowy",zalania:"Czujnik zalania",okno:"Kontaktron",
+  przycisk:"Przycisk",lampa:"Oświetlenie 230V",led:"Oświetlenie LED",olox:"Oświetlenie Loxone",
+  gniazdo:"Gniazdo zasilające",gniazdo_sterowane:"Gniazdo sterowane",zaluzja:"Zacienianie",
+  internet:"Internet",kamera:"Kamera",klima_kom:"Komunikacja klimatyzacji",
+  pompa_kom:"Komunikacja pompy ciepła",mod:"Rekuperator / pompa ciepła (Modbus)",
+  zu:"Zasilanie urządzenia",zawor:"Zawór wody",drzwi:"Sterowanie drzwi",
+  rozdzielacz_lox:"Rozdzielacz podłogówki",rozdzielacz:"Rozdzielacz",
+  audio:"Głośnik",audio_zasilanie:"Zasilanie master audio",wlasne:"Własne urządzenie"};
+// Warstwy całego rzutu: domyślnie wszystkie typy. Kliknięcie typu przy
+// zaznaczonych wszystkich zostawia tylko ten typ; kolejne kliknięcia
+// dokładają/zdejmują typy, „Wszystkie” wraca do pełnego widoku.
+let planLayerTypes=new Set(PLAN_TYPES);
+let planLayerDropOpen=false;
+function planTypeLabel(t){return TYPES[t].prefix+" · "+(PLAN_SHORT[t]||baseNameOf(t));}
+function planTypeOptionsHtml(){
+  return PLAN_TYPE_GROUPS.map(function(g){
+    return '<optgroup label="'+esc(g.label)+'">'+g.types.map(function(t){
+      return '<option value="'+t+'"'+(planType===t?' selected':'')+'>'+
+        esc(planTypeLabel(t))+'</option>';
+    }).join("")+'</optgroup>';
+  }).join("");
+}
+function planLayerSummary(){
+  if(planLayerTypes.size>=PLAN_TYPES.length)return "Wszystkie";
+  if(!planLayerTypes.size)return "brak";
+  return PLAN_TYPES.filter(function(t){return planLayerTypes.has(t);})
+    .map(function(t){return TYPES[t].prefix;}).join(", ");
+}
+function planLayerVisible(t){return planLayerTypes.has(t);}
+function togglePlanLayer(t){
+  if(planLayerTypes.size>=PLAN_TYPES.length)planLayerTypes=new Set([t]);
+  else if(planLayerTypes.has(t))planLayerTypes.delete(t);
+  else planLayerTypes.add(t);
+  planMsg="Warstwy rzutu: "+planLayerSummary()+".";
+  renderFloorPlan();
+}
+function setAllPlanLayers(){
+  planLayerTypes=new Set(PLAN_TYPES);
+  planMsg="Warstwy rzutu: Wszystkie.";
+  renderFloorPlan();
+}
+function togglePlanLayerDrop(){
+  planLayerDropOpen=!planLayerDropOpen;
+  renderFloorPlan();
+}
+// v45: każdy wypust ma własny marker. it.planPositions = pozycje wypustów
+// w % całego rzutu; it.planPos zostaje jako pozycja pierwszego wypustu,
+// żeby starsze projekty i kod widziały to samo co wcześniej.
+function planOutletCount(it){
+  return isPureTree(it)?1:Math.max(1,Math.floor(+it.count)||1);
+}
+function validPlanPoint(p){
+  return !!p&&isFinite(+p.x)&&isFinite(+p.y);
+}
+function roundPlanPoint(p){
+  return {x:Math.round(planClamp(+p.x)*100)/100,
+          y:Math.round(planClamp(+p.y)*100)/100};
+}
+function normalizePlanPositions(it){
+  if(!it||!TYPES[it.type])return [];
+  let pts=Array.isArray(it.planPositions)
+    ?it.planPositions.filter(validPlanPoint).map(roundPlanPoint):[];
+  if(!pts.length&&validPlanPoint(it.planPos))pts=[roundPlanPoint(it.planPos)];
+  if(!pts.length){delete it.planPositions;delete it.planPos;return [];}
+  const n=planOutletCount(it);
+  while(pts.length<n){
+    const first=pts[0],k=pts.length;
+    const sx=first.x>88?-1:1,sy=first.y>88?-1:1;
+    pts.push(roundPlanPoint({x:first.x+sx*(k%5)*1.8,
+                             y:first.y+sy*Math.floor(k/5)*1.8}));
+  }
+  pts=pts.slice(0,n);
+  it.planPositions=pts;
+  it.planPos={x:pts[0].x,y:pts[0].y};
+  return pts;
+}
+function hasPlanMarkers(it){return normalizePlanPositions(it).length>0;}
+function clearPlanMarkers(it){delete it.planPositions;delete it.planPos;delete it.planRoute;}
+function setPlanMarkerPosition(it,k,p){
+  const pts=normalizePlanPositions(it);
+  if(!pts[k])return;
+  pts[k]=roundPlanPoint(p);
+  it.planPositions=pts;
+  it.planPos={x:pts[0].x,y:pts[0].y};
+}
+function offsetPlanPositions(it,dx,dy){
+  const route=normalizePlanRoute(it);
+  if(route.length)it.planRoute=route.map(function(p){
+    return roundPlanPoint({x:p.x+dx,y:p.y+dy});
+  });
+  const pts=normalizePlanPositions(it);
+  if(!pts.length)return;
+  it.planPositions=pts.map(function(p){
+    return roundPlanPoint({x:p.x+dx,y:p.y+dy});
+  });
+  it.planPos={x:it.planPositions[0].x,y:it.planPositions[0].y};
+}
+// Trasa taśmy LED: kreska zapisana z urządzeniem Ol (punkty w % całego
+// rzutu), widoczna na rzucie i w powiększeniu warstwy Ol.
+let planRouteMode=null;
+function normalizePlanRoute(it){
+  if(!it||it.type!=="led"){if(it)delete it.planRoute;return [];}
+  const pts=Array.isArray(it.planRoute)
+    ?it.planRoute.filter(validPlanPoint).map(roundPlanPoint):[];
+  if(pts.length<2){delete it.planRoute;return [];}
+  it.planRoute=pts;return pts;
+}
+function planRouteSvg(routes){
+  if(!routes.length)return "";
+  let h='<svg class="planRoutes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">';
+  routes.forEach(function(r){
+    if(!r.points||r.points.length<2)return;
+    const pts=r.points.map(function(p){return p.x+","+p.y;}).join(" ");
+    h+='<polyline points="'+pts+'" fill="none" stroke="#ffffff" stroke-width="7" '+
+       'stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>';
+    h+='<polyline points="'+pts+'" fill="none" stroke="'+r.color+'" stroke-width="4" '+
+       'stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"'+
+       (r.draft?' stroke-dasharray="7 5"':'')+'/>';
+  });
+  return h+'</svg>';
+}
+function planRouteDraftDots(points,view){
+  return points.map(function(p){
+    const dp=view?planToZoomPt(p,view):p;
+    return '<div class="planRoutePt" style="left:'+dp.x+'%;top:'+dp.y+'%"></div>';
+  }).join("");
+}
+function startPlanRoute(i,j){
+  const it=rooms[i]&&rooms[i].items[j];
+  if(!it||it.type!=="led")return;
+  planZoom=i;planRoomSel=i;planType="led";planMode="device";
+  planLayerTypes.add("led");
+  const saved=normalizePlanRoute(it);
+  const first=normalizePlanPositions(it)[0];
+  planRouteMode={i:i,j:j,points:saved.length
+    ?saved.map(function(p){return {x:p.x,y:p.y};})
+    :(first?[{x:first.x,y:first.y}]:[])};
+  const tag=computeTags().get(i+":"+j);
+  planMsg="Trasa taśmy "+tag+": stukaj kolejne punkty dokładnego przebiegu taśmy na planie. "+
+    "Na końcu dotknij „Gotowe — zapisz trasę”.";
+  renderFloorPlan();
+}
+function startPlanRouteFromModal(){
+  if(!editing||editing.draft.type!=="led")return;
+  const target=Math.min(editing.room,rooms.length-1);
+  const j=editing.j===null||target!==editing.i
+    ?rooms[target].items.length:editing.j;
+  if(saveModal())startPlanRoute(target,j);
+}
+function finishPlanRoute(){
+  if(!planRouteMode)return;
+  const it=rooms[planRouteMode.i]&&rooms[planRouteMode.i].items[planRouteMode.j];
+  const tag=it?computeTags().get(planRouteMode.i+":"+planRouteMode.j):"Ol";
+  if(it){
+    if(planRouteMode.points.length>=2)it.planRoute=planRouteMode.points;
+    else delete it.planRoute;
+    normalizePlanRoute(it);
+  }
+  planRouteMode=null;
+  planMsg=it&&it.planRoute
+    ?"Zapisano trasę taśmy "+tag+" ("+it.planRoute.length+" punktów)."
+    :"Trasa taśmy "+tag+" nie została zapisana — potrzeba co najmniej 2 punktów.";
+  renderAll();
+}
+function cancelPlanRoute(){
+  planRouteMode=null;
+  planMsg="Anulowano rysowanie trasy taśmy — poprzednia trasa zostaje bez zmian.";
+  renderFloorPlan();
+}
+function undoPlanRoutePoint(){
+  if(!planRouteMode||!planRouteMode.points.length)return;
+  planRouteMode.points.pop();
+  planMsg="Trasa taśmy: cofnięto punkt, zostało punktów: "+planRouteMode.points.length+".";
+  renderFloorPlan();
+}
+function deletePlanRoute(){
+  if(!planRouteMode)return;
+  const it=rooms[planRouteMode.i]&&rooms[planRouteMode.i].items[planRouteMode.j];
+  const tag=it?computeTags().get(planRouteMode.i+":"+planRouteMode.j):"Ol";
+  if(it)delete it.planRoute;
+  planRouteMode=null;
+  planMsg="Usunięto trasę taśmy "+tag+".";
+  renderAll();
+}
+function addPlanRoutePoint(p){
+  if(!planRouteMode)return;
+  planRouteMode.points.push(roundPlanPoint(p));
+  planMsg="Trasa taśmy: punkt "+planRouteMode.points.length+
+    " zaznaczony. Stukaj dalej albo dotknij „Gotowe — zapisz trasę”.";
+  renderFloorPlan();
+}
+function planMarkerHtml(i,j,k,pos,tag,ac,it){
+  const n=planOutletCount(it);
+  const title=descOf(it)+(n>1?" — wypust "+(k+1)+" z "+n:"")+
+    " — przeciągnij albo kliknij, żeby edytować";
+  return '<div class="planMarker" data-i="'+i+'" data-j="'+j+'" data-k="'+k+
+    '" title="'+esc(title)+'" style="left:'+pos.x+'%;top:'+pos.y+
+    '%;border-color:'+ac+';color:'+ac+'">'+esc(tag)+
+    '<span class="planDel" title="'+(n>1?"Usuń ten wypust":"Usuń urządzenie")+
+    '" onclick="event.stopPropagation();deletePlanMarker('+i+','+j+','+k+')">×</span></div>';
+}
 // Panel edycji pomieszczenia otwierany z planu (etykieta prostokąta albo
 // przycisk przy wyborze pomieszczenia) — zastępuje dawną listę pomieszczeń.
 let planRoomEdit=null;
@@ -4288,6 +4539,7 @@ function openRoomZoom(i){
   renderFloorPlan();
 }
 function closeRoomZoom(){
+  if(planRouteMode)finishPlanRoute();
   planZoom=null;
   planMsg="Cały rzut "+planLabel(floorPlan)+". Kliknij pomieszczenie, żeby je powiększyć.";
   renderFloorPlan();
@@ -4331,7 +4583,7 @@ function setRoomFloor(i,f){
   }
   r.floor=f;r.planId=target.id;
   delete r.planRect;
-  r.items.forEach(function(it){delete it.planPos;});
+  r.items.forEach(function(it){clearPlanMarkers(it);});
   activePlanId=target.id;floorPlan=target;planScaleDraft=null;planZoom=null;
   planScaleMeters=target.scale?target.scale.meters:4;planNewRoom.floor=f;
   planRoomEdit=i;planRoomSel=i;planMode="device";
@@ -4380,7 +4632,7 @@ function roomEditHtml(tags){
     const w=(warns[i+":"+j]||[]).map(function(x){return '<div class="warn">⚠ '+esc(x)+'</div>';}).join("")+
       (infos[i+":"+j]||[]).map(function(x){return '<div class="info">ℹ '+esc(x)+'</div>';}).join("");
     return '<div class="devrow"><b class="tag">'+esc(tag)+'</b> <span>'+esc(descOf(it))+
-      (it.planPos?'':' <span class="small">(bez markera na planie)</span>')+'</span>'+
+      (hasPlanMarkers(it)?'':' <span class="small">(bez markera na planie)</span>')+'</span>'+
       '<button type="button" onclick="openEdit('+i+','+j+')">Edytuj</button>'+
       '<button type="button" class="ghost" onclick="addOutlet('+i+','+j+',1)">+ taka sama</button>'+
       '<button type="button" class="del" onclick="deletePlanDevice('+i+','+j+')">usuń</button></div>'+w;
@@ -4531,11 +4783,20 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
   if(i<0){planMsg="Kliknij w prostokącie pomieszczenia na rzucie "+planLabel(floorPlan)+
     " — albo najpierw utwórz pomieszczenie prostokątem powyżej.";renderFloorPlan();return null;}
   const it=defaultItem(type||planType);
-  it.planPos={x:Math.round(planClamp(x)*100)/100,y:Math.round(planClamp(y)*100)/100};
+  it.planPositions=[roundPlanPoint({x:x,y:y})];
+  it.planPos={x:it.planPositions[0].x,y:it.planPositions[0].y};
+  planLayerTypes.add(it.type); // dodane urządzenie ma być widoczne na całym rzucie
   rooms[i].items.push(it);
   const tag=computeTags().get(i+":"+(rooms[i].items.length-1));
-  planMsg="Dodano "+tag+" ("+baseNameOf(it.type)+") — "+rooms[i].name+" "+roomNumber(i)+
-    ". Kliknij dalej albo przeciągnij marker w dokładne miejsce.";
+  if(it.type==="led"&&planZoom!=null){
+    planRouteMode={i:i,j:rooms[i].items.length-1,
+      points:[{x:it.planPositions[0].x,y:it.planPositions[0].y}]};
+    planMsg="Dodano "+tag+". Teraz stukaj kolejne punkty dokładnego przebiegu taśmy LED, "+
+      "a na końcu dotknij „Gotowe — zapisz trasę”.";
+  }else{
+    planMsg="Dodano "+tag+" ("+baseNameOf(it.type)+") — "+rooms[i].name+" "+roomNumber(i)+
+      ". Kliknij dalej albo przeciągnij marker w dokładne miejsce.";
+  }
   renderAll();
   return tag;
 }
@@ -4546,8 +4807,32 @@ function deletePlanDevice(i,j){
   planMsg="Usunięto "+tag+".";
   renderAll();
 }
+function deletePlanMarker(i,j,k){
+  const it=rooms[i]&&rooms[i].items[j];
+  if(!it)return;
+  const n=planOutletCount(it);
+  if(n<=1){deletePlanDevice(i,j);return;}
+  const tag=computeTags().get(i+":"+j);
+  const pts=normalizePlanPositions(it);
+  if(k<0||k>=pts.length)return;
+  pts.splice(k,1);
+  it.count=n-1;
+  it.planPositions=pts;
+  if(pts.length)it.planPos={x:pts[0].x,y:pts[0].y};
+  else delete it.planPos;
+  normalizePlanPositions(it);
+  planMsg="Usunięto wypust "+(k+1)+" z "+tag+" — zostało wypustów: "+it.count+".";
+  renderAll();
+}
 function setPlanMode(m){planMode=m;planMsg=m==="room"?"Przeciągnij na rzucie prostokąt wybranego pomieszczenia.":(m==="newroom"?"Przeciągnij na rzucie prostokąt nowego pomieszczenia.":"Kliknij pomieszczenie, żeby je powiększyć, i dodawaj urządzenia w powiększeniu.");renderFloorPlan();}
-function setPlanType(t){planType=t;planMode="device";renderFloorPlan();}
+function setPlanType(t){
+  if(planRouteMode&&t!=="led")finishPlanRoute();
+  planType=t;planMode="device";
+  planMsg="Dodajesz: "+planTypeLabel(t)+
+    (planZoom!=null?". W powiększeniu widać tylko tę warstwę."
+                   :". Kliknij pomieszczenie, żeby je powiększyć i dodawać w dokładnym miejscu.");
+  renderFloorPlan();
+}
 function setPlanRoom(i){
   planRoomSel=+i||0;
   if(rooms[planRoomSel]&&rooms[planRoomSel].planId!==activePlanId){
@@ -4836,13 +5121,15 @@ function planPointerDown(e,stageId){
     // i NIE przebudowujemy planu w trakcie dotknięcia — na iOS usunięcie
     // dotkniętego elementu z DOM potrafi zgubić resztę gestu.
     planDrag={kind:"scaleTap",x0:p.x,y0:p.y,pointerType:e.pointerType||""};
+  }else if(planRouteMode&&stage.id==="planZoomStage"){
+    planDrag={kind:"routeTap",x0:p.x,y0:p.y};
   }else if(closest(".planRectName")){
     planDrag={kind:"roomLabel",i:+closest(".planRectName").dataset.room,x0:p.x,y0:p.y};
   }else if(closest(".planDel")){
     return; // × markera usuwa urządzenie (klik), nie zaczyna gestu
   }else if(closest(".planMarker")){
     const marker=closest(".planMarker");
-    planDrag={kind:"marker",i:+marker.dataset.i,j:+marker.dataset.j,el:marker,x0:p.x,y0:p.y,moved:false};
+    planDrag={kind:"marker",i:+marker.dataset.i,j:+marker.dataset.j,k:+marker.dataset.k||0,el:marker,x0:p.x,y0:p.y,moved:false};
   }else if(planMode==="room"||planMode==="newroom"){
     if(planMode==="room"&&!rooms[planRoomSel]){
       planMsg="Brak pomieszczeń — utwórz pierwsze na planie: nazwa i „Rysuj prostokąt nowego pomieszczenia”.";
@@ -4868,7 +5155,7 @@ function planPointerMove(e,stageId){
     if(Math.abs(p.x-planDrag.x0)+Math.abs(p.y-planDrag.y0)>thr)planDrag.moved=true;
     if(planDrag.moved){
       const it=rooms[planDrag.i]&&rooms[planDrag.i].items[planDrag.j];
-      if(it)it.planPos={x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100};
+      if(it)setPlanMarkerPosition(it,planDrag.k||0,p);
       const dp=planDisplayPt(p,stage);
       planDrag.el.style.left=dp.x+"%";planDrag.el.style.top=dp.y+"%";
     }
@@ -4893,6 +5180,8 @@ function planPointerUp(e,stageId){
       planMsg="Skala: dotknij punktu na rzucie krótkim stuknięciem (bez przeciągania).";
       renderFloorPlan();
     }
+  }else if(d.kind==="routeTap"){
+    if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=1.2)addPlanRoutePoint(p);
   }else if(d.kind==="roomLabel"){
     if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=3)openRoomZoom(d.i);
   }else if(d.kind==="marker"){
@@ -4947,14 +5236,31 @@ function renderFloorPlan(){
   if(planZoom!=null&&(!rooms[planZoom]||!rooms[planZoom].planRect||
      rooms[planZoom].planId!==activePlanId))planZoom=null;
   const tags=computeTags();
-  const PLAN_SHORT={touch:"Touch",lampa:"230V",led:"LED",olox:"Loxone",gniazdo:"Gniazdo",
-    gniazdo_sterowane:"Gniazdo ster.",zaluzja:"Zacienianie",obecnosc:"Obecność",okno:"Kontaktron",
-    przycisk:"Przycisk",internet:"Internet",kamera:"Kamera",zalania:"Zalanie",rozdzielacz_lox:"Rozdzielacz"};
-  const palette=PLAN_TYPES.map(function(t){
-    return '<button type="button" class="planType'+(planMode==="device"&&planType===t?" on":"")+
-      '" title="'+esc(baseNameOf(t))+'" onclick="setPlanType(\''+t+'\')">'+
-      esc(TYPES[t].prefix)+' · '+esc(PLAN_SHORT[t]||baseNameOf(t))+'</button>';
+  const addSelect='<select class="planTypeSelect" aria-label="Typ urządzenia do dodawania" '+
+    'onchange="setPlanType(this.value)">'+planTypeOptionsHtml()+'</select>';
+  const layerChecks=PLAN_TYPE_GROUPS.map(function(g){
+    return '<div class="planLayerGroup"><b>'+esc(g.label)+'</b><div class="planLayerChecks">'+
+      g.types.map(function(t){
+        return '<label><input type="checkbox" '+(planLayerTypes.has(t)?'checked ':'')+
+          'onchange="togglePlanLayer(\''+t+'\')"> '+esc(planTypeLabel(t))+'</label>';
+      }).join("")+'</div></div>';
   }).join("");
+  const deviceTile='<section class="planDeviceTile" id="planDeviceTile"><h3>Urządzenie</h3>'+
+    '<div class="planDeviceRow">'+
+    '<label>Dodaj '+addSelect+'</label>'+
+    '<div class="planLayerDrop">'+
+    '<button type="button" class="planLayerSummary" aria-expanded="'+planLayerDropOpen+
+      '" onclick="togglePlanLayerDrop()"><span>Warstwy: '+esc(planLayerSummary())+
+      '</span><span aria-hidden="true">▾</span></button>'+
+    (planLayerDropOpen
+      ?'<div class="planLayerPanel"><div class="planRow">'+
+       '<button type="button" class="grow" onclick="setAllPlanLayers()">Wszystkie</button></div>'+
+       layerChecks+'</div>'
+      :'')+'</div>'+
+    '<button type="button" class="ghost" onclick="setAllPlanLayers()">Wszystkie</button>'+
+    '</div>'+
+    '<p class="status">Na rzucie widać tylko wybrane warstwy. '+
+    'W powiększeniu pomieszczenia widać tylko typ wybrany w „Dodaj”.</p></section>';
   const roomOpts=rooms.map(function(r,i){
     return '<option value="'+i+'" '+(planRoomSel===i?"selected":"")+'>'+esc(r.name)+' '+roomNumber(i)+
       ' · '+esc(planLabel(planOfRoom(i)))+(r.planRect?" ✓":" (bez prostokąta)")+'</option>';
@@ -4998,15 +5304,21 @@ function renderFloorPlan(){
     ?'odcinek '+fmtM2(floorPlan.scale.meters).replace(" m²"," m")+', rzut ok. '+
       fmtM2(planRealSize().w).replace(" m²"," m")+' × '+fmtM2(planRealSize().h).replace(" m²"," m")
     :'brak skali';
-  let markers="";
+  let markers="";const routes=[];
   rooms.forEach(function(r,i){
     if(r.planId!==activePlanId)return;
     const ac=roomAccents[i%roomAccents.length];
     r.items.forEach(function(it,j){
-      if(!it.planPos)return;
-      markers+='<div class="planMarker" data-i="'+i+'" data-j="'+j+'" title="'+esc(descOf(it))+' — przeciągnij albo kliknij, żeby edytować" '+
-        'style="left:'+it.planPos.x+'%;top:'+it.planPos.y+'%;border-color:'+ac+';color:'+ac+'">'+esc(tags.get(i+":"+j))+
-        '<span class="planDel" title="Usuń urządzenie" onclick="event.stopPropagation();deletePlanDevice('+i+','+j+')">×</span></div>';
+      if(!planLayerVisible(it.type))return;
+      if(it.type==="led"){
+        const route=(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j)
+          ?planRouteMode.points:normalizePlanRoute(it);
+        if(route.length>=2)routes.push({points:route,color:ac,
+          draft:!!(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j)});
+      }
+      normalizePlanPositions(it).forEach(function(pos,k){
+        markers+=planMarkerHtml(i,j,k,pos,tags.get(i+":"+j),ac,it);
+      });
     });
   });
   const ratio=floorPlan.ratio>0?floorPlan.ratio:1.5;
@@ -5039,20 +5351,45 @@ function renderFloorPlan(){
         (i===zi?'<span class="planRectName" data-room="'+i+'" style="background:'+ac2+'">'+
           esc(r.name)+' '+roomNumber(i)+(za!=null?' · '+fmtM2(za):'')+'</span>':"")+'</div>';
     }).join("");
-    let zmarkers="";
+    let zmarkers="";const zroutes=[];
     rooms.forEach(function(r,i){
       if(r.planId!==activePlanId)return;
       const ac2=roomAccents[i%roomAccents.length];
       r.items.forEach(function(it,j){
-        if(!it.planPos)return;
-        const zp=planToZoomPt(it.planPos,view);
-        if(zp.x<-5||zp.x>105||zp.y<-5||zp.y>105)return;
-        zmarkers+='<div class="planMarker" data-i="'+i+'" data-j="'+j+'" title="'+esc(descOf(it))+
-          ' — przeciągnij albo kliknij, żeby edytować" style="left:'+zp.x+'%;top:'+zp.y+
-          '%;border-color:'+ac2+';color:'+ac2+'">'+esc(tags.get(i+":"+j))+
-          '<span class="planDel" title="Usuń urządzenie" onclick="event.stopPropagation();deletePlanDevice('+i+','+j+')">×</span></div>';
+        if(it.type!==planType)return; // czysta warstwa wybranego typu
+        if(it.type==="led"){
+          const route=(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j)
+            ?planRouteMode.points:normalizePlanRoute(it);
+          if(route.length>=2)zroutes.push({color:ac2,
+            draft:!!(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j),
+            points:route.map(function(pt){return planToZoomPt(pt,view);})});
+        }
+        normalizePlanPositions(it).forEach(function(pos,k){
+          const zp=planToZoomPt(pos,view);
+          if(zp.x<-5||zp.x>105||zp.y<-5||zp.y>105)return;
+          zmarkers+=planMarkerHtml(i,j,k,zp,tags.get(i+":"+j),ac2,it);
+        });
       });
     });
+    let routeBar="";
+    if(planType==="led"){
+      if(planRouteMode&&planRouteMode.i===zi){
+        routeBar='<div class="planRouteBar"><span class="routeInfo">Trasa taśmy: '+
+          planRouteMode.points.length+' pkt</span>'+
+          '<button type="button" onclick="finishPlanRoute()">Gotowe — zapisz trasę</button>'+
+          '<button type="button" class="ghost" onclick="undoPlanRoutePoint()">Cofnij punkt</button>'+
+          '<button type="button" class="ghost" onclick="deletePlanRoute()">Usuń trasę</button>'+
+          '<button type="button" class="ghost" onclick="cancelPlanRoute()">Anuluj</button></div>';
+      }else{
+        const ledBtns=zr.items.map(function(it,j){
+          if(it.type!=="led")return "";
+          const has=normalizePlanRoute(it).length>=2;
+          return '<button type="button" class="ghost" onclick="startPlanRoute('+zi+','+j+')">'+
+            (has?"Edytuj trasę ":"Rysuj trasę ")+esc(tags.get(zi+":"+j))+'</button>';
+        }).join("");
+        if(ledBtns)routeBar='<div class="planRouteBar">'+ledBtns+'</div>';
+      }
+    }
     const zbg=floorPlan.image
       ?'<img class="planbg" id="planZoomBgImg" alt="" style="left:'+(-view.x/view.w*100)+
         '%;top:'+(-view.y/view.h*100)+'%;width:'+(100/view.w*100)+'%;height:'+(100/view.h*100)+
@@ -5065,7 +5402,9 @@ function renderFloorPlan(){
      '<button type="button" onclick="editRoomFromZoom()">Edytuj pomieszczenie</button>'+
      '<button type="button" class="delBig" onclick="deleteRoomFromPlan('+zi+')">🗑 Usuń pomieszczenie</button>'+
      '</div>'+
-     '<div class="planZoomPalette"><b style="align-self:center">Dodaj:</b>'+palette+'</div>'+
+     '<div class="planZoomPalette"><label>Dodaj '+addSelect+'</label>'+
+     '<span class="planZoomLayer">Warstwa: tylko '+esc(TYPES[planType].prefix)+'</span></div>'+
+     routeBar+
      (planMsg?'<p class="info planZoomMsg'+(planMsgIsErr(planMsg)?' planMsgErr':'')+'">'+esc(planMsg)+'</p>':"")+
      '<div class="planZoomWrap"><div id="planZoomStage" class="planStage" style="aspect-ratio:'+zaspect+
        ';width:min(100%,calc((100dvh - 250px) * '+zaspect+'))"'+
@@ -5073,20 +5412,22 @@ function renderFloorPlan(){
        ' onpointerup="planPointerUp(event,\'planZoomStage\')" onpointercancel="planPointerCancel(event)"'+
        ' ontouchstart="planTouchEvent(event,\'start\',\'planZoomStage\')" ontouchmove="planTouchEvent(event,\'move\',\'planZoomStage\')"'+
        ' ontouchend="planTouchEvent(event,\'end\',\'planZoomStage\')" ontouchcancel="planTouchEvent(event,\'cancel\',\'planZoomStage\')">'+
-     zbg+zrects+zmarkers+'</div></div>'+
+     zbg+zrects+planRouteSvg(zroutes)+
+     (planRouteMode&&planRouteMode.i===zi?planRouteDraftDots(planRouteMode.points,view):"")+
+     zmarkers+'</div></div>'+
      '<p class="planZoomHint">Stuknij dokładne miejsce w pomieszczeniu, żeby dodać wybrane urządzenie. '+
      'Marker przeciągasz palcem w dokładne miejsce, stuknięcie markera edytuje urządzenie, × usuwa je.</p>'+
      '</div>';
   }
   el.innerHTML=
-   '<div class="planTop">'+tabs+'</div>'+
+   '<div class="planTop">'+tabs+'</div>'+deviceTile+
    '<p class="info'+(planMsgIsErr(planMsg)?' planMsgErr':'')+'" id="planMsg"'+(planMsg?'':' style="display:none"')+'>'+esc(planMsg)+'</p>'+
    scaleBar+
    '<div id="planStage" class="planStage" style="aspect-ratio:'+ratio+'" onpointerdown="planPointerDown(event)" onpointermove="planPointerMove(event)" onpointerup="planPointerUp(event)" onpointercancel="planPointerCancel(event)" ontouchstart="planTouchEvent(event,\'start\')" ontouchmove="planTouchEvent(event,\'move\')" ontouchend="planTouchEvent(event,\'end\')" ontouchcancel="planTouchEvent(event,\'cancel\')">'+
    (floorPlan.image?'<img class="planbg" id="planBgImg" alt="">'+
       '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
      :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
-   rects+scaleSvg+markers+'</div>'+
+   rects+scaleSvg+planRouteSvg(routes)+markers+'</div>'+
    roomEditHtml(tags)+
    '<div class="planTools">'+
    // --- Grupa: Rzut ---
@@ -5139,10 +5480,6 @@ function renderFloorPlan(){
      (planMode==="scale"?'<button type="button" class="ghost half" onclick="cancelPlanScale()">Anuluj skalę</button>':"")+
      (floorPlan.scale?'<button type="button" class="ghost half" onclick="clearPlanScale()">Usuń skalę</button>':"")+
      '</div>':"")+
-   '</section>'+
-   // --- Grupa: Urzadzenie ---
-   '<section class="planGroup wide"><h3>Urządzenie</h3>'+
-   '<div class="planPalette">'+palette+'</div>'+
    '</section>'+
    '</div>'+
    zoomHtml;
