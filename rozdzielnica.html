@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v31 – podgląd Krysia</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy – INSTALSMART</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0002}
-.room{border:1px solid #cfe3c5;border-radius:12px;padding:12px;margin:10px 0;background:#f7fbf5}
-.room h3{margin:4px 0 8px;font-size:20px}
+.room{border:3px solid #5a9e3d;border-left-width:14px;border-radius:14px;padding:0 14px 14px;margin:38px 0;background:#f7fbf5;box-shadow:0 3px 12px #0003}
+.room h3{margin:0 -14px 12px;padding:12px 16px;background:#5a9e3d;color:#fff;font-size:27px;letter-spacing:.3px;border-radius:9px 9px 0 0;position:sticky;top:0;z-index:5;box-shadow:0 3px 8px #0004}
 .devgroup{margin:12px 0 2px;font-size:15px;color:#2f5d23;border-bottom:2px solid #b9d9a8;padding-bottom:2px}
 tr.grouprow td{background:#dcefd2;font-weight:bold;color:#2f5d23;padding:6px 8px}
 .item{border:1px solid #d8e8cf;border-radius:10px;padding:9px;margin:7px 0;background:#fff}
@@ -99,7 +99,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v31</h1>
+<header><h1>Program do rozdzielnicy – v32</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1091,6 +1091,10 @@ const RCD_TYPES=["2P 25A 30mA typ A","2P 25A 30mA typ AC","2P 40A 30mA typ A","2
 let rcds=[{id:"R1",type:"2P 25A 30mA typ A"},{id:"R2",type:"2P 40A 30mA typ A"},{id:"R3",type:"4P 40A 30mA typ A"}];
 const PROTECTIONS=["B6","B10","B13","B16","B20","B25","C6","C10","C16","C16 3P","C20 3P","C25 3P","RCD 30mA","Bezpiecznik DC","brak"];
 const roomColors=["#f6d7d7","#fdeeda","#e3f2d8","#dbeafe","#f3e8fd","#fff3cd","#e0f2f1","#fce4ec"];
+// v32 (tylko ekran): mocny akcent i wyraźne tło każdego pomieszczenia,
+// żeby przy szybkim przewijaniu od razu było wiadomo, które to pomieszczenie.
+const roomAccents=["#b03a2e","#ca6f1e","#2e7d32","#1565c0","#6a1b9a","#8d6e00","#00695c","#ad1457"];
+const roomBgs=["#fbe9e7","#fdf0e0","#e4f2e1","#e1ecfb","#f1e4f7","#fbf3d3","#dcf0ec","#fce0ec"];
 let rooms=[
 {name:"Kuchnia",floor:"1",area:15,items:[
  {type:"lampa",name:"Lampa sufitowa",count:9,volt:"230V",power:12,dim:"tak",ledType:"",mod:"M3",modOut:"AQ1",rcd:"R1",prot:"B10"},
@@ -2426,8 +2430,8 @@ function renderRooms(){
         ${count>1?`<button class="ghost" onclick="addOutlet(${i},${j},-1)">− ${isOlox(it)?"lampa":"wypust"}</button>`:""}`}
         <button class="del" onclick="rooms[${i}].items.splice(${j},1);renderAll()">usuń</button>${itemWarns}${chain}</div>`;
     }).join("");
-    return `<div class="room" style="background:${roomColors[i%roomColors.length]}55">
-    <h3>${esc(r.name)} ${no}</h3>
+    return `<div class="room" style="background:${roomBgs[i%roomBgs.length]};border-color:${roomAccents[i%roomAccents.length]}">
+    <h3 style="background:${roomAccents[i%roomAccents.length]}">${esc(r.name)} ${no}</h3>
     <label>Nazwa <input value="${esc(r.name)}" size="14" onchange="rooms[${i}].name=this.value;renderAll()"></label>
     <label>Kondygnacja <select onchange="rooms[${i}].floor=this.value;renderAll()">
       <option value="1" ${r.floor==="1"?"selected":""}>Parter</option>
@@ -2890,7 +2894,7 @@ function calc(){
       const cableCell=isOlox(it)
         ? `Tree: ${esc(cableTreeOf(it))}<br>zasilanie 24V: <span class="${cc.ok?"":"bad"}">${esc(cablePowerOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`
         : `<span class="${cc.ok?"":"bad"}">${esc(cableOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`;
-      return groupRow+`<tr style="background:${c.color}66"><td>${first?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${esc(source)}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(TYPES[it.type].central)}</td><td>${esc(TYPES[it.type].label)}</td><td>1</td></tr>`;
+      return groupRow+`<tr style="background:${roomBgs[c.i%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${esc(source)}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(TYPES[it.type].central)}</td><td>${esc(TYPES[it.type].label)}</td><td>1</td></tr>`;
     }).join("");})()+
     "</table>";
   const sizes=[60,100,150,240,480], need=total24*1.2, psu=sizes.find(s=>s>=need);
