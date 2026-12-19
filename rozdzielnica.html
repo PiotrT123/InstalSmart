@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v51</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v52</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -242,7 +242,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v48</h1>
+<header><h1>Program do rozdzielnicy – v52</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1642,6 +1642,11 @@ function isRgbwRailModule(it){
 }
 function ledOnRgbw(it){return (isLedLv(it)||isOloxPwm(it))&&(isRgbwId(it.mod)||isRgbwRailModule(it));} // v49: też Spot WW PWM
 function effPsuOf(it){
+  // Tylko zasilanie samego obwodu. Zasilanie egzemplarza Nano/RGBW
+  // (exemplarPsuOf) zasila moduł, nie sterowany obwód: Nano zasilane
+  // 24V z PS&B może poprawnie sterować zacienianiem 230V przez Q1/Q2.
+  // Wyjątek: LED/Olox PWM na dimmerze RGBW jest zasilane przez dimmer,
+  // więc jego zasilanie jest zarazem zasilaniem obwodu LED.
   if(!it)return {psu:"",out:""};
   if(hasPwmAmp(it))return {psu:it.psuMod||"",out:((it.psuOut)||"").trim(),amp:true};
   if(ledOnRgbw(it)){
@@ -1650,8 +1655,6 @@ function effPsuOf(it){
       if(m&&m.psuMod)return {psu:m.psuMod,out:((m.psuOut)||"").trim()};}
     return {psu:"",out:""};
   }
-  const f=exemplarPsuFields(it.mod);
-  if(f){const cur=exemplarPsuOf(it.mod);if(cur.psu)return cur;}
   return {psu:it.psuMod||"",out:((it.psuOut)||"").trim()};
 }
 function normalizeRgbwRailPsu(){
