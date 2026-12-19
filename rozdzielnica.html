@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v42</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v43</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -208,7 +208,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v42</h1>
+<header><h1>Program do rozdzielnicy – v43</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -217,17 +217,17 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 <div id="driveBar" style="margin:8px 0"></div>
 </div>
 
-<div class="card"><h2>1. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
-<div id="modules"></div>
-<h3>Aparaty rozdzielnicy</h3>
-<div id="boardDevices"></div>
-</div>
-
-<div class="card" id="floorPlanCard"><h2>2. Rzut domu</h2>
+<div class="card" id="floorPlanCard"><h2>1. Rzut domu</h2>
 <input type="file" id="planFileInput" aria-label="Wgraj rzut domu" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif,image/gif,image/bmp,image/svg+xml,image/tiff,.png,.jpg,.jpeg,.webp,.heic,.heif,.avif,.gif,.bmp,.svg,.tif,.tiff,application/pdf,.pdf" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="planFileChosen(this)">
 <div id="floorPlan"></div>
 </div>
 
+
+<div class="card"><h2>2. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
+<div id="modules"></div>
+<h3>Aparaty rozdzielnicy</h3>
+<div id="boardDevices"></div>
+</div>
 
 <div class="card"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
 <p class="small">Grupowanie: moduł/wyjście, zabezpieczenie i różnicówka — pojedynczo albo zaznaczonym naraz. Jedno zabezpieczenie (np. R1Z2) ma jedną wartość wszędzie; wydzielenie urządzenia = najpierw zmień numer Z.</p>
@@ -1129,7 +1129,7 @@ function baseNameOf(type){const t=TYPES[type];return (t&&t.name)||(t?t.label:typ
 function isOlox(it){return !!it&&it.type==="olox";}
 function isPureTree(it){return !!it&&TYPES[it.type].kind==="tree";} // touch/obecnosc/rozdzielacz_lox/rozdzielacz
 function isRack(it){return !!it&&(it.type==="internet"||it.type==="kamera");}
-// Typy modułów Loxone układanych na szynach w sekcji 1 — z PRAWDZIWYMI wejściami/wyjściami
+// Typy modułów Loxone układanych na szynach w sekcji 2 — z PRAWDZIWYMI wejściami/wyjściami
 // wg oficjalnych źródeł Loxone (sklep/datasheety, sprawdzone 2026-12-18):
 // Miniserver 100335: I1–I8, AI1–AI4, Q1–Q8 250VAC 10A (>5A przekaźnik sprzęgający), 1x Tree (50), Link do 30 Extensions
 // Miniserver Compact 100512: I1–I4, Q1–Q2 250VAC 16A, 1x Tree (50), Link do 30 Extensions ALBO przełączalny na Tree (2. gałąź 50, bez Extensions), Air (128), Tree Turbo (10), brak AI
@@ -1155,7 +1155,7 @@ const MODULE_SPECS={
  "Modbus Extension":{art:"100124",desc:"1 magistrala Modbus RTU, do 32 urządzeń (adresy 1–32)"},
  "Air Base Extension":{art:"100114",desc:"interfejs Air, do 128 urządzeń Air"},
  "Audioserver":{art:"100428",desc:"2 wyjścia stereo (4 kanały wzmacniacza, 18W RMS/kanał) · Line-In · Line-Out · SPDIF-Out · Tree Turbo do 10 urządzeń"},
- "Power Supply & Backup":{art:"100401",desc:"7 wyjść 24V (wyjście 1–7) po 10A, suma max 40A, bezpieczniki fabrycznie wyjście 1–2: 2A, 3–7: 10A · samo jest urządzeniem Tree (1 miejsce na magistrali) — magistralę wybierasz przy module w sekcji 1"},
+ "Power Supply & Backup":{art:"100401",desc:"7 wyjść 24V (wyjście 1–7) po 10A, suma max 40A, bezpieczniki fabrycznie wyjście 1–2: 2A, 3–7: 10A · samo jest urządzeniem Tree (1 miejsce na magistrali) — magistralę wybierasz przy module w sekcji 2"},
  "własny":{art:"",desc:"moduł własny — wejścia/wyjścia wpisujesz sam"}
 };
 function moduleSpec(m){return MODULE_SPECS[m.type]||MODULE_SPECS["własny"];}
@@ -1423,7 +1423,7 @@ function rgbwBusLabel(it){
 }
 // Power Supply & Backup (100401): 7 wyjść 24V po max 10A, suma 40A, bezpieczniki
 // fabrycznie wyjście 1–2: 2A, 3–7: 10A (wymienne). Samo jest urządzeniem Tree
-// (interfejs Loxone Tree) — magistralę wybierasz przy module w sekcji 1
+// (interfejs Loxone Tree) — magistralę wybierasz przy module w sekcji 2
 // (m.treeHost/m.treeBus) i liczy się jako 1 urządzenie Tree na tej magistrali.
 // Zasilanie 24V urządzenia LED/24V przypisujesz osobno do wyjścia PS&B
 // (it.psuMod/it.psuOut), niezależnie od dimmera/modułu sterującego.
@@ -1447,7 +1447,7 @@ function psuEligible(it){
 function psuCtlHtml(curPsu,curOut,onAssign,onOut){
   const psus=psuModules();
   if(!psus.length)
-    return ` <span class="psu">Zasilanie: brak PS&amp;B w sekcji 1</span>`;
+    return ` <span class="psu">Zasilanie: brak PS&amp;B w sekcji 2</span>`;
   const cur=curPsu||"";
   const outNo=parseInt(String(curOut||"").replace(/[^0-9]/g,""))||0;
   return ` <span class="psu">Zasilanie: <select onchange="${onAssign}"><option value="" ${!cur?"selected":""}>—</option>${psus.map(m=>`<option value="${esc(m.id)}" ${cur===m.id?"selected":""}>${esc(m.id)}</option>`).join("")}</select>`+
@@ -1578,7 +1578,7 @@ function protOf(it){
   return it.prot||"nieprzypisane";
 }
 function protection(it){return protOf(it);}
-// --- Moduły Loxone (sekcja 1) i podpięcie obwodu do modułu (tylko dolna tabela) ---
+// --- Moduły Loxone (sekcja 2) i podpięcie obwodu do modułu (tylko dolna tabela) ---
 // it.mod: "" = nieprzypisane, "brak" = świadomie bez modułu, inaczej oznaczenie modułu np. "M7"
 // it.modOut: wyjście/kanał np. "Q7", "I11", "B" (RGBW); dla Tree it.treeBus = magistrala 1/2/3
 function moduleById(id){return modules.find(m=>m.id===id)||null;}
@@ -1819,7 +1819,7 @@ function moduleLoadWarnings(){
     const loadLbl=isSocket(it)?"Gniazdo 16A":("Obciążenie ok. "+design.toFixed(1)+" A");
     if(isTreeDevice(it)){
       if(treeBusOf(it)>treeBranches(m))
-        add(i,j,m.id+" ("+m.type+") ma "+treeBranches(m)+(treeBranches(m)===1?" magistralę Tree":" gałęzie Tree")+", a urządzenie jest na magistrali "+treeBusOf(it)+"."+(m.type==="Miniserver Compact"?" Drugą magistralę daje tylko świadome przełączenie Link na Tree w sekcji 1 (wtedy bez Extensions).":""));
+        add(i,j,m.id+" ("+m.type+") ma "+treeBranches(m)+(treeBranches(m)===1?" magistralę Tree":" gałęzie Tree")+", a urządzenie jest na magistrali "+treeBusOf(it)+"."+(m.type==="Miniserver Compact"?" Drugą magistralę daje tylko świadome przełączenie Link na Tree w sekcji 2 (wtedy bez Extensions).":""));
       return;
     }
     const allowed=allowedTerminals(it,m)||[];
@@ -1872,7 +1872,7 @@ function moduleLoadWarnings(){
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
     if(!it.psuMod)return;
     const pm=moduleById(it.psuMod);
-    if(!pm||!isPsuModule(pm)){add(i,j,"Zasilanie 24V przypisane do "+it.psuMod+", ale takiego Power Supply & Backup nie ma w sekcji 1 — wybierz PS&B w tabeli.");return;}
+    if(!pm||!isPsuModule(pm)){add(i,j,"Zasilanie 24V przypisane do "+it.psuMod+", ale takiego Power Supply & Backup nie ma w sekcji 2 — wybierz PS&B w tabeli.");return;}
     if(!psuEligible(it))add(i,j,"Zasilanie z PS&B przypisane urządzeniu, które nie idzie na 24V z PS&B — usuń przypisanie zasilania w tabeli.");
     const out=(it.psuOut||"").trim();
     if(!out){add(i,j,"Wybierz wyjście PS&B (1–7) dla zasilania 24V w tabeli.");return;}
@@ -1885,7 +1885,7 @@ function moduleLoadWarnings(){
     const cur=exemplarPsuOf(id);if(!cur.psu)return;
     const pm=moduleById(cur.psu);
     const msg=(!pm||!isPsuModule(pm))
-      ?("Zasilanie "+exemplarPsuFields(id).label+" przypisane do "+cur.psu+", ale takiego Power Supply & Backup nie ma w sekcji 1 — wybierz PS&B w tabeli.")
+      ?("Zasilanie "+exemplarPsuFields(id).label+" przypisane do "+cur.psu+", ale takiego Power Supply & Backup nie ma w sekcji 2 — wybierz PS&B w tabeli.")
       :!cur.out?("Wybierz wyjście PS&B (1–7) dla zasilania "+exemplarPsuFields(id).label+" w tabeli.")
       :!/^wyjście [1-7]$/i.test(cur.out)?("Wyjście PS&B „"+cur.out+"” dla zasilania "+exemplarPsuFields(id).label+" nie istnieje — PS&B ma wyjścia 1–7 (24V).")
       :"";
@@ -1895,9 +1895,9 @@ function moduleLoadWarnings(){
   modules.filter(isPsuModule).forEach(m=>{
     ensurePsuTreeFields(m);
     const host=moduleById(m.treeHost);
-    const msg=!m.treeHost?("Power Supply & Backup "+m.id+" nie ma wybranej magistrali Tree — wybierz ją przy module w sekcji 1 (PS&B samo jest urządzeniem Tree).")
-      :!host?("Magistrala Tree "+psuTreeLabel(m)+" dla Power Supply & Backup "+m.id+" nie istnieje (moduł "+m.treeHost+" usunięty?) — wybierz inną w sekcji 1.")
-      :treeBranches(host)<1?("Moduł "+host.id+" ("+host.type+") nie ma magistrali Tree, a Power Supply & Backup "+m.id+" ma na niej siedzieć — wybierz Miniserver, Compact albo Tree Extension w sekcji 1.")
+    const msg=!m.treeHost?("Power Supply & Backup "+m.id+" nie ma wybranej magistrali Tree — wybierz ją przy module w sekcji 2 (PS&B samo jest urządzeniem Tree).")
+      :!host?("Magistrala Tree "+psuTreeLabel(m)+" dla Power Supply & Backup "+m.id+" nie istnieje (moduł "+m.treeHost+" usunięty?) — wybierz inną w sekcji 2.")
+      :treeBranches(host)<1?("Moduł "+host.id+" ("+host.type+") nie ma magistrali Tree, a Power Supply & Backup "+m.id+" ma na niej siedzieć — wybierz Miniserver, Compact albo Tree Extension w sekcji 2.")
       :Math.max(1,+m.treeBus||1)>treeBranches(host)?("Moduł "+host.id+" ("+host.type+") ma "+treeBranches(host)+(treeBranches(host)===1?" magistralę Tree":" gałęzie Tree")+", a Power Supply & Backup "+m.id+" jest na magistrali "+m.treeBus+".")
       :"";
     if(msg)rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
@@ -1977,7 +1977,7 @@ function ctrlWarnings(){
       if([...new Set(same)].length>1)add(i,j,rgbwLabel(it.mod)+" ma różne magistrale Tree przy różnych obwodach ("+[...new Set(same)].join(", ")+") — jeden egzemplarz siedzi na jednej magistrali, ustaw tę samą.");
     }else if(it.mod&&it.mod!=="brak"){
       const m=moduleById(it.mod);
-      if(!m)add(i,j,"Moduł "+it.mod+" nie istnieje na liście modułów (sekcja 1) – wybierz inny w tabeli.");
+      if(!m)add(i,j,"Moduł "+it.mod+" nie istnieje na liście modułów (sekcja 2) – wybierz inny w tabeli.");
       else if(!moduleCompatible(it,m))add(i,j,"Obwód jest podpięty pod "+it.mod+" ("+moduleTypeLabel(m)+"), a ten typ modułu tu nie pasuje"+(isTreeDevice(it)?" – urządzenia Tree tylko pod Tree Extension, Miniserver albo Compact (Tree)":"")+". Zmień moduł w tabeli.");
     }
   }));
@@ -2997,7 +2997,7 @@ function calc(){
           if(it.rgbwHost&&!hostOpts.some(o=>o.v===curHost))hostOpts.push({v:curHost,label:rgbwBusLabel(it)+" ⚠"});
           outCtl=` <span class="small">cały moduł (bez kanału)</span>`
             +(hostOpts.length?` <label>magistrala Tree <select onchange="setRgbwBusAssign(${c.i},${c.j},this.value)">${hostOpts.map(o=>`<option value="${esc(o.v)}" ${curHost===o.v?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>`
-              :` <span class="warn">⚠ brak modułu z magistralą Tree w sekcji 1</span>`);
+              :` <span class="warn">⚠ brak modułu z magistralą Tree w sekcji 2</span>`);
         }
         if(curNano){
           ensureNanoFields(it);
@@ -3011,7 +3011,7 @@ function calc(){
           if(it.nanoHost&&!hostOpts.some(o=>o.v===curHost))hostOpts.push({v:curHost,label:nanoBusLabel(it)+" ⚠"});
           outCtl=` <label>wyjście <select onchange="setModOut(${c.i},${c.j},this.value)"><option value="" ${!cur?"selected":""}>— wybierz —</option>${outs.map(o=>`<option value="${o}" ${cur===o?"selected":""}>${o==="Q1/Q2"?"Q1/Q2 (góra/dół)":o+(o==="Q1"?" (Up)":o==="Q2"?" (Down)":" ⚠ nie istnieje")}</option>`).join("")}</select></label>`
             +(hostOpts.length?` <label>magistrala Tree <select onchange="setNanoBusAssign(${c.i},${c.j},this.value)">${hostOpts.map(o=>`<option value="${esc(o.v)}" ${curHost===o.v?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>`
-              :` <span class="warn">⚠ brak modułu z magistralą Tree w sekcji 1</span>`);
+              :` <span class="warn">⚠ brak modułu z magistralą Tree w sekcji 2</span>`);
         }
         if(curMod){
           if(isTreeDevice(it)){
