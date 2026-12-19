@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy – INSTALSMART</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v41</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -89,6 +89,66 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 .modedit{border:1px solid #d8e8cf;border-radius:10px;padding:8px;margin:7px 0;background:#f7fbf5}
 .itemline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .itemline .meta{font-size:13px;color:#33512e}
+
+/* v39 podgląd: klik pomieszczenia = powiększenie na cały ekran; wyraźne usuwanie */
+/* v40: własne okno potwierdzenia w stronie zamiast systemowego okna confirm, blokowanego w podglądzie na iPhonie */
+/* v41: tak samo własne okno nazwy projektu i komunikatów zamiast systemowych prompt/alert */
+.askBox.neutral h3{color:#24501c}
+.askInput{width:100%;box-sizing:border-box;font-size:18px;padding:14px;margin:0 0 18px;border:2px solid #9dbf8a;border-radius:10px}
+.askBtns button.askOk{background:#5a9e3d;color:#fff}
+.askOverlay{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.askBox{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px;box-shadow:0 12px 40px #0008;box-sizing:border-box}
+.askBox h3{margin:0 0 10px;font-size:21px;color:#7a1f16}
+.askBox p{margin:0 0 18px;font-size:16px;line-height:1.45;white-space:pre-line}
+.askBtns{display:flex;gap:12px;flex-wrap:wrap}
+.askBtns button{flex:1 1 150px;min-height:58px;padding:14px 18px;font-size:17px;font-weight:700;touch-action:manipulation}
+.askBtns button.askYes{background:#c0392b;color:#fff}
+.askBtns button.askNo{background:#e4f0dc;color:#24501c}
+.planbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+#planMsg{font-size:14px}
+.planMsgErr{background:#fdecea;border-color:#e0a49c;color:#7a1f16;font-weight:600}
+.planbar .sep{width:100%;height:0}
+button.planType{background:#e4f0dc;color:#24501c;padding:7px 10px}
+button.planType.on{background:#5a9e3d;color:#fff;font-weight:700}
+button.planMode{background:#e4f0dc;color:#24501c}
+button.planMode.on{background:#17301b;color:#fff;font-weight:700}
+.planStage{position:relative;width:100%;border:2px solid #9dbf8a;border-radius:12px;overflow:hidden;background:#fbfdf9;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.planStage img.planbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.planStage .planbgstatus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#5b7a52;font-size:16px;padding:20px;pointer-events:none}
+.planStage .plangrid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#e7f1de 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#e7f1de 0 1px,transparent 1px 40px);pointer-events:none}
+.planStage .planempty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#5b7a52;font-size:16px;padding:20px;pointer-events:none}
+.planRect{position:absolute;border:3px solid;border-radius:8px;pointer-events:none;box-sizing:border-box}
+.planRect .planRectName{position:absolute;top:0;left:0;color:#fff;font-weight:700;font-size:13px;padding:5px 9px;border-radius:0 0 8px 0;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;pointer-events:auto;cursor:pointer;touch-action:none}
+.planTabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+button.planTab{background:#e4f0dc;color:#24501c;padding:9px 14px;font-size:15px}
+button.planTab.on{background:#17301b;color:#fff;font-weight:700}
+.planRoomEdit{border:3px solid;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fbfdf9}
+.planRoomEdit h3{margin:0 0 8px;color:#fff;padding:6px 10px;border-radius:8px}
+.planRoomEdit .devrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.planScaleBar{position:sticky;top:8px;z-index:8;margin:8px 0;background:#17301bf2;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 4px 14px #0006}
+.planScaleBar input{font-size:18px;width:90px;padding:8px;border-radius:8px;border:0}
+.planScaleBar button{font-size:15px;padding:9px 14px}
+.planTemp{position:absolute;border:3px dashed #17301b;background:#5a9e3d33;border-radius:8px;pointer-events:none;box-sizing:border-box;z-index:6}
+.planScaleSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.planScalePt{position:absolute;width:18px;height:18px;border-radius:50%;background:#17301b;border:2px solid #fff;transform:translate(-50%,-50%);z-index:5;pointer-events:none;box-shadow:0 1px 4px #0006}
+.planScaleLbl{position:absolute;transform:translate(-50%,-140%);z-index:5;background:#17301b;color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.planMarker{position:absolute;transform:translate(-50%,-50%);z-index:5;background:#fff;border:2.5px solid;border-radius:999px;padding:2px 7px 2px 8px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:grab;box-shadow:0 2px 6px #0004;touch-action:none}
+.planMarker:active{cursor:grabbing}
+.planMarker .planDel{display:inline-block;margin-left:5px;background:#c0392b;color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;font-size:11px;vertical-align:-2px;cursor:pointer}
+@media(max-width:640px){.planMarker{font-size:10.5px;padding:2px 5px}.planRect .planRectName{font-size:11px}}
+button.delBig{background:#c0392b;color:#fff;padding:11px 16px;font-size:16px;font-weight:700}
+button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
+.planZoomOverlay{position:fixed;inset:0;z-index:40;background:#f4f8f0;display:flex;flex-direction:column;padding:8px;box-sizing:border-box}
+.planZoomHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.planZoomHead h3{margin:0;font-size:20px;color:#fff;padding:9px 12px;border-radius:10px;flex:1 1 220px}
+.planZoomPalette{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:8px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.planZoomPalette button{flex:0 0 auto;padding:10px 12px;font-size:15px}
+.planZoomMsg{margin:2px 0 6px;font-size:15px}
+.planZoomWrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+#planZoomStage{max-width:100%;max-height:100%}
+#planZoomStage .planMarker{font-size:14px;padding:4px 9px}
+#planZoomStage .planRectName{pointer-events:none;font-size:15px;padding:7px 11px}
+.planZoomHint{margin:6px 0 0;font-size:14px;color:#33512e}
 @media(max-width:640px){table{font-size:12px}th,td{padding:4px}.modalOverlay{padding:0}.modal{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0}.fgrid{grid-template-columns:1fr}}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
@@ -120,8 +180,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 })();
 </script>
 
-
-<header><h1>Program do rozdzielnicy – v33</h1>
+<header><h1>Program do rozdzielnicy – v41</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -136,13 +195,11 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 <div id="boardDevices"></div>
 </div>
 
-<div class="card"><h2>2. Pomieszczenia i urządzenia</h2>
-<div id="rooms"></div>
-<p><input id="newName" value="Sypialnia" size="14">
-<select id="newFloor"><option value="1">Parter (1.x)</option><option value="2">Piętro (2.x)</option><option value="0">Piwnica (0.x)</option><option value="zew">Zewnątrz (1.0)</option></select>
-<input id="newArea" type="number" value="12" style="width:70px"> m²
-<button onclick="addRoom()">Dodaj pomieszczenie</button></p>
-<p class="legend" id="legend"></p></div>
+<div class="card" id="floorPlanCard"><h2>2. Rzut domu — pomieszczenia i urządzenia na planie</h2>
+<input type="file" id="planFileInput" aria-label="Wgraj rzut domu" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif,image/gif,image/bmp,image/svg+xml,image/tiff,.png,.jpg,.jpeg,.webp,.heic,.heif,.avif,.gif,.bmp,.svg,.tif,.tiff,application/pdf,.pdf" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="planFileChosen(this)">
+<div id="floorPlan"></div>
+</div>
+
 
 <div class="card"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
 <p class="small">Grupowanie: moduł/wyjście, zabezpieczenie i różnicówka — pojedynczo albo zaznaczonym naraz. Jedno zabezpieczenie (np. R1Z2) ma jedną wartość wszędzie; wydzielenie urządzenia = najpierw zmień numer Z.</p>
@@ -177,6 +234,78 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
   <div class="modalFoot"><button class="ghost" onclick="closeModal()">Anuluj</button><button id="saveBtn" onclick="saveModal()">Zapisz</button></div>
  </div>
 </div>
+<script>
+// v41: wlasne okno nazwy (pole tekstowe) i okno komunikatu w stronie,
+// zamiast systemowych prompt/alert blokowanych w podgladzie na iPhonie.
+(function(){
+"use strict";
+function closeAskDialog(){
+  document.removeEventListener("keydown",askDialogKey,true);
+  var ovs=document.querySelectorAll(".askOverlay");
+  for(var i=0;i<ovs.length;i++)ovs[i].remove();
+}
+function askDialogKey(e){
+  if(e.key==="Escape"){e.preventDefault();closeAskDialog();}
+}
+function openAskDialog(title){
+  closeAskDialog();
+  var ov=document.createElement("div");
+  ov.className="askOverlay";ov.id="askOverlay";
+  ov.setAttribute("role","alertdialog");ov.setAttribute("aria-modal","true");
+  var box=document.createElement("div");box.className="askBox neutral";
+  var h=document.createElement("h3");
+  h.textContent=String(title||"").replace(/:\s*$/,"");
+  box.appendChild(h);ov.appendChild(box);
+  ov.onclick=function(e){if(e.target===ov)closeAskDialog();};
+  document.body.appendChild(ov);
+  document.addEventListener("keydown",askDialogKey,true);
+  return box;
+}
+function askBtns(box,buttons){
+  var btns=document.createElement("div");btns.className="askBtns";
+  buttons.forEach(function(b){
+    var btn=document.createElement("button");
+    btn.type="button";btn.className=b.cls;btn.textContent=b.label;
+    btn.onclick=b.onClick;btns.appendChild(btn);
+  });
+  box.appendChild(btns);
+}
+// Okno z polem tekstowym. onOk(nazwa) tylko dla niepustej nazwy po
+// przycieciu spacji; Anuluj/Escape/tlo/pusta nazwa = nic (jak dotad).
+window.askTextDialog=function(title,def,onOk){
+  if(typeof document==="undefined"||!document.body)return;
+  var box=openAskDialog(title);
+  var input=document.createElement("input");
+  input.type="text";input.className="askInput";input.id="askTextInput";
+  input.value=def||"";input.setAttribute("aria-label",String(title||"Nazwa"));
+  input.autocomplete="off";
+  box.appendChild(input);
+  function submit(){
+    var t=String(input.value||"").trim();
+    closeAskDialog();
+    if(t&&onOk)onOk(t);
+  }
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();submit();}
+  });
+  askBtns(box,[
+    {label:"Anuluj",cls:"askNo",onClick:closeAskDialog},
+    {label:"Zatwierdź",cls:"askOk",onClick:submit}
+  ]);
+  input.focus();
+  try{input.select();}catch(e){}
+};
+// Okno komunikatu z przyciskiem OK (zamiennik systemowego alert).
+window.showInfoDialog=function(title,msg){
+  if(typeof document==="undefined"||!document.body)return;
+  var box=openAskDialog(title||"Komunikat");
+  var p=document.createElement("p");p.textContent=msg;
+  box.appendChild(p);
+  askBtns(box,[{label:"OK",cls:"askOk",onClick:closeAskDialog}]);
+  var ok=box.querySelector(".askOk");if(ok)ok.focus();
+};
+})();
+</script>
 <script id="drive-sync">
 // ===== Zapis projektów w Arkuszu Google na Dysku (v19) =====
 // Logowanie: Google Identity Services (token client, zakres drive.file —
@@ -331,7 +460,7 @@ function decideSync(localUpdatedAt,localSyncedUpdatedAt,remoteUpdatedAt,remoteCh
   return (remoteUpdatedAt&&localUpdatedAt&&remoteUpdatedAt>localUpdatedAt)?"adopt":"upload";
 }
 function setStatus(kind,msg){statusKind=kind;statusMsg=msg;renderDriveBar();}
-function showMessage(msg){setStatus("info",msg);if(typeof alert!=="undefined")alert(msg);}
+function showMessage(msg){setStatus("info",msg);if(typeof window!=="undefined"&&window.showInfoDialog)window.showInfoDialog("Komunikat",msg);}
 function renderDriveBar(){
   if(typeof document==="undefined")return;
   var bar=document.getElementById("driveBar");if(!bar)return;
@@ -2459,73 +2588,6 @@ function setZ(i,j,v){
   }
   renderAll();
 }
-function renderRooms(){
-  renderRcds();
-  const tags=computeTags();
-  document.getElementById('rooms').innerHTML=rooms.map((r,i)=>{
-    const no=roomNumber(i);
-    let lastGroup=null;
-    const itemsHtml=r.items.map((it,j)=>({it:it,j:j,tag:tags.get(i+":"+j),roomNo:no}))
-      .sort(compareGrouped).map(({it,j})=>{
-      const grp=typeGroup(it);
-      const groupHead=(grp.idx!==lastGroup)?`<h4 class="devgroup">${esc(grp.label)}</h4>`:"";
-      lastGroup=grp.idx;
-      ensureChoices(it);
-      const tag=tags.get(i+":"+j), count=+it.count||1;
-      const cc=cableCheck(it);
-      const cableWarn=""; // komunikat o kablu jest w ctrlWarnings
-      const itemWarns=(ctrlWarnings()[i+":"+j]||[]).map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")
-        +(pwmAmpInfos()[i+":"+j]||[]).map(w=>`<div class="info">ℹ ${esc(w)}</div>`).join("")+cableWarn;
-      let chain;
-      if(isPureTree(it)){
-        chain=`<div class="chain">Urządzenie Tree (osobno, bez wypustów): <b>${tag}</b> — źródło: magistrala Tree modułu ${it.mod&&it.mod!=="brak"?("<b>"+esc(ctrlLabel(it))+"</b>"):"(moduł nieprzypisany w tabeli)"}.</div>`;
-      }else if(isRack(it)){
-        chain=count>1
-          ? `<div class="chain">Grupa: <b>${count} wypustów, jeden obwód</b>. Łańcuch: Rack 1 → <b>${tag}/1</b>${count>2?" → "+tag+"/2":""}${count>3?" → …":""} → <b>${tag}/${count}</b> — tylko pierwszy wypust idzie z Rack 1, każdy następny z poprzedniego.</div>`
-          : `<div class="chain">Jeden wypust z Rack 1: <b>${tag}/1</b></div>`;
-      }else if(isOlox(it)){
-        chain=`<div class="chain"><b>${count} ${count===1?"lampa":"lamp"}</b> (${totalPower(it)} W razem, ok. ${fmtA(cc.amps)} A przy 24V) — każda lampa to 1 urządzenie Tree na magistrali modułu ${it.mod&&it.mod!=="brak"?("<b>"+esc(ctrlLabel(it))+"</b>"):"(moduł nieprzypisany w tabeli)"}; zasilanie 24V osobnym kablem.</div>`;
-      }else if(isSocket(it)){
-        chain=count>1
-          ? `<div class="chain">Grupa: <b>${count} wypustów, jeden obwód</b> (gniazda 16A, bez mocy obciążenia). Łańcuch: RG1 → <b>${tag}/1</b>${count>2?" → "+tag+"/2":""}${count>3?" → …":""} → <b>${tag}/${count}</b> — tylko pierwszy wypust idzie z RG1, każdy następny z poprzedniego.</div>`
-          : `<div class="chain">Jeden wypust z RG1: <b>${tag}/1</b> (gniazdo 16A, bez mocy obciążenia)</div>`;
-      }else{
-        chain=count>1
-          ? `<div class="chain">Grupa: <b>${count} wypustów, jeden obwód</b> (${totalPower(it)} W razem). Łańcuch: RG1 → <b>${tag}/1</b>${count>2?" → "+tag+"/2":""}${count>3?" → …":""} → <b>${tag}/${count}</b> — tylko pierwszy wypust idzie z RG1, każdy następny z poprzedniego.</div>`
-          : `<div class="chain">Jeden wypust z RG1: <b>${tag}/1</b></div>`;
-      }
-      const countMeta=isPureTree(it)?"":`<span class="meta">× ${count} ${isOlox(it)?(count===1?"lampa":"lamp"):("wypust"+(count===1?"":"ów"))}</span>`;
-      const cableMeta=isOlox(it)
-        ? `<span class="meta">Kabel Tree: <b>${esc(cableTreeOf(it))}</b></span><span class="meta">Kabel zasilania 24V: <b class="${cc.ok?"":"bad"}">${esc(cablePowerOf(it))}</b></span>`
-        : `<span class="meta">Kabel: <b class="${cc.ok?"":"bad"}">${esc(cableOf(it))}</b></span>`;
-      return groupHead+`<div class="item"><div class="itemline"><b class="tag">${tag}</b> <b>${esc(descOf(it))}</b>
-        ${countMeta}
-        <span class="meta">${isRack(it)?"Źródło":"Moduł"}: <b>${esc(ctrlLabel(it))}</b></span>
-        ${cableMeta}</div>
-        <button onclick="openEdit(${i},${j})">Edytuj</button>
-        ${isPureTree(it)
-          ? `<button class="ghost" onclick="addOutlet(${i},${j},1)">+ taka sama (nowe urządzenie)</button>`
-          : `<button class="ghost" onclick="addOutlet(${i},${j},1)">+ taka sama / ${isOlox(it)?"kolejna lampa":"kolejny wypust"} (${count})</button>
-        ${count>1?`<button class="ghost" onclick="addOutlet(${i},${j},-1)">− ${isOlox(it)?"lampa":"wypust"}</button>`:""}`}
-        <button class="del" onclick="rooms[${i}].items.splice(${j},1);renderAll()">usuń</button>${itemWarns}${chain}</div>`;
-    }).join("");
-    return `<div class="room" style="background:${roomBgs[i%roomBgs.length]};border-color:${roomAccents[i%roomAccents.length]}">
-    <h3 style="background:${roomAccents[i%roomAccents.length]}">${esc(r.name)} ${no}</h3>
-    <label>Nazwa <input value="${esc(r.name)}" size="14" onchange="rooms[${i}].name=this.value;renderAll()"></label>
-    <label>Kondygnacja <select onchange="rooms[${i}].floor=this.value;renderAll()">
-      <option value="1" ${r.floor==="1"?"selected":""}>Parter</option>
-      <option value="2" ${r.floor==="2"?"selected":""}>Piętro</option>
-      <option value="0" ${r.floor==="0"?"selected":""}>Piwnica</option>
-      <option value="zew" ${r.floor==="zew"?"selected":""}>Zewnątrz</option></select></label>
-    <label><input type="number" value="${r.area}" style="width:70px" onchange="rooms[${i}].area=+this.value"> m²</label>
-    <button onclick="rooms.splice(${i},1);renderAll()">Usuń pomieszczenie</button>
-    <p><b>Urządzenia:</b></p>${itemsHtml||'<p class="small">brak urządzeń</p>'}
-    <p><button onclick="openNew(${i})">+ urządzenie</button></p>
-    </div>`;
-  }).join("");
-  document.getElementById('legend').innerHTML="<b>Oznaczenia z arkusza punktów:</b> "+
-    Object.keys(TYPES).filter(k=>k!=="wlasne").map(k=>`<span><b>${TYPES[k].prefix}</b> ${TYPES[k].label}</span>`).join("");
-}
 function setIt(i,j,k,v){
   const it=rooms[i].items[j]; it[k]=v;
   // Zmiana napięcia/rodzaju LED odświeża tylko propozycję, jeśli wybór nie był ręczny.
@@ -2553,15 +2615,6 @@ function addOutlet(i,j,d){
     renderAll();return;
   }
   it.count=Math.max(1,(+it.count||1)+d);
-  renderAll();
-}
-function addRoom(){
-  rooms.push({name:document.getElementById("newName").value||"Pomieszczenie",
-    floor:document.getElementById("newFloor").value,
-    area:+document.getElementById("newArea").value||0,
-    items:[{type:"lampa",name:"Lampa sufitowa",count:1,volt:"230V",power:12,dim:"tak"},
-           {type:"touch",name:"Touch Tree",count:1},
-           {type:"obecnosc",name:"Czujnik obecności",count:1}]});
   renderAll();
 }
 let visibleKeys=[];
@@ -3172,6 +3225,10 @@ function saveModal(){
   if(isNanoId(it.mod))taken.nano.add(parseInt(it.mod.slice(4))||0);
   if(isRgbwId(it.mod))taken.rgbw.add(parseInt(it.mod.slice(4))||0);
   for(let n=0;n<(editing.clones||0);n++)clones.push(circuitCopy(it,taken));
+  clones.forEach(function(c,k){if(c.planPos)c.planPos={x:Math.min(98,c.planPos.x+(k+1)*1.8),y:Math.min(98,c.planPos.y+(k+1)*1.8)};});
+  if(editing.j!==null&&target!==editing.i&&rooms[target]&&rooms[target].planRect){
+    const rc=rooms[target].planRect;it.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};
+  }
   if(editing.j===null){
     rooms[target].items.push(it);
     clones.forEach(function(c){rooms[target].items.push(c);});
@@ -3315,6 +3372,7 @@ let projectStore=null, suppressAutosave=false, lastSavedAt="";
 function cloneState(o){return JSON.parse(JSON.stringify(o));}
 function snapshotState(){
   return {modules:cloneState(modules),rcds:cloneState(rcds),rooms:cloneState(rooms),boardDevices:cloneState(boardDevices),
+          floorPlans:cloneState(floorPlans),activePlanId:activePlanId,floorPlan:cloneState(floorPlan),
           protLayout:cloneState(protLayout),customCables:cloneState(customCables)};
 }
 function validState(st){
@@ -3323,6 +3381,16 @@ function validState(st){
 function applyState(st){
   modules=cloneState(st.modules);rcds=cloneState(st.rcds);rooms=cloneState(st.rooms);
   boardDevices=Array.isArray(st.boardDevices)?cloneState(st.boardDevices):[];
+  const norm=normalizePlans(st);
+  floorPlans=norm.plans;activePlanId=norm.activeId;floorPlan=activePlan();
+  assignRoomsToPlans(norm.legacy);
+  planScaleDraft=null;planScaleMeters=floorPlan.scale?floorPlan.scale.meters:4;
+  planRoomEdit=null;planZoom=null;
+  syncRoomAreas();
+  planRoomSel=firstRoomOnActivePlan();planMode="device";
+  if(norm.legacy&&rooms.length&&rooms.some(function(r){return r.floor!==floorPlan.floor;}))
+    planMsg="Stary projekt z jednym rzutem: wszystkie pomieszczenia zostały na tym rzucie. "+
+      "Dodaj rzut piętra zakładką powyżej i przenieś pomieszczenia edycją z planu, jeśli trzeba.";
   migrateNanoModules(); // stare projekty: Nano z szyny -> Nano 1, 2… w tabeli
   protLayout=(st.protLayout&&typeof st.protLayout==="object")?cloneState(st.protLayout):{};
   customCables=Array.isArray(st.customCables)?st.customCables.filter(c=>typeof c==="string"&&c.trim()):[];
@@ -3332,7 +3400,10 @@ function applyState(st){
 }
 function emptyState(){
   return {modules:[],rcds:[{id:"R1",type:"2P 25A 30mA typ A"},{id:"R2",type:"2P 40A 30mA typ A"},{id:"R3",type:"4P 40A 30mA typ A"}],
-          rooms:[],boardDevices:[],protLayout:{},customCables:cloneState(customCables)};
+          rooms:[],boardDevices:[],
+          floorPlans:[{id:"plan-parter",floor:"1",image:"",name:"",ratio:1.5,scale:null}],
+          activePlanId:"plan-parter",floorPlan:{image:"",name:"",ratio:1.5},
+          protLayout:{},customCables:cloneState(customCables)};
 }
 function newProjectId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function currentProject(){
@@ -3343,7 +3414,24 @@ function persistStore(){
   try{
     if(typeof localStorage!=="undefined")localStorage.setItem(PROJECTS_KEY,JSON.stringify(projectStore));
     lastSavedAt=new Date().toLocaleTimeString("pl-PL");
-  }catch(e){}
+  }catch(e){
+    // Brak miejsca (limit ~5 MB, duży rzut): zapisz projekty BEZ obrazu rzutu,
+    // żeby reszta danych się zapisała. Obraz trzyma IndexedDB (planIdbSave)
+    // i po odświeżeniu wraca z niej (restorePlanFromIdb).
+    try{
+      const slim=JSON.parse(JSON.stringify(projectStore));
+      slim.projects.forEach(function(p){
+        if(!p.state)return;
+        if(p.state.floorPlan&&p.state.floorPlan.image){
+          p.state.floorPlan.image="";p.state.floorPlan.imageInIdb=true;
+        }
+        (p.state.floorPlans||[]).forEach(function(pl){
+          if(pl&&pl.image){pl.image="";pl.imageInIdb=true;}
+        });});
+      localStorage.setItem(PROJECTS_KEY,JSON.stringify(slim));
+      lastSavedAt=new Date().toLocaleTimeString("pl-PL");
+    }catch(e2){}
+  }
 }
 function autosave(){
   if(suppressAutosave||!projectStore)return;
@@ -3367,6 +3455,7 @@ function initProjects(){
   }catch(e){store=null;}
   if(!store||!Array.isArray(store.projects)||!store.projects.length||!store.projects.every(p=>p&&p.id&&validState(p.state))){
     // Pierwsze uruchomienie: projekt przykładowy z danymi startowymi programu.
+    assignRoomsToPlans(true);
     const id=newProjectId();
     store={version:16,currentId:id,projects:[{id:id,name:"Przykład",createdAt:new Date().toISOString(),
       updatedAt:new Date().toISOString(),state:snapshotState()}]};
@@ -3401,49 +3490,86 @@ function switchToProject(id){
   projectStore.currentId=p.id;
   suppressAutosave=true;applyState(p.state);suppressAutosave=false;
   persistStore();renderAll();
+  restorePlanFromIdb(p.id);
 }
 function openProject(id){
   if(!projectStore||id===projectStore.currentId){renderProjectBar();return;}
   autosave();switchToProject(id);
   if(window.DriveSync)DriveSync.projectOpened(id);
 }
-function askProjectName(title,def){
-  const n=(typeof prompt!=="undefined")?prompt(title,def||""):def;
-  if(n==null)return null;
-  const t=String(n).trim();
-  return t||null;
+function askProjectName(title,def,onOk){
+  window.askTextDialog(title,def||"",onOk);
 }
 function newProject(){
-  const name=askProjectName("Nazwa projektu / klient:","");if(!name)return;
+  askProjectName("Nazwa projektu / klient:","",function(name){
   autosave();
   const id=newProjectId();
   projectStore.projects.push({id:id,name:name,createdAt:new Date().toISOString(),
     updatedAt:new Date().toISOString(),state:emptyState()});
   switchToProject(id);
   if(window.DriveSync)DriveSync.scheduleSave(id);
+  });
 }
 function duplicateProject(){
   const cur=currentProject();if(!cur)return;
-  const name=askProjectName("Nazwa kopii projektu:",cur.name+" (kopia)");if(!name)return;
+  askProjectName("Nazwa kopii projektu:",cur.name+" (kopia)",function(name){
   autosave();
   const id=newProjectId();
   projectStore.projects.push({id:id,name:name,createdAt:new Date().toISOString(),
     updatedAt:new Date().toISOString(),state:cloneState(cur.state)});
   switchToProject(id);
   if(window.DriveSync)DriveSync.scheduleSave(id);
+  });
 }
 function renameProject(){
   const cur=currentProject();if(!cur)return;
-  const name=askProjectName("Nowa nazwa projektu / klienta:",cur.name);if(!name)return;
+  askProjectName("Nowa nazwa projektu / klienta:",cur.name,function(name){
   cur.name=name;cur.updatedAt=new Date().toISOString();persistStore();renderProjectBar();
   if(window.DriveSync)DriveSync.projectRenamed(cur.id);
+  });
+}
+
+// v40: wlasne potwierdzenie w stronie. Systemowe confirm w podgladzie
+// HTML na iPhonie (WKWebView) jest blokowane i zwraca false bez okna —
+// usuwanie pomieszczenia/rzutu wygladalo przez to jak niedzialajace.
+let askConfirmState=null;
+function askConfirm(title,msg,yesLabel,onYes){
+  closeAskConfirm();
+  const ov=document.createElement("div");
+  ov.className="askOverlay";ov.id="askOverlay";
+  ov.setAttribute("role","alertdialog");ov.setAttribute("aria-modal","true");
+  const box=document.createElement("div");box.className="askBox";
+  const h=document.createElement("h3");h.textContent=title;
+  const p=document.createElement("p");p.textContent=msg;
+  const btns=document.createElement("div");btns.className="askBtns";
+  const no=document.createElement("button");no.type="button";no.className="askNo";
+  no.textContent="Anuluj";
+  const yes=document.createElement("button");yes.type="button";yes.className="askYes";
+  yes.textContent=yesLabel||"Tak, usuń";
+  no.onclick=function(){closeAskConfirm();};
+  yes.onclick=function(){const cb=askConfirmState&&askConfirmState.onYes;
+    closeAskConfirm();if(cb)cb();};
+  ov.onclick=function(e){if(e.target===ov)closeAskConfirm();};
+  btns.appendChild(no);btns.appendChild(yes);
+  box.appendChild(h);box.appendChild(p);box.appendChild(btns);
+  ov.appendChild(box);document.body.appendChild(ov);
+  askConfirmState={ov:ov,onYes:onYes};
+  document.addEventListener("keydown",askConfirmKey);
+  yes.focus();
+}
+function askConfirmKey(e){if(e.key==="Escape")closeAskConfirm();}
+function closeAskConfirm(){
+  document.removeEventListener("keydown",askConfirmKey);
+  const ov=document.getElementById("askOverlay");
+  if(ov)ov.remove();
+  askConfirmState=null;
 }
 function deleteProject(){
   const cur=currentProject();if(!cur)return;
   const msg=cur.driveFileId
     ?"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki i przenieść jego arkusz na Dysku Google do kosza? Z kosza Dysku da się go odzyskać przez 30 dni."
     :"Usunąć projekt „"+cur.name+"” z pamięci tej przeglądarki? Tego nie da się cofnąć (chyba że masz eksport JSON).";
-  if(typeof confirm!=="undefined"&&!confirm(msg))return;
+  askConfirm("Usunąć projekt?",msg,"Tak, usuń projekt",function(){
   const deleted={id:cur.id,name:cur.name,driveFileId:cur.driveFileId||null};
   projectStore.projects=projectStore.projects.filter(p=>p.id!==cur.id);
   if(!projectStore.projects.length){
@@ -3453,12 +3579,16 @@ function deleteProject(){
   }
   switchToProject(projectStore.projects[0].id);
   if(window.DriveSync)DriveSync.projectDeleted(deleted);
+  });
 }
 function clearProject(){
   const cur=currentProject();if(!cur)return;
-  if(typeof confirm!=="undefined"&&!confirm("Wyczyścić projekt „"+cur.name+"”? Moduły, pomieszczenia i urządzenia znikną (własne kable zostają)."))return;
+  askConfirm("Wyczyścić projekt?",
+    "Wyczyścić projekt „"+cur.name+"”? Moduły, pomieszczenia i urządzenia znikną (własne kable zostają).",
+    "Tak, wyczyść",function(){
   suppressAutosave=true;applyState(emptyState());suppressAutosave=false;
   renderAll();
+  });
 }
 function exportProject(){
   const cur=currentProject();if(!cur)return;
@@ -3490,7 +3620,8 @@ function importProject(input){
       switchToProject(id);
       if(window.DriveSync)DriveSync.scheduleSave(id);
     }catch(e){
-      if(typeof alert!=="undefined")alert("Nie udało się wczytać pliku — to nie jest eksport projektu rozdzielnicy (JSON).");
+      window.showInfoDialog("Błąd importu",
+        "Nie udało się wczytać pliku — to nie jest eksport projektu rozdzielnicy (JSON).");
     }
     input.value="";
   };
@@ -3501,7 +3632,7 @@ function importProject(input){
 // Budowane z zapisanego stanu projektu tymi samymi funkcjami co tabela
 // programu; zakładka „Dane” (pełny stan do wczytania) dokłada synchronizacja.
 function buildSheetTables(p){
-  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout,boardDevices:boardDevices};
+  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout,boardDevices:boardDevices,floorPlan:floorPlan,floorPlans:floorPlans,activePlanId:activePlanId};
   try{
     modules=cloneState(p.state.modules);rcds=cloneState(p.state.rcds);
     rooms=cloneState(p.state.rooms);
@@ -3642,7 +3773,7 @@ function buildSheetTables(p){
       boldRows:{"Moduły":moduleBoldRows,"Podsumowanie":summaryBoldRows},
       rowCounts:{"Urządzenia":devices.length,"Moduły":mods.length,"Podsumowanie":summary.length}};
   }finally{
-    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;boardDevices=keep.boardDevices;
+    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;boardDevices=keep.boardDevices;floorPlan=keep.floorPlan;floorPlans=keep.floorPlans;activePlanId=keep.activePlanId;
   }
 }
 
@@ -3802,9 +3933,1193 @@ function downloadSchematic(){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
-function renderAll(){normalizeProtectionValues();normalizeExemplarPsu();renderModules();renderBoardDevices();renderBoardViz();renderRooms();calc();renderSchematic();autosave();}
+
+// ===== v38 PODGLĄD: wszystko na rzutach domu (jak EH Designer) =====
+// v38: listy pomieszczeń już nie ma — pomieszczenie tworzy się prostokątem
+// na rzucie, edytuje kliknięciem etykiety prostokąta (panel na planie),
+// urządzenia dodaje kliknięciem i edytuje z markerów / panelu pomieszczenia.
+// Kilka rzutów z zakładkami (piwnica/parter/piętro/zewnątrz): każdy ma własny
+// obraz, prostokąty, markery i skalę; pomieszczenie należy do rzutu
+// (room.planId), numeracja wg piętra pomieszczenia (1.x/2.x/0.x/1.0).
+// Stary projekt z jednym rzutem (floorPlan) migruje do floorPlans[0] bez
+// utraty: wszystkie pomieszczenia zostają na tym rzucie.
+// Rzut (obraz albo 1. strona PDF) jako tło, pomieszczenia zaznaczane
+// prostokątami powiązanymi z pomieszczeniami projektu (room.planRect, % rzutu),
+// urządzenia dodawane kliknięciem w pomieszczeniu z palety typów — lądują
+// w projekcie jak zwykłe (lista pomieszczeń, dolna tabela, schemat), z kolejnym
+// oznaczeniem Piotrka (np. TLox 1.1.1) i markerem na planie (it.planPos, %).
+// Marker: przeciąganie = przesunięcie, klik = edycja urządzenia, × = usunięcie.
+// Rzut jest kompresowany (max 1600 px, JPEG) i zapisuje się w projekcie
+// (localStorage + Arkusz Google), więc trzymamy go mały — cel < ~700 KB.
+let floorPlans=[{id:"plan-parter",floor:"1",image:"",name:"",ratio:1.5,scale:null}];
+let activePlanId="plan-parter";
+let floorPlan=floorPlans[0]; // aktywny rzut (ten sam obiekt co w floorPlans)
+let planNewFloor="2"; // kondygnacja kolejnego rzutu z przycisku „Dodaj rzut"
+function planUid(){return "plan-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function planFloorShort(f){return {"0":"Piwnica","1":"Parter","2":"Piętro","zew":"Zewnątrz"}[f]||f;}
+function planLabel(pl){
+  const same=floorPlans.filter(function(p){return p.floor===pl.floor;});
+  const base=planFloorShort(pl.floor);
+  return same.length>1?base+" "+(same.indexOf(pl)+1):base;
+}
+function activePlan(){
+  return floorPlans.find(function(p){return p.id===activePlanId;})||floorPlans[0];
+}
+function planOfRoom(i){
+  const r=rooms[i];
+  return (r&&floorPlans.find(function(p){return p.id===r.planId;}))||floorPlan;
+}
+function roomOnActivePlan(i){return !!rooms[i]&&rooms[i].planId===activePlanId;}
+function firstRoomOnActivePlan(){
+  const i=rooms.findIndex(function(r){return r.planId===activePlanId;});
+  return i>=0?i:0;
+}
+function sanitizePlan(pl,fallbackFloor){
+  const floors=["0","1","2","zew"];
+  return {id:(pl&&typeof pl.id==="string"&&pl.id)?pl.id:planUid(),
+    floor:floors.indexOf(pl&&pl.floor)>=0?pl.floor:(fallbackFloor||"1"),
+    image:(pl&&typeof pl.image==="string")?pl.image:"",
+    name:(pl&&typeof pl.name==="string")?pl.name:"",
+    ratio:(pl&&+pl.ratio>0)?+pl.ratio:1.5,
+    scale:(pl&&planScaleValid(pl.scale))?cloneState(pl.scale):null};
+}
+function normalizePlans(st){
+  if(st&&Array.isArray(st.floorPlans)&&st.floorPlans.length){
+    const seen=new Set();
+    const plans=st.floorPlans.map(function(pl){
+      const p=sanitizePlan(pl,"1");
+      while(seen.has(p.id))p.id=planUid();
+      seen.add(p.id);return p;
+    });
+    const active=plans.some(function(p){return p.id===st.activePlanId;})?st.activePlanId:plans[0].id;
+    return {plans:plans,activeId:active,legacy:false};
+  }
+  // Migracja v37 i starszych: jeden rzut floorPlan -> pierwszy rzut listy.
+  const roomFloors=[...new Set((st&&st.rooms||[]).map(function(r){return r.floor;}))];
+  const floor=roomFloors.length===1?roomFloors[0]:"1";
+  const legacy=sanitizePlan(st&&st.floorPlan,floor);
+  legacy.id="plan-migracja";legacy.floor=floor;
+  return {plans:[legacy],activeId:legacy.id,legacy:true};
+}
+function assignRoomsToPlans(legacy){
+  rooms.forEach(function(r){
+    if(floorPlans.some(function(p){return p.id===r.planId;}))return;
+    if(legacy){r.planId=floorPlans[0].id;return;}
+    let pl=floorPlans.find(function(p){return p.floor===r.floor;});
+    if(!pl){ // pomieszczenie kondygnacji bez rzutu dostaje własny pusty rzut
+      pl={id:planUid(),floor:r.floor||"1",image:"",name:"",ratio:1.5,scale:null};
+      floorPlans.push(pl);
+    }
+    r.planId=pl.id;
+  });
+}
+function switchPlan(id){
+  const pl=floorPlans.find(function(p){return p.id===id;});
+  if(!pl||pl.id===activePlanId)return;
+  activePlanId=pl.id;floorPlan=pl;
+  planMode="device";planScaleDraft=null;planRoomEdit=null;planZoom=null;
+  planScaleMeters=pl.scale?pl.scale.meters:4;
+  planNewRoom.floor=pl.floor;
+  planRoomSel=firstRoomOnActivePlan();
+  const n=rooms.filter(function(r){return r.planId===pl.id;}).length;
+  planMsg="Rzut: "+planLabel(pl)+" ("+planFloorLabel(pl.floor)+") — pomieszczeń: "+n+
+    (pl.image?"":". Wgraj obraz rzutu albo rysuj prostokąty na siatce.");
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+}
+function addPlan(){
+  const pl={id:planUid(),floor:planNewFloor||"2",image:"",name:"",ratio:1.5,scale:null};
+  floorPlans.push(pl);
+  activePlanId=pl.id;floorPlan=pl;
+  planMode="device";planScaleDraft=null;planRoomEdit=null;planZoom=null;planScaleMeters=4;
+  planNewRoom.floor=pl.floor;planRoomSel=0;
+  planMsg="Dodano rzut "+planLabel(pl)+" ("+planFloorLabel(pl.floor)+
+    "). Wgraj jego obraz, ustaw skalę i rysuj pomieszczenia prostokątami.";
+  renderAll();
+}
+function deleteActivePlan(){
+  if(floorPlans.length<2){
+    planMsg="To ostatni rzut projektu ("+planLabel(floorPlan)+") — nie usuwam go. "+
+      "Najpierw dodaj inny rzut przyciskiem „+ Dodaj rzut”, potem usuń ten.";
+    renderFloorPlan();return;
+  }
+  const doomed=rooms.filter(function(r){return r.planId===activePlanId;});
+  const devN=doomed.reduce(function(s,r){return s+r.items.length;},0);
+  const names=doomed.map(function(r){return r.name;}).join(", ");
+  const msg="Usunąć rzut/kondygnację "+planLabel(floorPlan)+" ("+planFloorLabel(floorPlan.floor)+")?\n\n"+
+    "Zniknie: "+(floorPlan.image?"wgrany obraz rzutu, ":"")+"skala tego rzutu"+
+    (doomed.length?", "+doomed.length+" pomieszczeń ("+names+") wraz z urządzeniami ("+devN+")":"")+
+    ".\n\nTej operacji nie cofniesz.";
+  askConfirm("Usunąć rzut/kondygnację?",msg,"Tak, usuń rzut",function(){
+  const goneLabel=planLabel(floorPlan);
+  rooms=rooms.filter(function(r){return r.planId!==activePlanId;});
+  floorPlans=floorPlans.filter(function(p){return p.id!==activePlanId;});
+  activePlanId=floorPlans[0].id;floorPlan=floorPlans[0];
+  planMode="device";planScaleDraft=null;planRoomEdit=null;planZoom=null;
+  planScaleMeters=floorPlan.scale?floorPlan.scale.meters:4;
+  planNewRoom.floor=floorPlan.floor;planRoomSel=firstRoomOnActivePlan();
+  planMsg="Usunięto rzut "+goneLabel+
+    (doomed.length?" wraz z pomieszczeniami ("+doomed.length+") i urządzeniami ("+devN+")":"")+
+    ". Aktywny rzut: "+planLabel(floorPlan)+".";
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+  });
+}
+function setActivePlanFloor(f){
+  if(f===floorPlan.floor)return;
+  floorPlan.floor=f;
+  let moved=0;
+  rooms.forEach(function(r){if(r.planId===activePlanId){r.floor=f;moved++;}});
+  planNewRoom.floor=f;
+  planMsg="Kondygnacja rzutu: "+planFloorLabel(f)+
+    (moved?" — pomieszczenia tego rzutu ("+moved+") mają teraz tę kondygnację i nowe numery.":".");
+  renderAll();
+}
+// v36-v38: wyświetlanie rzutu. Obraz trzymamy w pamięci strony jako Blob i
+// pokazujemy przez Blob URL ustawiany programowo na <img> — NIE wstawiamy
+// całego data URL przez innerHTML (podgląd iOS/WKWebView nie dekodował
+// ~0,5 mln znaków w atrybucie src i pokazywał zepsuty obrazek).
+// Kopia obrazu ląduje też w IndexedDB per projekt: localStorage ma limit
+// ~5 MB i przy dużym rzucie zapis projektu mógł się nie powieść po cichu.
+let planBlobUrl="",planBlobKey="";
+function planImageKey(image){return image?image.length+":"+image.slice(0,64)+":"+image.slice(-32):"";}
+function planDataUrlToBlob(dataUrl){
+  const comma=dataUrl.indexOf(",");if(comma<0)return null;
+  const head=dataUrl.slice(0,comma),body=dataUrl.slice(comma+1);
+  const mime=(head.match(/data:([^;]+)/)||[])[1]||"image/jpeg";
+  if(/;base64/i.test(head)){
+    const bin=atob(body),bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new Blob([bytes],{type:mime});
+  }
+  return new Blob([decodeURIComponent(body)],{type:mime});
+}
+function planBlobUrlFor(image){
+  const key=planImageKey(image);
+  if(key&&key===planBlobKey&&planBlobUrl)return planBlobUrl;
+  let url="";
+  try{
+    const blob=planDataUrlToBlob(image);
+    if(blob)url=URL.createObjectURL(blob);
+  }catch(e){url="";}
+  if(planBlobUrl&&planBlobUrl!==url){try{URL.revokeObjectURL(planBlobUrl);}catch(e){}}
+  planBlobUrl=url;planBlobKey=key;
+  return url;
+}
+function planDataUrlValid(image){
+  if(!image||typeof image!=="string")return false;
+  if(image.indexOf("data:image/svg+xml")===0)return image.length>100;
+  const m=image.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if(!m||m[2].length<2000||m[2].length%4!==0)return false;
+  try{ // nagłówek i koniec pliku muszą się dekodować (JPEG: SOI … EOI)
+    const head=atob(m[2].slice(0,16)),tail=atob(m[2].slice(-16));
+    if(m[1]==="jpeg")return head.charCodeAt(0)===0xFF&&head.charCodeAt(1)===0xD8&&
+      tail.charCodeAt(tail.length-2)===0xFF&&tail.charCodeAt(tail.length-1)===0xD9;
+    return true;
+  }catch(e){return false;}
+}
+// IndexedDB: kopia obrazu rzutu per projekt (Blob + nazwa + proporcje).
+function planIdbOpen(){
+  return new Promise(function(res,rej){
+    if(typeof indexedDB==="undefined"){rej(new Error("brak IndexedDB"));return;}
+    const rq=indexedDB.open("rozdzielnica-rzuty",1);
+    rq.onupgradeneeded=function(){rq.result.createObjectStore("rzuty");};
+    rq.onsuccess=function(){res(rq.result);};
+    rq.onerror=function(){rej(rq.error||new Error("IndexedDB"));};
+  });
+}
+function planIdbSave(projectId){
+  if(!projectId)return Promise.resolve(false);
+  if(!floorPlans.some(function(p){return p.image;})){planIdbDelete(projectId);return Promise.resolve(false);}
+  let blob=null;try{blob=planDataUrlToBlob(floorPlan.image);}catch(e){}
+  const rec={plans:floorPlans.map(function(p){
+      let b=null;try{b=p.image?planDataUrlToBlob(p.image):null;}catch(e){}
+      return {id:p.id,floor:p.floor,blob:b,name:p.name,ratio:p.ratio,image:p.image,scale:p.scale||null};
+    }),activePlanId:activePlanId,
+    blob:blob,name:floorPlan.name,ratio:floorPlan.ratio,image:floorPlan.image,scale:floorPlan.scale||null};
+  return planIdbOpen().then(function(db){
+    return new Promise(function(res){
+      const tx=db.transaction("rzuty","readwrite");
+      tx.objectStore("rzuty").put(rec,projectId);
+      tx.oncomplete=function(){db.close();res(true);};
+      tx.onerror=function(){db.close();res(false);};
+    });
+  }).catch(function(){return false;});
+}
+function planIdbDelete(projectId){
+  if(!projectId)return;
+  planIdbOpen().then(function(db){
+    const tx=db.transaction("rzuty","readwrite");
+    tx.objectStore("rzuty").delete(projectId);
+    tx.oncomplete=function(){db.close();};
+  }).catch(function(){});
+}
+function restorePlanFromIdb(projectId){
+  // Po odświeżeniu/przełączeniu: obrazy rzutów, których brak w zapisie
+  // lokalnym (limit localStorage), wracają z IndexedDB — każdy rzut osobno.
+  if(!projectId)return;
+  const missing=floorPlans.filter(function(p){return !planDataUrlValid(p.image);});
+  if(!missing.length){planIdbSave(projectId);return;}
+  planIdbOpen().then(function(db){
+    return new Promise(function(res){
+      const rq=db.transaction("rzuty").objectStore("rzuty").get(projectId);
+      rq.onsuccess=function(){db.close();res(rq.result||null);};
+      rq.onerror=function(){db.close();res(null);};
+    });
+  }).then(function(rec){
+    const cur=currentProject();
+    if(!rec||!cur||cur.id!==projectId)return;
+    let filled=0;
+    floorPlans.forEach(function(pl){
+      if(planDataUrlValid(pl.image))return;
+      let src=(rec.plans||[]).find(function(x){return x.id===pl.id;});
+      if(!src&&floorPlans.length===1&&rec.image)src=rec; // stary zapis jednego rzutu
+      if(!src||!planDataUrlValid(src.image||""))return;
+      pl.image=src.image;pl.name=src.name||pl.name||"Rzut domu";
+      pl.ratio=src.ratio||pl.ratio||1.5;
+      if(!pl.scale&&planScaleValid(src.scale))pl.scale=src.scale;
+      filled++;
+    });
+    if(!filled)return;
+    planScaleMeters=floorPlan.scale?floorPlan.scale.meters:planScaleMeters;
+    syncRoomAreas();
+    renderAll();
+  }).catch(function(){});
+}
+let planMode="device"; // "device" = urządzenia, "room" = prostokąt istniejącego, "newroom" = nowe pomieszczenie
+let planType="touch", planRoomSel=0, planMsg="", planDrag=null;
+// Dane nowego pomieszczenia wpisywane nad planem (nazwa, piętro, powierzchnia);
+// trzymane poza renderem, żeby wpisywanie nie ginęło przy odświeżeniu sekcji.
+let planNewRoom={name:"Sypialnia",floor:"1",area:12};
+const PLAN_FLOORS=[["1","Parter (1.x)"],["2","Piętro (2.x)"],["0","Piwnica (0.x)"],["zew","Zewnątrz (1.0)"]];
+function planFloorLabel(f){const x=PLAN_FLOORS.find(function(o){return o[0]===f;});return x?x[1]:f;}
+function startNewRoomOnPlan(){
+  planMode="newroom";planNewRoom.floor=floorPlan.floor;
+  planMsg="Przeciągnij na rzucie "+planLabel(floorPlan)+" prostokąt nowego pomieszczenia „"+
+    ((planNewRoom.name||"").trim()||"Pomieszczenie")+"” ("+planFloorLabel(floorPlan.floor)+").";
+  renderFloorPlan();
+  const stage=document.getElementById("planStage");
+  if(stage&&stage.scrollIntoView)stage.scrollIntoView({block:"nearest"});
+}
+function createRoomOnPlan(rect){
+  const name=(planNewRoom.name||"").trim()||"Pomieszczenie";
+  rooms.push({name:name,floor:floorPlan.floor,planId:activePlanId,
+    area:+planNewRoom.area||0,items:[],planRect:rect});
+  const i=rooms.length-1;
+  planRoomSel=i;planMode="device";
+  syncRoomAreas();
+  const a=roomAreaM2(i);
+  planMsg="Utworzono pomieszczenie "+name+" "+roomNumber(i)+(a!=null?" · "+fmtM2(a):"")+
+    ". Kliknij je, żeby powiększyć i dodawać urządzenia, albo utwórz kolejne pomieszczenie.";
+  return i;
+}
+const PLAN_TYPES=["touch","lampa","led","olox","gniazdo","gniazdo_sterowane","zaluzja",
+  "obecnosc","okno","przycisk","internet","kamera","zalania","rozdzielacz_lox"];
+// Panel edycji pomieszczenia otwierany z planu (etykieta prostokąta albo
+// przycisk przy wyborze pomieszczenia) — zastępuje dawną listę pomieszczeń.
+let planRoomEdit=null;
+// v39: powiększenie pomieszczenia na całą stronę. planZoom = indeks
+// pomieszczenia albo null (cały rzut). Widok to wycinek rzutu (prostokąt
+// pomieszczenia + margines) przeskalowany na ekran; współrzędne urządzeń
+// dalej zapisują się w % całego rzutu, więc pozycje są dokładne.
+let planZoom=null;
+function roomZoomView(i){
+  const rc=rooms[i]&&rooms[i].planRect;if(!rc)return null;
+  const mx=Math.max(3,rc.w*0.18),my=Math.max(3,rc.h*0.18);
+  let x=rc.x-mx,y=rc.y-my,w=rc.w+2*mx,h=rc.h+2*my;
+  if(x<0)x=0;if(y<0)y=0;
+  if(x+w>100)x=Math.max(0,100-w);
+  if(y+h>100)y=Math.max(0,100-h);
+  w=Math.min(w,100-x);h=Math.min(h,100-y);
+  const r2=function(v){return Math.round(v*100)/100;};
+  return {x:r2(x),y:r2(y),w:r2(w),h:r2(h)};
+}
+function planToZoomPt(p,view){
+  return {x:(p.x-view.x)/view.w*100,y:(p.y-view.y)/view.h*100};
+}
+function zoomToPlanPt(p,view){
+  return {x:planClamp(view.x+p.x/100*view.w),y:planClamp(view.y+p.y/100*view.h)};
+}
+function openRoomZoom(i){
+  if(!rooms[i])return;
+  if(rooms[i].planId!==activePlanId){
+    const pl=floorPlans.find(function(p){return p.id===rooms[i].planId;});
+    if(pl){activePlanId=pl.id;floorPlan=pl;planScaleDraft=null;
+      planScaleMeters=pl.scale?pl.scale.meters:4;planNewRoom.floor=pl.floor;}
+  }
+  if(!rooms[i].planRect){
+    planZoom=null;planRoomSel=i;
+    planMsg="Pomieszczenie "+rooms[i].name+" "+roomNumber(i)+
+      " nie ma prostokąta na rzucie — narysuj go, a potem kliknij pomieszczenie, żeby je powiększyć.";
+    renderFloorPlan();return;
+  }
+  planZoom=i;planRoomSel=i;planMode="device";
+  planMsg="Powiększenie: "+rooms[i].name+" "+roomNumber(i)+
+    ". Wybierz typ urządzenia i stuknij dokładne miejsce w pomieszczeniu. "+
+    "Marker przeciągasz palcem, stuknięcie markera edytuje urządzenie.";
+  renderFloorPlan();
+}
+function closeRoomZoom(){
+  planZoom=null;
+  planMsg="Cały rzut "+planLabel(floorPlan)+". Kliknij pomieszczenie, żeby je powiększyć.";
+  renderFloorPlan();
+}
+function editRoomFromZoom(){
+  const i=planZoom;planZoom=null;
+  if(i!=null)openRoomEdit(i);else renderFloorPlan();
+}
+function openRoomEdit(i){
+  if(!rooms[i])return;
+  if(rooms[i].planId!==activePlanId){
+    const pl=floorPlans.find(function(p){return p.id===rooms[i].planId;});
+    if(pl){activePlanId=pl.id;floorPlan=pl;planScaleDraft=null;
+      planScaleMeters=pl.scale?pl.scale.meters:4;planNewRoom.floor=pl.floor;}
+  }
+  planRoomEdit=i;planRoomSel=i;planMode="device";
+  planMsg="Edycja pomieszczenia "+rooms[i].name+" "+roomNumber(i)+
+    " (rzut "+planLabel(planOfRoom(i))+"). Urządzenia edytujesz też kliknięciem markera na planie.";
+  renderAll();
+  const panel=document.getElementById("planRoomEdit");
+  if(panel&&panel.scrollIntoView)panel.scrollIntoView({block:"nearest"});
+}
+function closeRoomEdit(){planRoomEdit=null;renderFloorPlan();}
+function setRoomName(i,v){
+  if(!rooms[i])return;
+  rooms[i].name=String(v||"").trim()||"Pomieszczenie";
+  planMsg="Pomieszczenie: "+rooms[i].name+" "+roomNumber(i)+".";
+  renderAll();
+}
+function setRoomArea(i,v){
+  if(!rooms[i])return;
+  rooms[i].area=+String(v).replace(",",".")||0;
+  renderAll();
+}
+function setRoomFloor(i,f){
+  const r=rooms[i];if(!r||r.floor===f)return;
+  let target=floorPlans.find(function(p){return p.floor===f;});
+  if(!target){
+    target={id:planUid(),floor:f,image:"",name:"",ratio:1.5,scale:null};
+    floorPlans.push(target);
+  }
+  r.floor=f;r.planId=target.id;
+  delete r.planRect;
+  r.items.forEach(function(it){delete it.planPos;});
+  activePlanId=target.id;floorPlan=target;planScaleDraft=null;planZoom=null;
+  planScaleMeters=target.scale?target.scale.meters:4;planNewRoom.floor=f;
+  planRoomEdit=i;planRoomSel=i;planMode="device";
+  planMsg="Przeniesiono "+r.name+" "+roomNumber(i)+" na rzut "+planLabel(target)+
+    ". Narysuj prostokąt pomieszczenia na tym rzucie (markery urządzeń ustawisz kliknięciami).";
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+}
+function deleteRoomFromPlan(i){
+  const r=rooms[i];if(!r)return;
+  const msg="Usunąć pomieszczenie "+r.name+" "+roomNumber(i)+"?\n\n"+
+    (r.items.length
+      ?"Zniknie też "+r.items.length+" urządzeń tego pomieszczenia (z planu i z listy okablowania).\n\n"
+      :"Pomieszczenie nie ma urządzeń.\n\n")+
+    "Tej operacji nie cofniesz.";
+  askConfirm("Usunąć pomieszczenie?",msg,"Tak, usuń pomieszczenie",function(){
+  const goneName=r.name+" "+roomNumber(i),goneDev=r.items.length;
+  rooms.splice(i,1);
+  planZoom=null;planRoomEdit=null;planRoomSel=firstRoomOnActivePlan();
+  planMsg="Usunięto pomieszczenie "+goneName+
+    (goneDev?" wraz z urządzeniami ("+goneDev+")":"")+".";
+  renderAll();
+  });
+}
+function redrawRoomRect(i){
+  if(!rooms[i])return;
+  if(rooms[i].planId!==activePlanId)openRoomEdit(i);
+  planRoomSel=i;planMode="room";
+  planMsg="Przeciągnij na rzucie "+planLabel(floorPlan)+" prostokąt pomieszczenia "+
+    rooms[i].name+" "+roomNumber(i)+".";
+  renderFloorPlan();
+  const stage=document.getElementById("planStage");
+  if(stage&&stage.scrollIntoView)stage.scrollIntoView({block:"nearest"});
+}
+function roomEditHtml(tags){
+  const i=planRoomEdit,r=rooms[i];
+  if(!r)return "";
+  const ac=roomAccents[i%roomAccents.length];
+  const a=roomAreaM2(i), pl=planOfRoom(i);
+  const floorOpts=PLAN_FLOORS.map(function(o){
+    return '<option value="'+o[0]+'" '+(r.floor===o[0]?"selected":"")+'>'+o[1]+'</option>';
+  }).join("");
+  const warns=ctrlWarnings(),infos=pwmAmpInfos();
+  const devs=r.items.map(function(it,j){
+    const tag=tags.get(i+":"+j);
+    const w=(warns[i+":"+j]||[]).map(function(x){return '<div class="warn">⚠ '+esc(x)+'</div>';}).join("")+
+      (infos[i+":"+j]||[]).map(function(x){return '<div class="info">ℹ '+esc(x)+'</div>';}).join("");
+    return '<div class="devrow"><b class="tag">'+esc(tag)+'</b> <span>'+esc(descOf(it))+
+      (it.planPos?'':' <span class="small">(bez markera na planie)</span>')+'</span>'+
+      '<button type="button" onclick="openEdit('+i+','+j+')">Edytuj</button>'+
+      '<button type="button" class="ghost" onclick="addOutlet('+i+','+j+',1)">+ taka sama</button>'+
+      '<button type="button" class="del" onclick="deletePlanDevice('+i+','+j+')">usuń</button></div>'+w;
+  }).join("");
+  return '<div class="planRoomEdit" id="planRoomEdit" style="border-color:'+ac+';background:'+roomBgs[i%roomBgs.length]+'">'+
+   '<h3 style="background:'+ac+'">'+esc(r.name)+' '+roomNumber(i)+(a!=null?' · '+fmtM2(a):'')+
+     ' <span style="font-weight:400">· rzut '+esc(planLabel(pl))+'</span></h3>'+
+   '<div class="planbar">'+
+   '<label>Nazwa <input type="text" size="14" value="'+esc(r.name)+'" onchange="setRoomName('+i+',this.value)"></label>'+
+   '<label>Kondygnacja <select onchange="setRoomFloor('+i+',this.value)">'+floorOpts+'</select></label>'+
+   (a!=null?'<span class="small">powierzchnia ze skali rzutu: <b>'+fmtM2(a)+'</b></span>'
+     :'<label><input type="number" step="0.1" style="width:70px" value="'+esc(r.area||0)+
+       '" onchange="setRoomArea('+i+',this.value)"> m²</label>'+
+       '<span class="small">'+(r.planRect?'brak skali rzutu — powierzchnia wpisana ręcznie':'bez prostokąta na rzucie')+'</span>')+
+   '<button type="button" class="ghost" onclick="redrawRoomRect('+i+')">'+(r.planRect?'Przerysuj prostokąt':'Rysuj prostokąt')+'</button>'+
+   (r.planRect?'<button type="button" class="ghost" onclick="deleteRoomRect('+i+')">Usuń prostokąt</button>':"")+
+   '<button type="button" class="delBig" onclick="deleteRoomFromPlan('+i+')">🗑 Usuń pomieszczenie</button>'+
+   '<button type="button" class="ghost" onclick="closeRoomEdit()">Zamknij</button>'+
+   '</div>'+
+   '<p style="margin:6px 0"><b>Urządzenia:</b> '+(r.items.length?'':'<span class="small">brak — powiększ pomieszczenie i klikaj w dokładne miejsca</span>')+'</p>'+
+   devs+
+   '<p style="margin:6px 0"><button type="button" onclick="openNew('+i+')">+ urządzenie</button></p>'+
+   '</div>';
+}
+function deleteRoomRect(i){
+  if(!rooms[i])return;
+  delete rooms[i].planRect;
+  planMsg="Usunięto prostokąt pomieszczenia "+rooms[i].name+" "+roomNumber(i)+
+    " (pomieszczenie i urządzenia zostają).";
+  renderAll();
+}
+// Skala rzutu: Piotrek zaznacza JEDEN wymiar na planie (odcinek dwoma
+// kliknięciami) i podaje jego długość w metrach — program sam oblicza skalę
+// i powierzchnię każdego pomieszczenia z jego prostokąta. Kalibracja zapisuje
+// się w projekcie (floorPlan.scale, współrzędne w % rzutu); zmiana kalibracji
+// albo prostokąta przelicza powierzchnie (rooms[].area). Bez kalibracji
+// powierzchnia nie jest pokazywana (brak skali).
+let planScaleDraft=null; // {x1,y1,x2,y2} w % rzutu, w trakcie zaznaczania
+let planScaleMeters=4;
+function planScaleValid(s){
+  return !!(s&&isFinite(s.x1)&&isFinite(s.y1)&&isFinite(s.x2)&&isFinite(s.y2)&&
+    +s.meters>0&&(Math.abs(s.x2-s.x1)>0.3||Math.abs(s.y2-s.y1)>0.3));
+}
+function planRealSize(pl){
+  // Rzeczywisty rozmiar rzutu w metrach {w,h} albo null bez skali.
+  pl=pl||floorPlan;
+  const s=pl.scale;if(!planScaleValid(s))return null;
+  const ratio=pl.ratio>0?pl.ratio:1.5;
+  const dx=(s.x2-s.x1)/100,dy=(s.y2-s.y1)/(100*ratio); // w jednostkach szerokości rzutu
+  const w=+s.meters/Math.sqrt(dx*dx+dy*dy);
+  return {w:w,h:w/ratio};
+}
+function roomAreaM2(i){
+  const r=rooms[i],size=planRealSize(planOfRoom(i));
+  if(!r||!r.planRect||!size)return null;
+  return Math.round((r.planRect.w/100*size.w)*(r.planRect.h/100*size.h)*10)/10;
+}
+function fmtM2(v){return (Math.round(v*10)/10).toString().replace(".",",")+" m²";}
+function syncRoomAreas(){
+  rooms.forEach(function(r,i){const a=roomAreaM2(i);if(a!=null)r.area=a;});
+}
+function startPlanScale(){
+  planMode="scale";planScaleDraft=null;
+  const rects=rooms.filter(function(r){return r.planId===activePlanId&&r.planRect;}).length;
+  planMsg="Skala rzutu "+planLabel(floorPlan)+", krok 1/3: dotknij na rzucie początku odcinka "+
+    "(np. początku ściany)."+(rects?"":" Uwaga: na tym rzucie nie ma jeszcze prostokątów pomieszczeń — "+
+    "powierzchnie policzą się dopiero po ich narysowaniu.");
+  renderFloorPlan();
+  const stage=document.getElementById("planStage");
+  if(stage&&stage.scrollIntoView)stage.scrollIntoView({block:"nearest"});
+}
+function cancelPlanScale(){
+  planMode="device";planScaleDraft=null;
+  planMsg="Anulowano zaznaczanie skali.";
+  renderFloorPlan();
+}
+function registerScalePoint(p,pointerType){
+  const pt={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
+  if(!planScaleDraft||planScaleDraft.x2!=null){
+    planScaleDraft={x1:pt.x,y1:pt.y,x2:null,y2:null};
+    planMsg="Skala, krok 2/3: początek zaznaczony — dotknij końca odcinka (np. końca ściany).";
+  }else{
+    const dx=pt.x-planScaleDraft.x1,dy=(pt.y-planScaleDraft.y1)/(floorPlan.ratio>0?floorPlan.ratio:1.5);
+    if(Math.sqrt(dx*dx+dy*dy)<1.5){
+      planMsg="Skala, krok 2/3: ten punkt jest za blisko początku — dotknij końca ściany, dalej od pierwszego punktu.";
+      renderFloorPlan();return;
+    }
+    planScaleDraft.x2=pt.x;planScaleDraft.y2=pt.y;
+    planMsg="Skala, krok 3/3: odcinek zaznaczony na rzucie. Wpisz jego długość w metrach "+
+      "w pasku nad rzutem i dotknij „Ustaw skalę”.";
+  }
+  renderFloorPlan();
+  if(planScaleDraft&&planScaleDraft.x2!=null&&pointerType==="mouse"){
+    const inp=document.getElementById("planScaleMetersInput");
+    if(inp){inp.focus();inp.select();}
+  }
+}
+function applyPlanScale(metersArg){
+  const seg=planScaleDraft&&planScaleDraft.x2!=null?planScaleDraft:floorPlan.scale;
+  const meters=parseFloat(String(metersArg!=null?metersArg:planScaleMeters).replace(",","."));
+  if(!seg||seg.x2==null){
+    planMsg="Skala: najpierw zaznacz odcinek na rzucie — dotknij „Zaznacz wymiar na planie”, "+
+      "potem początku i końca ściany.";
+    renderFloorPlan();return;
+  }
+  if(!(meters>0)){
+    planMsg="Skala: wpisz długość zaznaczonego odcinka w metrach (np. 4 albo 4,5) i dotknij „Ustaw skalę”.";
+    renderFloorPlan();return;
+  }
+  planScaleMeters=meters;
+  floorPlan.scale={x1:seg.x1,y1:seg.y1,x2:seg.x2,y2:seg.y2,meters:meters};
+  planScaleDraft=null;planMode="device";
+  syncRoomAreas();
+  const size=planRealSize();
+  const rects=rooms.filter(function(r){return r.planId===activePlanId&&r.planRect;}).length;
+  planMsg="Skala rzutu "+planLabel(floorPlan)+" ustawiona: odcinek ma "+fmtM2(meters).replace(" m²"," m")+
+    ", cały rzut ok. "+fmtM2(size.w).replace(" m²"," m")+" × "+fmtM2(size.h).replace(" m²"," m")+". "+
+    (rects?"Powierzchnie pomieszczeń tego rzutu ("+rects+") przeliczone z prostokątów."
+          :"Na tym rzucie nie ma jeszcze prostokątów pomieszczeń — powierzchnie policzą się po ich narysowaniu.");
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+}
+function clearPlanScale(){
+  floorPlan.scale=null;planScaleDraft=null;planMode="device";
+  planMsg="Usunięto skalę rzutu "+planLabel(floorPlan)+" — powierzchnie jego pomieszczeń nie są pokazywane (brak skali).";
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+}
+function planClamp(v){return Math.max(0,Math.min(100,v));}
+function planRectOf(i){const r=rooms[i];return r&&r.planRect?r.planRect:null;}
+function roomAtPlan(x,y){
+  let best=-1,bestArea=1e9;
+  rooms.forEach(function(r,i){
+    if(r.planId!==activePlanId)return;
+    const rc=r.planRect;if(!rc)return;
+    if(x>=rc.x&&x<=rc.x+rc.w&&y>=rc.y&&y<=rc.y+rc.h&&rc.w*rc.h<bestArea){best=i;bestArea=rc.w*rc.h;}
+  });
+  return best;
+}
+function addDeviceAtPlan(x,y,type,onlyRoom){
+  const i=roomAtPlan(x,y);
+  if(onlyRoom!=null&&i!==onlyRoom){
+    planMsg="Kliknij wewnątrz powiększonego pomieszczenia "+
+      (rooms[onlyRoom]?rooms[onlyRoom].name+" "+roomNumber(onlyRoom):"")+
+      ", żeby dodać urządzenie w dokładnym miejscu.";
+    renderFloorPlan();return null;
+  }
+  if(i<0){planMsg="Kliknij w prostokącie pomieszczenia na rzucie "+planLabel(floorPlan)+
+    " — albo najpierw utwórz pomieszczenie prostokątem powyżej.";renderFloorPlan();return null;}
+  const it=defaultItem(type||planType);
+  it.planPos={x:Math.round(planClamp(x)*100)/100,y:Math.round(planClamp(y)*100)/100};
+  rooms[i].items.push(it);
+  const tag=computeTags().get(i+":"+(rooms[i].items.length-1));
+  planMsg="Dodano "+tag+" ("+baseNameOf(it.type)+") — "+rooms[i].name+" "+roomNumber(i)+
+    ". Kliknij dalej albo przeciągnij marker w dokładne miejsce.";
+  renderAll();
+  return tag;
+}
+function deletePlanDevice(i,j){
+  if(!rooms[i]||!rooms[i].items[j])return;
+  const tag=computeTags().get(i+":"+j);
+  rooms[i].items.splice(j,1);
+  planMsg="Usunięto "+tag+".";
+  renderAll();
+}
+function setPlanMode(m){planMode=m;planMsg=m==="room"?"Przeciągnij na rzucie prostokąt wybranego pomieszczenia.":(m==="newroom"?"Przeciągnij na rzucie prostokąt nowego pomieszczenia.":"Kliknij pomieszczenie, żeby je powiększyć, i dodawaj urządzenia w powiększeniu.");renderFloorPlan();}
+function setPlanType(t){planType=t;planMode="device";renderFloorPlan();}
+function setPlanRoom(i){
+  planRoomSel=+i||0;
+  if(rooms[planRoomSel]&&rooms[planRoomSel].planId!==activePlanId){
+    const pl=floorPlans.find(function(p){return p.id===rooms[planRoomSel].planId;});
+    if(pl){activePlanId=pl.id;floorPlan=pl;planScaleDraft=null;
+      planScaleMeters=pl.scale?pl.scale.meters:4;planNewRoom.floor=pl.floor;
+      planMsg="Rzut: "+planLabel(pl)+" — pomieszczenie "+rooms[planRoomSel].name+" "+roomNumber(planRoomSel)+".";}
+  }
+  renderAll();
+}
+function deletePlanRect(){deleteRoomRect(planRoomSel);}
+function clearPlanImage(){
+  floorPlan.image="";floorPlan.name="";floorPlan.ratio=1.5;floorPlan.scale=null;
+  planScaleDraft=null;planBlobUrlFor("");
+  planMsg="Usunięto tło rzutu "+planLabel(floorPlan)+" (prostokąty i urządzenia zostają).";
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+}
+function samplePlanSvg(){
+  const room=function(x,y,w,h,name,area){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#f4f8f0" stroke="#334155" stroke-width="5"/>'+
+    '<text x="'+(x+w/2)+'" y="'+(y+h/2-8)+'" font-size="30" font-weight="bold" text-anchor="middle" fill="#334155">'+name+'</text>'+
+    '<text x="'+(x+w/2)+'" y="'+(y+h/2+26)+'" font-size="22" text-anchor="middle" fill="#64748b">'+area+'</text>';};
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">'+
+    '<rect width="1200" height="800" fill="#ffffff"/>'+
+    '<text x="40" y="46" font-size="26" font-weight="bold" fill="#334155">RZUT PRZYKŁADOWY — wgraj własny rzut domu</text>'+
+    room(40,80,430,430,"KUCHNIA","15 m²")+room(470,80,690,430,"SALON","30 m²")+
+    room(40,510,700,250,"KORYTARZ","6 m²")+room(740,510,420,250,"ŁAZIENKA","7 m²")+
+    '<rect x="180" y="80" width="150" height="14" fill="#93c5fd"/><rect x="760" y="80" width="220" height="14" fill="#93c5fd"/>'+
+    '<path d="M470 430 A90 90 0 0 1 560 510" fill="none" stroke="#94a3b8" stroke-width="3"/>'+
+    '<path d="M740 640 A80 80 0 0 0 660 760" fill="none" stroke="#94a3b8" stroke-width="3"/></svg>';
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function loadSamplePlan(){
+  floorPlan.image=samplePlanSvg();floorPlan.name="Rzut przykładowy";
+  floorPlan.ratio=1.5;floorPlan.scale=null;
+  planScaleDraft=null;
+  const sample=[["Kuchnia",15,{x:3.3,y:10,w:35.8,h:53.8}],["Salon",30,{x:39.2,y:10,w:57.5,h:53.8}],
+    ["Korytarz",6,{x:3.3,y:63.8,w:58.3,h:31.2}],["Łazienka",7,{x:61.7,y:63.8,w:35,h:31.2}]];
+  const onPlan=rooms.filter(function(r){return r.planId===activePlanId;});
+  if(!onPlan.length){
+    sample.forEach(function(s){
+      rooms.push({name:s[0],floor:floorPlan.floor,planId:activePlanId,area:s[1],items:[],planRect:s[2]});
+    });
+    planRoomSel=firstRoomOnActivePlan();
+    planMsg="Przykładowy rzut "+planLabel(floorPlan)+" z pomieszczeniami "+
+      sample.map(function(s,k){return s[0]+" "+roomNumber(rooms.length-4+k);}).join(", ")+
+      " — klikaj na planie, żeby dodawać urządzenia, albo wgraj własny rzut.";
+  }else{
+    sample.forEach(function(s,k){if(onPlan[k]&&!onPlan[k].planRect)onPlan[k].planRect=s[2];});
+    planMsg="Przykładowy rzut "+planLabel(floorPlan)+
+      " z prostokątami pierwszych pomieszczeń tego rzutu — klikaj na planie, żeby dodawać urządzenia, albo wgraj własny rzut.";
+  }
+  renderAll();
+}
+function planMsgIsErr(m){return /^(Nie udało|Błąd|Plik|Ten format|Rzut jest za)/.test(m||"");}
+function setPlanMsg(m){
+  planMsg=m;
+  const el=document.getElementById("planMsg");
+  if(el){el.textContent=m;el.className="info"+(planMsgIsErr(m)?" planMsgErr":"");el.style.display=m?"":"none";}
+  else renderFloorPlan();
+}
+function openPlanFilePicker(){const inp=document.getElementById("planFileInput");if(inp)inp.click();}
+function drawPlanScaled(src,sw,sh,tw,th){
+  // Zmniejszanie krokami (po połowie) — duże PNG/skany nie wywalają canvasu na telefonie.
+  let cur=src,cw=sw,ch=sh,guard=0;
+  while((cw>tw*2||ch>th*2)&&guard++<8){
+    const nw=Math.max(tw,Math.round(cw/2)),nh=Math.max(th,Math.round(ch/2));
+    const c=document.createElement("canvas");c.width=nw;c.height=nh;
+    const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,nw,nh);
+    ctx.drawImage(cur,0,0,nw,nh);cur=c;cw=nw;ch=nh;
+  }
+  const out=document.createElement("canvas");out.width=tw;out.height=th;
+  const octx=out.getContext("2d");octx.fillStyle="#fff";octx.fillRect(0,0,tw,th);
+  octx.drawImage(cur,0,0,tw,th);
+  return out;
+}
+function compressPlanCanvas(src,sw,sh){
+  // Kilka prób: mniejszy rozmiar i jakość, aż plik będzie lekki do zapisu w projekcie.
+  const tries=[[1600,0.82],[1400,0.75],[1100,0.68],[850,0.6],[650,0.55]];
+  let best="";
+  for(let k=0;k<tries.length;k++){
+    const max=tries[k][0],scale=Math.min(1,max/Math.max(sw,sh));
+    const tw=Math.max(1,Math.round(sw*scale)),th=Math.max(1,Math.round(sh*scale));
+    let out="";
+    try{out=drawPlanScaled(src,sw,sh,tw,th).toDataURL("image/jpeg",tries[k][1]);}catch(e){out="";}
+    if(out&&out.indexOf("data:image/jpeg")===0&&out.length>2000){
+      best=out;
+      if(out.length<950000)break; // ~700 KB pliku
+    }
+  }
+  if(!best)throw new Error("canvas");
+  return best;
+}
+async function planImageLoaded(src,name,w,h){
+  w=Math.round(w||src.naturalWidth||src.width||1200);
+  h=Math.round(h||src.naturalHeight||src.height||800);
+  if(!(w>0&&h>0))throw new Error("rozmiar");
+  const image=compressPlanCanvas(src,w,h);
+  if(!planDataUrlValid(image))throw new Error("uszkodzony obraz po kompresji");
+  // Sprawdzamy, czy przeglądarka naprawdę dekoduje skompresowany obraz,
+  // zanim ogłosimy sukces — przez Blob URL, tak jak będzie wyświetlany.
+  const url=planBlobUrlFor(image);
+  await planWithTimeout(decodePlanImageViaImg(url||image),20000);
+  const hadScale=!!floorPlan.scale;
+  floorPlan.image=image;floorPlan.name=name||"Rzut domu";
+  floorPlan.ratio=w/h;floorPlan.scale=null;
+  planScaleDraft=null;
+  planMsg="Wgrano obraz rzutu "+planLabel(floorPlan)+" „"+floorPlan.name+"” ("+
+    Math.round(image.length*0.75/1024)+" KB po kompresji). Utwórz pomieszczenia prostokątami na planie."+
+    (hadScale?" Skala poprzedniego obrazu wyczyszczona — zaznacz wymiar na nowym obrazie.":"")+
+    (image.length>=950000?" Uwaga: rzut jest duży; kopia trzymana jest też w pamięci przeglądarki (IndexedDB).":"");
+  renderAll();
+  const cur=currentProject();if(cur)planIdbSave(cur.id);
+}
+function planFileKind(file,bytes){
+  // Format rozpoznajemy po zawartości pliku, nie po nazwie/typie z telefonu —
+  // iOS potrafi dać pusty typ, a eksporty CAD mylą rozszerzenia (JPEG jako .png).
+  const b=bytes,has=function(off,arr){for(let i=0;i<arr.length;i++)if(b[off+i]!==arr[i])return false;return true;};
+  const txt=function(off,len){let s="";for(let i=0;i<len;i++)s+=String.fromCharCode(b[off+i]||0);return s;};
+  if(has(0,[0x89,0x50,0x4E,0x47]))return{kind:"png",mime:"image/png"};
+  if(has(0,[0xFF,0xD8,0xFF]))return{kind:"jpeg",mime:"image/jpeg"};
+  if(txt(0,4)==="RIFF"&&txt(8,4)==="WEBP")return{kind:"webp",mime:"image/webp"};
+  if(txt(0,4)==="GIF8")return{kind:"gif",mime:"image/gif"};
+  if(txt(0,2)==="BM")return{kind:"bmp",mime:"image/bmp"};
+  if(txt(0,4)==="%PDF")return{kind:"pdf",mime:"application/pdf"};
+  if(has(0,[0x49,0x49,0x2A,0x00])||has(0,[0x4D,0x4D,0x00,0x2A]))return{kind:"tiff",mime:"image/tiff"};
+  if(txt(4,4)==="ftyp"){
+    const brand=txt(8,4);
+    if(/^(heic|heix|hevc|hevx|mif1|mif2|msf1)$/.test(brand))return{kind:"heic",mime:"image/heic"};
+    if(/^(avif|avis)$/.test(brand))return{kind:"avif",mime:"image/avif"};
+  }
+  const head=txt(0,512).replace(/^\s+/,"");
+  if(head.indexOf("<svg")>=0||(head.indexOf("<?xml")===0&&head.indexOf("<svg")>=0))
+    return{kind:"svg",mime:"image/svg+xml"};
+  if(/^AC10\d\d/.test(txt(0,6)))return{kind:"dwg",mime:""};
+  const ext=((file&&file.name)||"").toLowerCase().match(/\.([a-z0-9]+)$/);
+  const byExt={png:["png","image/png"],jpg:["jpeg","image/jpeg"],jpeg:["jpeg","image/jpeg"],
+    webp:["webp","image/webp"],heic:["heic","image/heic"],heif:["heic","image/heic"],
+    avif:["avif","image/avif"],gif:["gif","image/gif"],bmp:["bmp","image/bmp"],
+    svg:["svg","image/svg+xml"],tif:["tiff","image/tiff"],tiff:["tiff","image/tiff"],
+    pdf:["pdf","application/pdf"],dwg:["dwg",""],dxf:["dwg",""]};
+  if(ext&&byExt[ext[1]])return{kind:byExt[ext[1]][0],mime:byExt[ext[1]][1]};
+  if(file&&/^image\//.test(file.type||""))return{kind:"image",mime:file.type};
+  return{kind:"unknown",mime:""};
+}
+function readPlanFileBytes(file){
+  if(file.arrayBuffer)return file.arrayBuffer();
+  return new Promise(function(res,rej){
+    const r=new FileReader();
+    r.onload=function(){res(r.result);};
+    r.onerror=function(){rej(r.error||new Error("FileReader"));};
+    r.readAsArrayBuffer(file);
+  });
+}
+function planBytesToDataUrl(bytes,mime){
+  let bin="";const CH=0x8000;
+  for(let i=0;i<bytes.length;i+=CH)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return "data:"+mime+";base64,"+btoa(bin);
+}
+function planWithTimeout(promise,ms){
+  return Promise.race([promise,new Promise(function(res,rej){
+    setTimeout(function(){rej(new Error("timeout"));},ms);})]);
+}
+function decodePlanImageViaImg(src){
+  return new Promise(function(res,rej){
+    const img=new Image();
+    img.onload=function(){res({src:img,w:img.naturalWidth,h:img.naturalHeight});};
+    img.onerror=function(){rej(new Error("img"));};
+    img.src=src;
+  });
+}
+async function decodePlanImage(bytes,mime){
+  // Kilka niezależnych ścieżek dekodowania — która zadziała w tej przeglądarce.
+  // 1) createImageBitmap z pomniejszeniem (duże zdjęcia/skany, orientacja EXIF),
+  // 2) createImageBitmap wprost, 3) Image z data URL (najpewniejsze na iOS),
+  // 4) Image z blob URL. Każda z limitem czasu, żeby nie było cichego wiszenia.
+  const blob=new Blob([bytes],{type:mime||"application/octet-stream"});
+  const errors=[];
+  if(window.createImageBitmap){
+    try{
+      const bmp=await planWithTimeout(createImageBitmap(blob,
+        {imageOrientation:"from-image",resizeWidth:2000,resizeQuality:"high"}),30000);
+      return{src:bmp,w:bmp.width,h:bmp.height,close:function(){try{bmp.close();}catch(e){}}};
+    }catch(e){errors.push("bitmap-resize");}
+    try{
+      const bmp2=await planWithTimeout(createImageBitmap(blob),30000);
+      return{src:bmp2,w:bmp2.width,h:bmp2.height,close:function(){try{bmp2.close();}catch(e){}}};
+    }catch(e){errors.push("bitmap");}
+  }
+  try{
+    return await planWithTimeout(decodePlanImageViaImg(planBytesToDataUrl(bytes,mime)),30000);
+  }catch(e){errors.push("data-url");}
+  const url=URL.createObjectURL(blob);
+  try{
+    const dec=await planWithTimeout(decodePlanImageViaImg(url),30000);
+    URL.revokeObjectURL(url);return dec;
+  }catch(e){URL.revokeObjectURL(url);errors.push("blob-url");}
+  const err=new Error("decode:"+errors.join(","));
+  err.planDecode=true;throw err;
+}
+function loadPlanPdf(buf,name){
+  // PDF: pierwsza strona rysowana na canvas (pdf.js z CDN), dalej jak obraz.
+  const loadLib=window.pdfjsLib?Promise.resolve():new Promise(function(res,rej){
+    const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);
+  });
+  return loadLib.then(function(){
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    return window.pdfjsLib.getDocument({data:buf}).promise;
+  }).then(function(pdf){return pdf.getPage(1);})
+  .then(function(page){
+    const vp0=page.getViewport({scale:1});
+    const vp=page.getViewport({scale:Math.min(3,1800/vp0.width)});
+    const c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
+    const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+    return page.render({canvasContext:ctx,viewport:vp}).promise
+      .then(function(){return planImageLoaded(c,name,c.width,c.height);});
+  });
+}
+async function planFileChosen(input){
+  const file=input&&input.files&&input.files[0];if(!file)return;
+  const name=file.name||"rzut";
+  // BAJTY CZYTAMY OD RAZU, zanim cokolwiek przebuduje stronę — na iOS plik
+  // z aplikacji Pliki/iCloud potrafi przestać być dostępny po usunięciu inputa z DOM.
+  const bufPromise=readPlanFileBytes(file);
+  bufPromise.catch(function(){}); // błąd obsłużymy niżej, bez unhandled rejection
+  setPlanMsg("Wczytuję rzut „"+name+"” ("+Math.max(1,Math.round(file.size/1024))+" KB)…");
+  try{
+    if(!file.size)throw new Error("pusty");
+    if(file.size>80*1024*1024){
+      setPlanMsg("Plik „"+name+"” jest za duży ("+Math.round(file.size/1024/1024)+" MB). "+
+        "Wyeksportuj rzut jako mniejszy PNG/JPG albo PDF i wgraj jeszcze raz.");
+      return;
+    }
+    const buf=await bufPromise;
+    const bytes=new Uint8Array(buf);
+    const kind=planFileKind(file,bytes);
+    if(kind.kind==="pdf"){
+      await loadPlanPdf(buf,name);
+    }else if(kind.kind==="dwg"){
+      setPlanMsg("Ten format (DWG/DXF z CAD) nie wgra się jako rzut. "+
+        "Wyeksportuj rzut z programu CAD do PDF, PNG albo JPG i wgraj ten plik.");
+    }else if(kind.kind==="unknown"){
+      setPlanMsg("Nie rozpoznaję formatu pliku „"+name+"”. Wgraj rzut jako PNG, JPG, WebP albo PDF.");
+    }else{
+      const dec=await decodePlanImage(bytes,kind.mime);
+      try{await planImageLoaded(dec.src,name,dec.w,dec.h);}
+      finally{if(dec.close)dec.close();}
+    }
+  }catch(e){
+    const hint=(e&&e.planDecode)
+      ?"Ta przeglądarka nie umie otworzyć tego obrazu. Zrób zrzut ekranu rzutu albo zapisz go jako JPG/PNG i wgraj jeszcze raz."
+      :"Spróbuj jeszcze raz, a jak nie pójdzie — zapisz rzut jako JPG/PNG albo zrób zrzut ekranu rzutu.";
+    setPlanMsg("Nie udało się wgrać rzutu „"+name+"”. "+hint);
+  }finally{
+    try{input.value="";}catch(e){}
+  }
+}
+function planCoords(e,stage){
+  const r=stage.getBoundingClientRect();
+  const p={x:planClamp((e.clientX-r.left)/r.width*100),y:planClamp((e.clientY-r.top)/r.height*100)};
+  if(stage.id==="planZoomStage"&&planZoom!=null){
+    const view=roomZoomView(planZoom);
+    if(view)return zoomToPlanPt(p,view);
+  }
+  return p;
+}
+function planDisplayPt(p,stage){
+  // Punkt w % rzutu -> % sceny (w powiększeniu wycinek jest rozciągnięty).
+  if(stage&&stage.id==="planZoomStage"&&planZoom!=null){
+    const view=roomZoomView(planZoom);
+    if(view)return planToZoomPt(p,view);
+  }
+  return p;
+}
+let planLastPointerAt=0;
+function planPointerDown(e,stageId){
+  const stage=document.getElementById(stageId||"planStage");if(!stage)return;
+  planLastPointerAt=Date.now();
+  const closest=function(sel){return e.target&&e.target.closest?e.target.closest(sel):null;};
+  if(closest(".planScaleBar"))return; // pola/przyciski paska skali na rzucie
+  const p=planCoords(e,stage);
+  if(planMode==="scale"){
+    // Punkt odcinka zapisujemy dopiero przy podniesieniu palca (pointerup)
+    // i NIE przebudowujemy planu w trakcie dotknięcia — na iOS usunięcie
+    // dotkniętego elementu z DOM potrafi zgubić resztę gestu.
+    planDrag={kind:"scaleTap",x0:p.x,y0:p.y,pointerType:e.pointerType||""};
+  }else if(closest(".planRectName")){
+    planDrag={kind:"roomLabel",i:+closest(".planRectName").dataset.room,x0:p.x,y0:p.y};
+  }else if(closest(".planDel")){
+    return; // × markera usuwa urządzenie (klik), nie zaczyna gestu
+  }else if(closest(".planMarker")){
+    const marker=closest(".planMarker");
+    planDrag={kind:"marker",i:+marker.dataset.i,j:+marker.dataset.j,el:marker,x0:p.x,y0:p.y,moved:false};
+  }else if(planMode==="room"||planMode==="newroom"){
+    if(planMode==="room"&&!rooms[planRoomSel]){
+      planMsg="Brak pomieszczeń — utwórz pierwsze na planie: nazwa i „Rysuj prostokąt nowego pomieszczenia”.";
+      renderFloorPlan();return;
+    }
+    const tmp=document.createElement("div");tmp.className="planTemp";stage.appendChild(tmp);
+    planDrag={kind:"rect",newRoom:planMode==="newroom",
+      room:planMode==="newroom"?-1:Math.min(planRoomSel,rooms.length-1),
+      el:tmp,x0:p.x,y0:p.y,x1:p.x,y1:p.y};
+  }else{
+    planDrag={kind:"click",x0:p.x,y0:p.y};
+  }
+  if(stage.setPointerCapture)try{stage.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+}
+function planPointerMove(e,stageId){
+  planLastPointerAt=Date.now();
+  if(!planDrag)return;
+  const stage=document.getElementById(stageId||"planStage");if(!stage)return;
+  const p=planCoords(e,stage);
+  if(planDrag.kind==="marker"){
+    const thr=stage.id==="planZoomStage"?0.15:0.6; // w powiększeniu precyzyjniej
+    if(Math.abs(p.x-planDrag.x0)+Math.abs(p.y-planDrag.y0)>thr)planDrag.moved=true;
+    if(planDrag.moved){
+      const it=rooms[planDrag.i]&&rooms[planDrag.i].items[planDrag.j];
+      if(it)it.planPos={x:Math.round(p.x*100)/100,y:Math.round(p.y*100)/100};
+      const dp=planDisplayPt(p,stage);
+      planDrag.el.style.left=dp.x+"%";planDrag.el.style.top=dp.y+"%";
+    }
+  }else if(planDrag.kind==="rect"){
+    planDrag.x1=p.x;planDrag.y1=p.y;
+    const a=planDisplayPt({x:Math.min(planDrag.x0,p.x),y:Math.min(planDrag.y0,p.y)},stage);
+    const b=planDisplayPt({x:Math.max(planDrag.x0,p.x),y:Math.max(planDrag.y0,p.y)},stage);
+    planDrag.el.style.left=a.x+"%";planDrag.el.style.top=a.y+"%";
+    planDrag.el.style.width=(b.x-a.x)+"%";
+    planDrag.el.style.height=(b.y-a.y)+"%";
+  }
+}
+function planPointerUp(e,stageId){
+  planLastPointerAt=Date.now();
+  if(!planDrag)return;
+  const stage=document.getElementById(stageId||"planStage");
+  const p=stage?planCoords(e,stage):{x:planDrag.x0,y:planDrag.y0};
+  const d=planDrag;planDrag=null;
+  if(d.kind==="scaleTap"){
+    if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=3)registerScalePoint(p,d.pointerType);
+    else{
+      planMsg="Skala: dotknij punktu na rzucie krótkim stuknięciem (bez przeciągania).";
+      renderFloorPlan();
+    }
+  }else if(d.kind==="roomLabel"){
+    if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=3)openRoomZoom(d.i);
+  }else if(d.kind==="marker"){
+    if(d.moved){planMsg="Przesunięto marker.";renderAll();}
+    else openEdit(d.i,d.j); // klik markera = edycja urządzenia
+  }else if(d.kind==="rect"){
+    const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1),w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);
+    const rect={x:Math.round(x*10)/10,y:Math.round(y*10)/10,w:Math.round(w*10)/10,h:Math.round(h*10)/10};
+    if(w>2&&h>2&&d.newRoom){
+      createRoomOnPlan(rect);
+    }else if(w>2&&h>2&&rooms[d.room]){
+      rooms[d.room].planRect=rect;
+      planRoomSel=d.room;planMode="device";
+      syncRoomAreas();
+      const a2=roomAreaM2(d.room);
+      planMsg="Pomieszczenie "+rooms[d.room].name+" "+roomNumber(d.room)+(a2!=null?" · "+fmtM2(a2):"")+
+        " zaznaczone. Kliknij je, żeby powiększyć i dodawać urządzenia.";
+    }else planMsg="Prostokąt za mały — przeciągnij większy obszar pomieszczenia.";
+    renderAll();
+  }else if(d.kind==="click"){
+    if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=1.2){
+      if(planZoom!=null)addDeviceAtPlan(p.x,p.y,null,planZoom);
+      else{
+        const ri=roomAtPlan(p.x,p.y);
+        if(ri>=0)openRoomZoom(ri); // klik pomieszczenia = powiększenie
+        else addDeviceAtPlan(p.x,p.y); // komunikat: kliknij w pomieszczeniu
+      }
+    }
+  }
+}
+function planPointerCancel(e){
+  planLastPointerAt=Date.now();
+  planDrag=null; // anulowany gest niczego nie dodaje ani nie zaznacza
+}
+function planTouchEvent(e,phase,stageId){
+  // Fallback dla przeglądarek bez pointer events; gdy pointer events działają
+  // (iOS 13+, Chromium), zdarzenia dotyku są ignorowane, żeby nie dublować.
+  if(Date.now()-planLastPointerAt<800)return;
+  const t=(e.changedTouches&&e.changedTouches[0])||(e.touches&&e.touches[0]);
+  if(!t)return;
+  const synth={clientX:t.clientX,clientY:t.clientY,pointerId:t.identifier,
+    pointerType:"touch",target:e.target,preventDefault:function(){e.preventDefault();}};
+  if(phase==="start")planPointerDown(synth,stageId);
+  else if(phase==="move")planPointerMove(synth,stageId);
+  else if(phase==="end")planPointerUp(synth,stageId);
+  else planPointerCancel(synth);
+  planLastPointerAt=0; // kolejne zdarzenie dotyku tego gestu ma przejść
+}
+function renderFloorPlan(){
+  const el=document.getElementById("floorPlan");if(!el)return;
+  if(planRoomSel>=rooms.length)planRoomSel=Math.max(0,rooms.length-1);
+  if(planZoom!=null&&(!rooms[planZoom]||!rooms[planZoom].planRect||
+     rooms[planZoom].planId!==activePlanId))planZoom=null;
+  const tags=computeTags();
+  const palette=PLAN_TYPES.map(function(t){
+    return '<button type="button" class="planType'+(planMode==="device"&&planType===t?" on":"")+'" onclick="setPlanType(\''+t+'\')">'+
+      esc(TYPES[t].prefix)+' · '+esc(baseNameOf(t))+'</button>';
+  }).join("");
+  const roomOpts=rooms.map(function(r,i){
+    return '<option value="'+i+'" '+(planRoomSel===i?"selected":"")+'>'+esc(r.name)+' '+roomNumber(i)+
+      ' · '+esc(planLabel(planOfRoom(i)))+(r.planRect?" ✓":" (bez prostokąta)")+'</option>';
+  }).join("");
+  const tabs=floorPlans.map(function(pl){
+    const n=rooms.filter(function(r){return r.planId===pl.id;}).length;
+    return '<button type="button" class="planTab'+(pl.id===activePlanId?" on":"")+
+      '" onclick="switchPlan(\''+pl.id+'\')">'+esc(planLabel(pl))+' ('+n+')</button>';
+  }).join("");
+  const newFloorOpts=PLAN_FLOORS.map(function(o){
+    return '<option value="'+o[0]+'" '+(planNewFloor===o[0]?"selected":"")+'>'+o[1]+'</option>';
+  }).join("");
+  const activeFloorOpts=PLAN_FLOORS.map(function(o){
+    return '<option value="'+o[0]+'" '+(floorPlan.floor===o[0]?"selected":"")+'>'+o[1]+'</option>';
+  }).join("");
+  const rects=rooms.map(function(r,i){
+    if(r.planId!==activePlanId)return "";
+    const rc=r.planRect;if(!rc)return "";
+    const ac=roomAccents[i%roomAccents.length];
+    const a=roomAreaM2(i);
+    return '<div class="planRect" style="left:'+rc.x+'%;top:'+rc.y+'%;width:'+rc.w+'%;height:'+rc.h+'%;border-color:'+ac+';background:'+ac+'26">'+
+      '<span class="planRectName" data-room="'+i+'" title="Dotknij, żeby powiększyć pomieszczenie na cały ekran" style="background:'+ac+'">'+
+      esc(r.name)+' '+roomNumber(i)+(a!=null?' · '+fmtM2(a):'')+' ✎</span></div>';
+  }).join("");
+  const seg=(planScaleDraft&&planScaleDraft.x2!=null)?planScaleDraft:floorPlan.scale;
+  const draftPt=(planScaleDraft&&planScaleDraft.x2==null)?planScaleDraft:null;
+  let scaleSvg="";
+  if(seg||draftPt){
+    scaleSvg='<svg class="planScaleSvg" viewBox="0 0 100 100" preserveAspectRatio="none">';
+    if(seg)scaleSvg+='<line x1="'+seg.x1+'" y1="'+seg.y1+'" x2="'+seg.x2+'" y2="'+seg.y2+
+      '" stroke="#17301b" stroke-width="0.7" stroke-dasharray="2 1.2" vector-effect="non-scaling-stroke"/>';
+    scaleSvg+='</svg>';
+    const pts=seg?[[seg.x1,seg.y1],[seg.x2,seg.y2]]:[[draftPt.x1,draftPt.y1]];
+    pts.forEach(function(pt){
+      scaleSvg+='<div class="planScalePt" style="left:'+pt[0]+'%;top:'+pt[1]+'%"></div>';
+    });
+    if(seg)scaleSvg+='<div class="planScaleLbl" style="left:'+((seg.x1+seg.x2)/2)+'%;top:'+
+      ((seg.y1+seg.y2)/2)+'%">'+(seg===floorPlan.scale?fmtM2(seg.meters).replace(" m²"," m"):(+planScaleMeters>0?fmtM2(+planScaleMeters).replace(" m²"," m"):"? m"))+'</div>';
+  }
+  const scaleInfo=planRealSize()
+    ?'skala: odcinek '+fmtM2(floorPlan.scale.meters).replace(" m²"," m")+', rzut ok. '+
+      fmtM2(planRealSize().w).replace(" m²"," m")+' × '+fmtM2(planRealSize().h).replace(" m²"," m")
+    :'brak skali — powierzchnie pomieszczeń nie są liczone';
+  let markers="";
+  rooms.forEach(function(r,i){
+    if(r.planId!==activePlanId)return;
+    const ac=roomAccents[i%roomAccents.length];
+    r.items.forEach(function(it,j){
+      if(!it.planPos)return;
+      markers+='<div class="planMarker" data-i="'+i+'" data-j="'+j+'" title="'+esc(descOf(it))+' — przeciągnij albo kliknij, żeby edytować" '+
+        'style="left:'+it.planPos.x+'%;top:'+it.planPos.y+'%;border-color:'+ac+';color:'+ac+'">'+esc(tags.get(i+":"+j))+
+        '<span class="planDel" title="Usuń urządzenie" onclick="event.stopPropagation();deletePlanDevice('+i+','+j+')">×</span></div>';
+    });
+  });
+  const ratio=floorPlan.ratio>0?floorPlan.ratio:1.5;
+  let scaleBar="";
+  if(planMode==="scale"){
+    const step=!planScaleDraft?"Skala 1/3: dotknij początku odcinka (np. początku ściany)."
+      :(planScaleDraft.x2==null?"Skala 2/3: początek zaznaczony — dotknij końca odcinka."
+      :"Skala 3/3: odcinek zaznaczony. Wpisz długość:");
+    scaleBar='<div class="planScaleBar" onpointerdown="event.stopPropagation()" ontouchstart="event.stopPropagation()">'+
+      '<span>'+step+'</span>'+
+      (planScaleDraft&&planScaleDraft.x2!=null
+        ?'<input id="planScaleMetersInput" type="text" inputmode="decimal" value="'+esc(planScaleMeters)+
+          '" aria-label="Długość odcinka w metrach" oninput="planScaleMeters=this.value"><span>m</span>'+
+          '<button type="button" onclick="applyPlanScale(document.getElementById(\'planScaleMetersInput\').value)">Ustaw skalę</button>'
+        :"")+
+      '<button type="button" class="ghost" onclick="cancelPlanScale()">Anuluj</button></div>';
+  }
+  let zoomHtml="";
+  if(planZoom!=null){
+    const zi=planZoom,zr=rooms[zi],view=roomZoomView(zi);
+    const zac=roomAccents[zi%roomAccents.length],za=roomAreaM2(zi);
+    const zaspect=ratio*view.w/view.h;
+    const zrects=rooms.map(function(r,i){
+      if(r.planId!==activePlanId||!r.planRect)return "";
+      const rc=r.planRect,ac2=roomAccents[i%roomAccents.length];
+      const L=(rc.x-view.x)/view.w*100,T=(rc.y-view.y)/view.h*100;
+      const W=rc.w/view.w*100,H=rc.h/view.h*100;
+      return '<div class="planRect" style="left:'+L+'%;top:'+T+'%;width:'+W+'%;height:'+H+
+        '%;border-color:'+ac2+';background:'+ac2+(i===zi?'1f':'0d')+'">'+
+        (i===zi?'<span class="planRectName" data-room="'+i+'" style="background:'+ac2+'">'+
+          esc(r.name)+' '+roomNumber(i)+(za!=null?' · '+fmtM2(za):'')+'</span>':"")+'</div>';
+    }).join("");
+    let zmarkers="";
+    rooms.forEach(function(r,i){
+      if(r.planId!==activePlanId)return;
+      const ac2=roomAccents[i%roomAccents.length];
+      r.items.forEach(function(it,j){
+        if(!it.planPos)return;
+        const zp=planToZoomPt(it.planPos,view);
+        if(zp.x<-5||zp.x>105||zp.y<-5||zp.y>105)return;
+        zmarkers+='<div class="planMarker" data-i="'+i+'" data-j="'+j+'" title="'+esc(descOf(it))+
+          ' — przeciągnij albo kliknij, żeby edytować" style="left:'+zp.x+'%;top:'+zp.y+
+          '%;border-color:'+ac2+';color:'+ac2+'">'+esc(tags.get(i+":"+j))+
+          '<span class="planDel" title="Usuń urządzenie" onclick="event.stopPropagation();deletePlanDevice('+i+','+j+')">×</span></div>';
+      });
+    });
+    const zbg=floorPlan.image
+      ?'<img class="planbg" id="planZoomBgImg" alt="" style="left:'+(-view.x/view.w*100)+
+        '%;top:'+(-view.y/view.h*100)+'%;width:'+(100/view.w*100)+'%;height:'+(100/view.h*100)+
+        '%;inset:auto">'
+      :'<div class="plangrid"></div>';
+    zoomHtml='<div class="planZoomOverlay" id="planZoomOverlay">'+
+     '<div class="planZoomHead"><h3 style="background:'+zac+'">🔍 '+esc(zr.name)+' '+roomNumber(zi)+
+       (za!=null?' · '+fmtM2(za):'')+'</h3>'+
+     '<button type="button" class="planZoomBtn" onclick="closeRoomZoom()">✕ Zamknij — cały rzut</button>'+
+     '<button type="button" onclick="editRoomFromZoom()">Edytuj pomieszczenie</button>'+
+     '<button type="button" class="delBig" onclick="deleteRoomFromPlan('+zi+')">🗑 Usuń pomieszczenie</button>'+
+     '</div>'+
+     '<div class="planZoomPalette"><b style="align-self:center">Dodaj:</b>'+palette+'</div>'+
+     (planMsg?'<p class="info planZoomMsg'+(planMsgIsErr(planMsg)?' planMsgErr':'')+'">'+esc(planMsg)+'</p>':"")+
+     '<div class="planZoomWrap"><div id="planZoomStage" class="planStage" style="aspect-ratio:'+zaspect+
+       ';width:min(100%,calc((100dvh - 250px) * '+zaspect+'))"'+
+       ' onpointerdown="planPointerDown(event,\'planZoomStage\')" onpointermove="planPointerMove(event,\'planZoomStage\')"'+
+       ' onpointerup="planPointerUp(event,\'planZoomStage\')" onpointercancel="planPointerCancel(event)"'+
+       ' ontouchstart="planTouchEvent(event,\'start\',\'planZoomStage\')" ontouchmove="planTouchEvent(event,\'move\',\'planZoomStage\')"'+
+       ' ontouchend="planTouchEvent(event,\'end\',\'planZoomStage\')" ontouchcancel="planTouchEvent(event,\'cancel\',\'planZoomStage\')">'+
+     zbg+zrects+zmarkers+'</div></div>'+
+     '<p class="planZoomHint">Stuknij dokładne miejsce w pomieszczeniu, żeby dodać wybrane urządzenie. '+
+     'Marker przeciągasz palcem w dokładne miejsce, stuknięcie markera edytuje urządzenie, × usuwa je.</p>'+
+     '</div>';
+  }
+  el.innerHTML=
+   '<div class="planTabs"><b>Rzuty:</b>'+tabs+
+   '<select aria-label="Kondygnacja nowego rzutu" onchange="planNewFloor=this.value">'+newFloorOpts+'</select>'+
+   '<button type="button" onclick="addPlan()">+ Dodaj rzut</button>'+
+   '<label class="small">kondygnacja tego rzutu <select aria-label="Kondygnacja aktywnego rzutu" onchange="setActivePlanFloor(this.value)">'+activeFloorOpts+'</select></label>'+
+   '<button type="button" class="delBig" onclick="deleteActivePlan()">🗑 Usuń ten rzut/kondygnację</button>'+
+   '</div>'+
+   '<div class="planbar">'+
+   '<button type="button" class="ghost" onclick="openPlanFilePicker()">Wgraj obraz rzutu '+esc(planLabel(floorPlan))+' (PNG/JPG/PDF)</button>'+
+   '<button type="button" class="ghost" onclick="loadSamplePlan()">Przykładowy rzut</button>'+
+   (floorPlan.image?'<button type="button" class="ghost" onclick="clearPlanImage()">Usuń tło</button>':"")+
+   '<span class="small">'+(floorPlan.image?esc(floorPlan.name||"Rzut")+" · "+Math.round(floorPlan.image.length*0.75/1024)+" KB":"brak obrazu tego rzutu — wgraj PNG/JPG/PDF albo przykładowy")+'</span>'+
+   '<span class="sep"></span><b>Nowe pomieszczenie</b> <span class="small">na rzucie '+esc(planLabel(floorPlan))+' ('+planFloorLabel(floorPlan.floor)+'):</span>'+
+   '<input type="text" list="planRoomNames" size="14" value="'+esc(planNewRoom.name)+'" aria-label="Nazwa nowego pomieszczenia" oninput="planNewRoom.name=this.value">'+
+   '<datalist id="planRoomNames"><option value="Kuchnia"></option><option value="Salon"></option><option value="Sypialnia"></option><option value="Pokój"></option><option value="Łazienka"></option><option value="Korytarz"></option><option value="Wiatrołap"></option><option value="Garderoba"></option><option value="Pomieszczenie gospodarcze"></option><option value="Kotłownia"></option><option value="Garaż"></option></datalist>'+
+   (planRealSize()?'<span class="small">powierzchnia policzy się ze skali</span>'
+     :'<label><input type="number" style="width:64px" value="'+esc(planNewRoom.area)+'" aria-label="Powierzchnia nowego pomieszczenia" oninput="planNewRoom.area=+this.value||0"> m²</label>')+
+   '<button type="button" class="planMode'+(planMode==="newroom"?" on":"")+'" onclick="startNewRoomOnPlan()">Rysuj prostokąt nowego pomieszczenia</button>'+
+   (rooms.length?
+     '<span class="sep"></span>'+
+     '<label>Pomieszczenie <select onchange="setPlanRoom(this.value)">'+roomOpts+'</select></label>'+
+     '<button type="button" class="planZoomBtn" onclick="openRoomZoom(planRoomSel)">🔍 Powiększ pomieszczenie</button>'+
+     '<button type="button" onclick="openRoomEdit(planRoomSel)">Edytuj pomieszczenie</button>'+
+     '<button type="button" class="delBig" onclick="deleteRoomFromPlan(planRoomSel)">🗑 Usuń pomieszczenie</button>'+
+     '<button type="button" class="planMode'+(planMode==="room"?" on":"")+'" onclick="redrawRoomRect(planRoomSel)">Rysuj prostokąt wybranego</button>'+
+     '<button type="button" class="ghost" onclick="deletePlanRect()">Usuń prostokąt</button>'
+     :'<span class="small">Brak pomieszczeń — utwórz pierwsze prostokątem na planie albo kliknij „Przykładowy rzut”.</span>')+
+   '<span class="sep"></span><b>Skala:</b>'+
+   '<button type="button" class="planMode'+(planMode==="scale"?" on":"")+'" onclick="startPlanScale()">Zaznacz wymiar na planie</button>'+
+   '<label>odcinek ma <input type="text" inputmode="decimal" style="width:70px" value="'+esc(planScaleMeters)+
+     '" aria-label="Długość zaznaczonego odcinka w metrach" oninput="planScaleMeters=this.value"> m</label>'+
+   '<button type="button" onclick="applyPlanScale()">Ustaw skalę</button>'+
+   (planMode==="scale"?'<button type="button" class="ghost" onclick="cancelPlanScale()">Anuluj skalę</button>':"")+
+   (floorPlan.scale?'<button type="button" class="ghost" onclick="clearPlanScale()">Usuń skalę</button>':"")+
+   '<span class="small">'+scaleInfo+'</span>'+
+   '<span class="sep"></span><b>Dodaj urządzenie:</b>'+palette+
+   '</div>'+
+   '<p class="info'+(planMsgIsErr(planMsg)?' planMsgErr':'')+'" id="planMsg"'+(planMsg?'':' style="display:none"')+'>'+esc(planMsg)+'</p>'+
+   roomEditHtml(tags)+scaleBar+
+   '<div id="planStage" class="planStage" style="aspect-ratio:'+ratio+'" onpointerdown="planPointerDown(event)" onpointermove="planPointerMove(event)" onpointerup="planPointerUp(event)" onpointercancel="planPointerCancel(event)" ontouchstart="planTouchEvent(event,\'start\')" ontouchmove="planTouchEvent(event,\'move\')" ontouchend="planTouchEvent(event,\'end\')" ontouchcancel="planTouchEvent(event,\'cancel\')">'+
+   (floorPlan.image?'<img class="planbg" id="planBgImg" alt="">'+
+      '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
+     :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
+   rects+scaleSvg+markers+'</div>'+
+   '<p class="small">Rzuty przełączasz zakładkami (piwnica/parter/piętro/zewnątrz) — każdy ma własny obraz, prostokąty i skalę. Nowe pomieszczenie: nazwa i prostokąt na rzucie. Kliknij pomieszczenie, żeby powiększyć je na cały ekran — tam stuknięciem dodajesz urządzenia w dokładnym miejscu, a marker przeciągasz palcem. Skala: zaznacz jeden wymiar dwoma stuknięciami i podaj metry w pasku na rzucie. Pomyłkę usuniesz dużymi czerwonymi przyciskami: pomieszczenie albo cały rzut/kondygnację (poza ostatnim rzutem).</p>'+
+   zoomHtml;
+  attachPlanBg();
+}
+function attachPlanBg(){
+  attachPlanBgImg(document.getElementById("planBgImg"),document.getElementById("planBgStatus"));
+  attachPlanBgImg(document.getElementById("planZoomBgImg"),null);
+}
+function attachPlanBgImg(img,status){
+  // v36-v39: src ustawiamy programowo z Blob URL (obraz w pamięci strony),
+  // nie przez innerHTML. Fallback: data URL właściwością src. Błąd =
+  // czytelny komunikat w ramce zamiast ikony zepsutego obrazka.
+  if(!img||!floorPlan.image)return;
+  const image=floorPlan.image;
+  let triedDataUrl=false;
+  img.onload=function(){if(status)status.style.display="none";};
+  img.onerror=function(){
+    if(!triedDataUrl){triedDataUrl=true;img.src=image;return;}
+    img.style.display="none";
+    if(status){status.style.display="flex";
+      status.textContent="Nie udało się wyświetlić rzutu „"+(floorPlan.name||"")+
+        "”. Wgraj go jeszcze raz jako PNG/JPG albo PDF.";}
+  };
+  img.src=planBlobUrlFor(image)||image;
+}
+
+function renderAll(){normalizeProtectionValues();normalizeExemplarPsu();renderModules();renderBoardDevices();renderBoardViz();renderRcds();renderFloorPlan();calc();renderSchematic();autosave();}
 initProjects();
 renderAll();
+(function(){const cur=currentProject();if(cur)restorePlanFromIdb(cur.id);})();
 if(window.DriveSync)DriveSync.init({
   getStore:function(){return projectStore;},
   getCurrent:function(){return currentProject();},
