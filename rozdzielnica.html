@@ -13,14 +13,14 @@ tr.grouprow td{background:#dcefd2;font-weight:bold;color:#2f5d23;padding:6px 8px
 .item b.tag{background:#dcefd2;border-radius:6px;padding:2px 8px;white-space:nowrap}
 .chain{font-size:13px;color:#33512e;background:#f2f8ee;border-radius:8px;padding:6px 8px;margin-top:6px;word-break:break-word}
 label{display:inline-block;margin:3px 8px 3px 0;font-size:14px}
-input,select{padding:7px;border:1px solid #bbb;border-radius:8px;max-width:100%}
+input,select{padding:7px;border:1px solid #bbb;border-radius:8px;max-width:100%;box-sizing:border-box}
 button{background:#5a9e3d;color:#fff;border:0;padding:8px 12px;border-radius:10px;cursor:pointer;margin:2px}
 button.del{background:#c0392b;padding:4px 9px}
 button.ghost{background:#e4f0dc;color:#24501c}
 button:disabled{background:#b9c9b2;cursor:not-allowed;opacity:.65}
 .bad{color:#b00020!important;font-weight:700}
 select.bad,input.bad{border:2px solid #b00020;background:#fdecea;color:#b00020;font-weight:700}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
 th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:top}
 th{background:#eef6ee}
@@ -29,7 +29,7 @@ th{background:#eef6ee}
 .info{background:#eef6ee;border:1px solid #9dbf8a;color:#24501c;border-radius:8px;padding:7px 9px;margin-top:6px;font-size:13px}
 .ctrl{background:#eef6ee;border:1px dashed #9dbf8a;border-radius:8px;padding:6px 8px;margin-top:6px}
 .rcdbox{background:#fdf6e3;border:1px dashed #d9b84a;border-radius:8px;padding:6px 8px;margin-top:6px}
-.psu{white-space:nowrap}
+.psu{white-space:normal}
 .legend span{display:inline-block;background:#eef6ee;border:1px solid #cfe3c5;border-radius:8px;padding:3px 8px;margin:2px;font-size:13px}
 .modalOverlay{display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 .modalOverlay.open{display:flex}
@@ -46,15 +46,37 @@ button.closeX{background:#e4f0dc;color:#24501c;font-size:20px;line-height:1;padd
 .fsec{border:1px solid #d8e8cf;border-radius:12px;padding:10px 12px;margin:10px 0;background:#f7fbf5}
 .fsec h3{margin:2px 0 8px;font-size:16px}
 td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4px}
-#wiring table{table-layout:fixed;width:100%;min-width:0;font-size:12px;line-height:1.25}
-#wiring th,#wiring td{padding:4px 3px;overflow-wrap:break-word}
-#wiring th button{padding:2px 3px!important;font-size:12px;white-space:normal;line-height:1.2}
-#wiring td select{width:100%;min-width:0;box-sizing:border-box;padding:2px 1px;font-size:11.5px}
-#wiring td input[type=number]{width:42px;padding:2px}
+/* v33: tabela ma stałą, czytelną szerokość i przewija się w poziomie
+   w swoim kontenerze — kolumny nie ściskają się na telefonie, selecty
+   mieszczą się w komórkach, słowa nie łamią się w środku. */
+#wiring table{table-layout:fixed;width:100%;min-width:1240px;font-size:12px;line-height:1.25}
+#wiring th,#wiring td{padding:5px 4px;overflow-wrap:normal;word-break:normal;hyphens:none;overflow:hidden}
+#wiring th button{padding:2px 3px!important;font-size:12px;white-space:normal;line-height:1.2;max-width:100%}
+#wiring td select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;padding:3px 2px;font-size:11.5px;text-overflow:ellipsis}
+#wiring td input[type=number]{width:48px;max-width:100%;padding:2px;box-sizing:border-box}
 #wiring td input[type=text],#wiring td input:not([type]){max-width:100%;box-sizing:border-box}
-#wiring .small{font-size:11px}
-#wiring td label{margin:2px 2px 0 0;font-size:11.5px}
-@media(max-width:900px){#wiring table{min-width:900px}}
+#wiring .small{font-size:11px;overflow-wrap:normal;word-break:normal}
+#wiring td label{display:block;margin:2px 0 0;font-size:11.5px;max-width:100%}
+#wiring .psu{display:block;margin-top:2px}
+#wiring th:first-child,#wiring td:first-child{position:sticky;left:0;z-index:3;box-shadow:2px 0 4px #0002}
+#wiring th:first-child{background:#eef6ee}
+#wiring td:first-child{background:inherit}
+#wiring tr.grouprow td:first-child{background:#dcefd2}
+.ctrl label,.rcdbox label{max-width:100%}
+.ctrl select,.rcdbox select{max-width:100%}
+#schematicWrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #cfe3c5;border-radius:10px;padding:8px}
+#schematicWrap svg{display:block;max-width:none}
+.modblock.aparat{border-color:#8d6e00;background:#fffdf2}
+.modblock.aparat .mid{background:#f7ead0}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  body{background:#fff}
+  header,.card,#modalOverlay{display:none!important}
+  #schematicCard{display:block!important;box-shadow:none;margin:0;padding:0}
+  #schematicCard .noprint{display:none!important}
+  #schematicWrap{overflow:visible;border:0;padding:0}
+  #schematicWrap svg{width:100%;height:auto}
+}
 .rail{border:2px solid #9dbf8a;border-radius:12px;padding:10px;margin:10px 0;background:linear-gradient(#f7fbf5,#eef6ee)}
 .rail h3{margin:2px 0 8px}
 .modrow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
@@ -99,7 +121,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 </script>
 
 
-<header><h1>Program do rozdzielnicy – v32</h1>
+<header><h1>Program do rozdzielnicy – v33</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -110,6 +132,8 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 
 <div class="card"><h2>1. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
 <div id="modules"></div>
+<h3>Aparaty rozdzielnicy</h3>
+<div id="boardDevices"></div>
 </div>
 
 <div class="card"><h2>2. Pomieszczenia i urządzenia</h2>
@@ -135,6 +159,14 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 <div class="card"><h2>4. Wizualizacja rozdzielnicy — szyny z modułami i zabezpieczenia na dole</h2>
 <div id="moduleViz"></div>
 <div id="protViz"></div>
+</div>
+
+<div class="card" id="schematicCard"><h2>5. Schemat jednokreskowy</h2>
+<p class="noprint"><button onclick="renderSchematic()">Generuj schemat</button>
+<button class="ghost" onclick="printSchematic()">Drukuj schemat / PDF</button>
+<button class="ghost" onclick="downloadSchematic()">Pobierz SVG</button>
+<span class="small">Schemat generuje się sam z danych projektu i odświeża po każdej zmianie.</span></p>
+<div id="schematicWrap"></div>
 </div>
 </main>
 <!-- v17: kliknięcie/zaznaczanie poza oknem edycji NIE zamyka modala; zamykają tylko Anuluj, × i Escape. -->
@@ -219,7 +251,7 @@ function sheetNameFor(name){
 }
 function driveFileNameFor(name){return sheetNameFor(name)+".json";} // stare pliki JSON (v18)
 function buildPayload(p){
-  return {format:"rozdzielnica-projekt",version:29,projectId:p.id,name:p.name,
+  return {format:"rozdzielnica-projekt",version:33,projectId:p.id,name:p.name,
     createdAt:p.createdAt||null,updatedAt:p.updatedAt||null,
     savedAt:new Date().toISOString(),state:p.state};
 }
@@ -1043,6 +1075,42 @@ let modules=[
  {id:"M7",type:"Power Supply & Backup",rail:2,pos:3,treeHost:"M1",treeBus:1}
 ];
 let newModuleType="Relay Extension", newModuleRail=1, bulkMsg="";
+// v33: aparaty rozdzielnicy (nie Loxone): rozłącznik główny, ogranicznik
+// przepięć SPD, przekaźnik priorytetowy, licznik energii itd. — lista
+// do wyboru + własny. Widoczne w wizualizacji, na schemacie i w arkuszu.
+const BOARD_DEVICE_TYPES=["Rozłącznik główny","Ogranicznik przepięć SPD typ 1","Ogranicznik przepięć SPD typ 2","Ogranicznik przepięć SPD typ 1+2","Ogranicznik przepięć SPD typ 3","Bezpiecznik główny / rozłącznik bezpiecznikowy","Wyłącznik nadprądowy (osobny)","Przekaźnik priorytetowy","Licznik energii","Zegar sterujący","Stycznik","Przekaźnik","Transformator","Zasilacz (inny)","Lampka sygnalizacyjna","Przełącznik sieć–agregat","Własny aparat"];
+let boardDevices=[];
+let newBoardType="Ogranicznik przepięć SPD typ 2", newBoardRail=1;
+function sortedBoardDevices(){return boardDevices.slice().sort((a,b)=>(a.rail-b.rail)||(a.pos-b.pos)||String(a.id).localeCompare(String(b.id)));}
+function boardDeviceLabel(d){return d.type==="Własny aparat"?((d.typeCustom||"").trim()||"Własny aparat"):d.type;}
+function nextBoardId(){let n=1;while(boardDevices.some(d=>String(d.id).toUpperCase()==="A"+n))n++;return "A"+n;}
+function addBoardDevice(){
+  const rail=Math.max(1,+newBoardRail||1);
+  const on=boardDevices.filter(d=>+d.rail===rail).concat(modules.filter(m=>+m.rail===rail));
+  boardDevices.push({id:nextBoardId(),type:newBoardType,detail:"",rail:rail,
+    pos:on.length?Math.max.apply(null,on.map(x=>+x.pos||0))+1:1});
+  renderAll();
+}
+function delBoardDevice(k){boardDevices.splice(k,1);renderAll();}
+function setBoardField(k,field,v){
+  const d=boardDevices[k];if(!d)return;
+  if(field==="rail"||field==="pos")d[field]=Math.max(1,+v||1);else d[field]=v;
+  renderAll();
+}
+function renderBoardDevices(){
+  const el=document.getElementById('boardDevices');if(!el)return;
+  el.innerHTML=boardDevices.map((d,k)=>`<div class="modedit"><b>${esc(d.id)}</b>
+    <label>Oznaczenie <input value="${esc(d.id)}" size="5" onchange="setBoardField(${k},'id',this.value)"></label>
+    <label>Aparat <select onchange="setBoardField(${k},'type',this.value)">${BOARD_DEVICE_TYPES.map(t=>`<option ${d.type===t?"selected":""}>${t}</option>`).join("")}</select></label>
+    ${d.type==="Własny aparat"?`<label>Nazwa własna <input value="${esc(d.typeCustom||"")}" size="18" placeholder="np. czujnik kolejności faz" onchange="setBoardField(${k},'typeCustom',this.value)"></label>`:""}
+    <label>Parametry <input value="${esc(d.detail||"")}" size="16" placeholder="np. 4P 63A" onchange="setBoardField(${k},'detail',this.value)"></label>
+    <label>Szyna/rząd <input type="number" min="1" value="${d.rail}" style="width:56px" onchange="setBoardField(${k},'rail',this.value)"></label>
+    <label>Pozycja na szynie <input type="number" min="1" value="${d.pos}" style="width:56px" onchange="setBoardField(${k},'pos',this.value)"></label>
+    <button class="del" onclick="delBoardDevice(${k})">usuń aparat</button></div>`).join("")+
+    `<p><label>Nowy aparat <select onchange="newBoardType=this.value">${BOARD_DEVICE_TYPES.map(t=>`<option ${newBoardType===t?"selected":""}>${t}</option>`).join("")}</select></label>
+     <label>na szynie <input type="number" min="1" value="${newBoardRail}" style="width:56px" onchange="newBoardRail=+this.value||1"></label>
+     <button onclick="addBoardDevice()">Dodaj aparat</button></p>`;
+}
 // Filtry tabeli (jak w Excelu) i zaznaczenie obwodów do grupowego przypisania
 let filters={prot:"",rcd:"",room:"",mod:"",out:""};
 // Filtry per kolumna: klik w nagłówek kolumny -> lista wartości z checkboxami.
@@ -2256,7 +2324,7 @@ function renderModules(){
      </table></div></details>`;
   // Wizualizacja: szyny z bloczkami modułów w kolejności pozycji;
   // pod modułem jego wyjścia i podpięte urządzenia z zabezpieczeniem/różnicówką (na żywo z tabeli)
-  const rails=[...new Set(modules.map(m=>+m.rail||1))].sort((a,b)=>a-b);
+  const rails=[...new Set(modules.map(m=>+m.rail||1).concat(boardDevices.map(d=>+d.rail||1)))].sort((a,b)=>a-b);
   const counts=treeBusCounts();
   document.getElementById('moduleViz').innerHTML="<h3>Szyny z modułami i podpiętymi urządzeniami</h3>"+
     (rails.length?rails.map(rail=>`<div class="rail"><h3>Szyna ${rail}</h3><div class="modrow">`+
@@ -2326,6 +2394,17 @@ function renderModules(){
         return `<div class="modblock"><span class="mid">${esc(id)}</span><div class="mtype">Nano 2 Relay Tree · 100395</div><div class="small">nie na szynie · Tree: ${esc(first?nanoBusLabel(first):"—")} · Q1/Q2 10A, suma max 12A · ${esc(exemplarPsuLabel(id))}</div>${body}</div>`;
       }).join("")+"</div></div>":"");
   renderProtections();
+}
+function renderBoardViz(){
+  // Aparaty rozdzielnicy dokładane do rzędów szyn w wizualizacji (sekcja 4).
+  const viz=document.getElementById('moduleViz');if(!viz||!boardDevices.length)return;
+  const rails=[...new Set(boardDevices.map(d=>+d.rail||1))].sort((a,b)=>a-b);
+  viz.innerHTML+=rails.map(rail=>`<div class="rail"><h3>Szyna ${rail} — aparaty rozdzielnicy</h3><div class="modrow">`+
+    sortedBoardDevices().filter(d=>(+d.rail||1)===rail).map(d=>
+      `<div class="modblock aparat"><span class="mid">${esc(d.id)}</span><div class="mtype">${esc(boardDeviceLabel(d))}</div>`+
+      ((d.detail||"").trim()?`<div class="small">${esc(d.detail.trim())}</div>`:"")+
+      `<div class="small">szyna ${d.rail}, pozycja ${d.pos}</div></div>`).join("")+
+    "</div></div>").join("");
 }
 function renderProtections(){
   const groups=sortedProtGroups();
@@ -3235,7 +3314,7 @@ const PROJECTS_KEY="rozdzielnica-projekty-v16";
 let projectStore=null, suppressAutosave=false, lastSavedAt="";
 function cloneState(o){return JSON.parse(JSON.stringify(o));}
 function snapshotState(){
-  return {modules:cloneState(modules),rcds:cloneState(rcds),rooms:cloneState(rooms),
+  return {modules:cloneState(modules),rcds:cloneState(rcds),rooms:cloneState(rooms),boardDevices:cloneState(boardDevices),
           protLayout:cloneState(protLayout),customCables:cloneState(customCables)};
 }
 function validState(st){
@@ -3243,6 +3322,7 @@ function validState(st){
 }
 function applyState(st){
   modules=cloneState(st.modules);rcds=cloneState(st.rcds);rooms=cloneState(st.rooms);
+  boardDevices=Array.isArray(st.boardDevices)?cloneState(st.boardDevices):[];
   migrateNanoModules(); // stare projekty: Nano z szyny -> Nano 1, 2… w tabeli
   protLayout=(st.protLayout&&typeof st.protLayout==="object")?cloneState(st.protLayout):{};
   customCables=Array.isArray(st.customCables)?st.customCables.filter(c=>typeof c==="string"&&c.trim()):[];
@@ -3252,7 +3332,7 @@ function applyState(st){
 }
 function emptyState(){
   return {modules:[],rcds:[{id:"R1",type:"2P 25A 30mA typ A"},{id:"R2",type:"2P 40A 30mA typ A"},{id:"R3",type:"4P 40A 30mA typ A"}],
-          rooms:[],protLayout:{},customCables:cloneState(customCables)};
+          rooms:[],boardDevices:[],protLayout:{},customCables:cloneState(customCables)};
 }
 function newProjectId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function currentProject(){
@@ -3421,10 +3501,11 @@ function importProject(input){
 // Budowane z zapisanego stanu projektu tymi samymi funkcjami co tabela
 // programu; zakładka „Dane” (pełny stan do wczytania) dokłada synchronizacja.
 function buildSheetTables(p){
-  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout};
+  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout,boardDevices:boardDevices};
   try{
     modules=cloneState(p.state.modules);rcds=cloneState(p.state.rcds);
     rooms=cloneState(p.state.rooms);
+    boardDevices=Array.isArray(p.state.boardDevices)?cloneState(p.state.boardDevices):[];
     protLayout=(p.state.protLayout&&typeof p.state.protLayout==="object")?cloneState(p.state.protLayout):{};
     rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
     normalizeProtectionValues();normalizeExemplarPsu();
@@ -3507,6 +3588,13 @@ function buildSheetTables(p){
       pushModuleRows(id,(exemplarPsuFields(id).type+" · "+exemplarPsuLabel(id))
         .replace("zasilanie: ","").replace("wyjście ","wyj."),"—","—");
     });
+    // v33: aparaty rozdzielnicy (SPD, rozłącznik główny itd.) w zakładce Moduły
+    sortedBoardDevices().forEach(d=>{
+      const color=groupColors[modGroup++%groupColors.length];
+      moduleBoldRows.push(mods.length);moduleRowColors.push(color);
+      mods.push([d.id,boardDeviceLabel(d)+((d.detail||"").trim()?" · "+d.detail.trim():""),
+        d.rail,d.pos,"","","aparat rozdzielnicy",""]);
+    });
     const groups=protectionGroups();
     // v25: Podsumowanie — urządzenia zabezpieczenia też w osobnych wierszach,
     // grupa w jednym kolorze, zabezpieczenie powtarzane w każdym wierszu.
@@ -3516,7 +3604,7 @@ function buildSheetTables(p){
       ["Obwodów",list.length,""],
       ["Wypustów",list.reduce((a,c)=>a+c.count,0),""],
       ["Modułów Loxone",modules.length,""],
-      ["Różnicówek",rcds.length,""],
+      ["Różnicówek",rcds.length,""],["Aparatów rozdzielnicy",boardDevices.length,""],
       ["","",""],
       ["Zabezpieczenie","Urządzeń","Oznaczenie urządzenia"]];
     const summaryRowColors=summary.map(()=>null),summaryBoldRows=[summary.length-1];
@@ -3540,16 +3628,181 @@ function buildSheetTables(p){
       summaryRowColors.push(groupColors[ri%groupColors.length]);
       summary.push([r.id,rcdType(r.id),""]);
     });
+    if(boardDevices.length){
+      summary.push(["","",""],["Aparat rozdzielnicy","Typ / parametry","Szyna / poz."]);
+      summaryRowColors.push(null,null);summaryBoldRows.push(summary.length-1);
+      sortedBoardDevices().forEach((d,di)=>{
+        summaryRowColors.push(groupColors[di%groupColors.length]);
+        summary.push([d.id,boardDeviceLabel(d)+((d.detail||"").trim()?" · "+d.detail.trim():""),
+          "szyna "+d.rail+" / poz. "+d.pos]);
+      });
+    }
     return {devices:devices,modules:mods,summary:summary,deviceRowColors:deviceRowColors,
       rowColors:{"Urządzenia":deviceRowColors,"Moduły":moduleRowColors,"Podsumowanie":summaryRowColors},
       boldRows:{"Moduły":moduleBoldRows,"Podsumowanie":summaryBoldRows},
       rowCounts:{"Urządzenia":devices.length,"Moduły":mods.length,"Podsumowanie":summary.length}};
   }finally{
-    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;
+    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;boardDevices=keep.boardDevices;
   }
 }
 
-function renderAll(){normalizeProtectionValues();normalizeExemplarPsu();renderModules();renderRooms();calc();autosave();}
+
+// ===== v33: schemat jednokreskowy generowany z danych projektu =====
+// SVG rysowany w JS, bez bibliotek: zasilanie -> aparaty rozdzielnicy ->
+// różnicówki R.. -> zabezpieczenia Z.. -> obwody (oznaczenie, opis,
+// pomieszczenie, kabel, moduł/wyjście). Osobno: obwody bez różnicówki,
+// do pogrupowania, zasilanie 24V z PS&B / funkcje centralne / Rack 1
+// oraz moduły Loxone z podpiętymi wyjściami. Odświeża się w renderAll.
+function schEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function schTrunc(s,n){s=String(s==null?"":s);return s.length>n?s.slice(0,n-1)+"…":s;}
+function schCtrlShort(it){
+  if(isRack(it))return "Rack 1";
+  if(!it.mod)return "moduł: nieprzypisany";
+  if(it.mod==="brak")return "bez modułu";
+  const out=(it.modOut||"").trim().toUpperCase();
+  if(isNanoId(it.mod))return it.mod+(out||"?")+" · "+nanoBusLabel(it);
+  if(isRgbwId(it.mod))return it.mod+" · "+rgbwBusLabel(it);
+  if(isTreeDevice(it))return it.mod+" magistrala "+treeBusOf(it);
+  return it.mod+(out||"?");
+}
+function schDeviceBox(d){
+  const it=d.it;
+  const lines=[schTrunc(descShort(it),36),schTrunc(d.room,36),
+    schTrunc("kabel: "+cableOf(it),36),schTrunc(schCtrlShort(it),36)];
+  const pw=totalPower(it);
+  if(pw>0)lines.push(pw+" W"+((+it.count||1)>1?" · wypustów: "+it.count:""));
+  else if(isSocket(it))lines.push("gniazdo 16A · wypustów: "+(+it.count||1));
+  return {title:d.tag,lines:lines};
+}
+function buildSchematicSvg(){
+  const tags=computeTags();
+  const all=[];
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    ensureChoices(it);
+    all.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),room:roomNumber(i)+". "+r.name});
+  }));
+  const groups=protectionGroups().slice().sort((a,b)=>
+    String(a.rcd).localeCompare(String(b.rcd),undefined,{numeric:true})||(a.z-b.z));
+  const sections=[];
+  // Aparaty rozdzielnicy (rozłącznik główny, SPD itd.) — na zasilaniu
+  if(boardDevices.length)sections.push({title:"Aparaty rozdzielnicy (zasilanie)",color:"#8d6e00",
+    columns:sortedBoardDevices().map(d=>({head:[d.id,boardDeviceLabel(d)],
+      boxes:[{title:d.id+" · szyna "+d.rail+" poz. "+d.pos,
+        lines:[(d.detail||"").trim()||"—"]}]}))});
+  // Różnicówki z zabezpieczeniami i obwodami
+  rcds.forEach(r=>{
+    const gs=groups.filter(g=>g.rcd===r.id);
+    sections.push({title:r.id+" · "+rcdType(r.id),color:"#2e7d32",
+      columns:gs.length?gs.map(g=>({head:[g.rcd+"Z"+g.z,g.prot+" · "+g.devices.length+" urz."],
+        boxes:g.devices.map(schDeviceBox)}))
+        :[{head:[r.id,"brak zabezpieczeń"],boxes:[]}]});
+  });
+  const noRcdGroups=groups.filter(g=>g.rcd==="brak");
+  if(noRcdGroups.length)sections.push({title:"Obwody bez różnicówki",color:"#555",
+    columns:noRcdGroups.map(g=>({head:["bez RCD",g.prot+" · "+g.devices.length+" urz."],
+      boxes:g.devices.map(schDeviceBox)}))});
+  const unassigned=all.filter(d=>!isCentral(d.it)&&!isLedLv(d.it)&&protOf(d.it)==="nieprzypisane");
+  const unassignedRcd=groups.filter(g=>g.rcd==="nieprzypisana");
+  if(unassigned.length||unassignedRcd.length)sections.push({title:"Do pogrupowania (brak zabezpieczenia / różnicówki)",color:"#b00020",
+    columns:unassignedRcd.map(g=>({head:["RCD ?",g.prot],boxes:g.devices.map(schDeviceBox)}))
+      .concat(unassigned.length?[{head:["—","nieprzypisane"],boxes:unassigned.map(schDeviceBox)}]:[])});
+  // 24V / centralne / Rack: grupowane wyjściem PS&B, reszta razem
+  const lv=all.filter(d=>isCentral(d.it)||isLedLv(d.it));
+  if(lv.length){
+    const byKey={},order=[];
+    lv.forEach(d=>{
+      let key;
+      if(isRack(d.it))key="Rack 1";
+      else if(d.it.psuMod)key=d.it.psuMod+" "+((d.it.psuOut||"").trim()||"wyjście ?")+" PS&B · bezpiecznik "+psuFuseAmps(d.it.psuOut)+"A";
+      else if(exemplarPsuFields(d.it.mod)&&exemplarPsuOf(d.it.mod).psu){
+        const e=exemplarPsuOf(d.it.mod);key=e.psu+" "+(e.out||"wyjście ?")+" PS&B · bezpiecznik "+psuFuseAmps(e.out)+"A";}
+      else key="Funkcje centralne / bez PS&B";
+      if(!byKey[key]){byKey[key]=[];order.push(key);}
+      byKey[key].push(d);
+    });
+    sections.push({title:"Zasilanie 24V / funkcje centralne / Rack 1",color:"#1565c0",
+      columns:order.map(k=>({head:[schTrunc(k,30),byKey[k].length+" urz."],
+        boxes:byKey[k].map(schDeviceBox)}))});
+  }
+  // Moduły Loxone z wyjściami
+  const modCols=sortedModules().map(m=>{
+    const devs=moduleDevices(m.id);
+    return {head:[m.id,schTrunc(moduleTypeLabel(m),30)],
+      boxes:devs.length?devs.map(d=>({title:(d.out?d.out+" · ":"")+d.tag,
+        lines:[schTrunc(d.it?descShort(d.it):psuDevName(d),36),schTrunc(d.room||"",36)]}))
+        :[{title:"—",lines:["brak podpiętych urządzeń"]}]};
+  });
+  [...usedNanoNos().map(nanoId),...usedRgbwNos().map(rgbwId)].forEach(id=>{
+    const devs=all.filter(d=>d.it.mod===id);
+    modCols.push({head:[id,schTrunc(exemplarPsuFields(id).type,30)],
+      boxes:devs.map(d=>({title:((d.it.modOut||"").trim().toUpperCase()||"cały moduł")+" · "+d.tag,
+        lines:[schTrunc(descShort(d.it),36),schTrunc(d.room,36)]}))});
+  });
+  if(modCols.length)sections.push({title:"Moduły Loxone (szyna / egzemplarze)",color:"#5a9e3d",columns:modCols});
+  // Układ: kolumny zawijane po 6 w rzędzie, sekcje jedna pod drugą.
+  const COLW=208,GAP=16,MAR=24,PER=6,HEADH=52,BOXH=86,BOXGAP=12;
+  const W=MAR*2+PER*COLW+(PER-1)*GAP;
+  let y=0;const out=[];
+  const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
+  out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
+  out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v33</text>`);
+  y=72;
+  // Szyna zasilająca
+  out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
+  out.push(`<text x="${MAR}" y="${y-6}" font-size="12" font-weight="bold" fill="#17301b">Zasilanie RG1</text>`);
+  y+=18;
+  if(!sections.length||!all.length&&!boardDevices.length&&!modules.length){
+    out.push(`<text x="${MAR}" y="${y+24}" font-size="14" fill="#555">Brak danych — dodaj moduły, aparaty i urządzenia.</text>`);
+    y+=48;
+  }
+  sections.forEach(sec=>{
+    out.push(`<rect x="${MAR}" y="${y}" width="${W-MAR*2}" height="30" rx="6" fill="${sec.color}"/>`);
+    out.push(`<text x="${MAR+12}" y="${y+20}" font-size="15" font-weight="bold" fill="#fff">${schEsc(sec.title)}</text>`);
+    y+=42;
+    for(let s=0;s<sec.columns.length;s+=PER){
+      const rowCols=sec.columns.slice(s,s+PER);
+      const maxBoxes=Math.max.apply(null,rowCols.map(c=>c.boxes.length).concat([0]));
+      const rowH=HEADH+16+(maxBoxes?maxBoxes*(BOXH+BOXGAP)-BOXGAP:0);
+      rowCols.forEach((col,ci)=>{
+        const x=MAR+ci*(COLW+GAP), cx=x+COLW/2;
+        out.push(`<line x1="${cx}" y1="${y-8}" x2="${cx}" y2="${y}" stroke="#888" stroke-width="1.5"/>`);
+        out.push(`<rect x="${x}" y="${y}" width="${COLW}" height="${HEADH}" rx="8" fill="#eef6ee" stroke="${sec.color}" stroke-width="2"/>`);
+        out.push(`<text x="${cx}" y="${y+22}" font-size="14" font-weight="bold" text-anchor="middle" fill="#17301b">${schEsc(schTrunc(col.head[0],28))}</text>`);
+        out.push(`<text x="${cx}" y="${y+40}" font-size="11.5" text-anchor="middle" fill="#33512e">${schEsc(schTrunc(col.head[1]||"",34))}</text>`);
+        let by=y+HEADH+16;
+        col.boxes.forEach(b=>{
+          out.push(`<line x1="${cx}" y1="${by-16}" x2="${cx}" y2="${by}" stroke="#888" stroke-width="1.5"/>`);
+          out.push(`<rect x="${x}" y="${by}" width="${COLW}" height="${BOXH}" rx="8" fill="#fff" stroke="#9dbf8a"/>`);
+          out.push(`<text x="${x+9}" y="${by+18}" font-size="12.5" font-weight="bold" fill="#17301b">${schEsc(schTrunc(b.title,32))}</text>`);
+          b.lines.slice(0,4).forEach((ln,li)=>{
+            out.push(`<text x="${x+9}" y="${by+36+li*14}" font-size="10.5" fill="#444">${schEsc(ln)}</text>`);
+          });
+          by+=BOXH+BOXGAP;
+        });
+      });
+      y+=rowH+22;
+    }
+    y+=6;
+  });
+  const H=y+8;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui,Arial,sans-serif" role="img" aria-label="Schemat jednokreskowy rozdzielnicy">`+
+    out.join("").replace("__H__",H)+"</svg>";
+}
+function renderSchematic(){
+  const el=document.getElementById("schematicWrap");if(!el)return;
+  el.innerHTML=buildSchematicSvg();
+}
+function printSchematic(){renderSchematic();window.print();}
+function downloadSchematic(){
+  const svg=buildSchematicSvg();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  a.download="schemat-jednokreskowy.svg";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+function renderAll(){normalizeProtectionValues();normalizeExemplarPsu();renderModules();renderBoardDevices();renderBoardViz();renderRooms();calc();renderSchematic();autosave();}
 initProjects();
 renderAll();
 if(window.DriveSync)DriveSync.init({
