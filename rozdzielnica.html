@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v43</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v44</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -208,7 +208,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v43</h1>
+<header><h1>Program do rozdzielnicy – v44</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -5056,7 +5056,7 @@ function renderFloorPlan(){
     const zbg=floorPlan.image
       ?'<img class="planbg" id="planZoomBgImg" alt="" style="left:'+(-view.x/view.w*100)+
         '%;top:'+(-view.y/view.h*100)+'%;width:'+(100/view.w*100)+'%;height:'+(100/view.h*100)+
-        '%;inset:auto">'
+        '%;right:auto;bottom:auto">'
       :'<div class="plangrid"></div>';
     zoomHtml='<div class="planZoomOverlay" id="planZoomOverlay">'+
      '<div class="planZoomHead"><h3 style="background:'+zac+'">🔍 '+esc(zr.name)+' '+roomNumber(zi)+
@@ -5148,9 +5148,29 @@ function renderFloorPlan(){
    zoomHtml;
   attachPlanBg();
 }
+// v44: scena powiększenia dopasowana do wolnego miejsca z zachowaniem
+// proporcji wycinka. Sam CSS (width:min + max-height) przy zawiniętym
+// nagłówku potrafił przyciąć wysokość i rozciągnąć obraz.
+function fitPlanZoomStage(){
+  const stage=document.getElementById("planZoomStage");
+  const wrap=stage&&stage.parentElement;
+  if(!stage||!wrap||planZoom==null)return;
+  const view=roomZoomView(planZoom);if(!view)return;
+  const ratio=floorPlan.ratio>0?floorPlan.ratio:1.5;
+  const zaspect=ratio*view.w/view.h;
+  const W=wrap.clientWidth,H=wrap.clientHeight;
+  if(W<50||H<50)return;
+  const w=Math.min(W,H*zaspect);
+  stage.style.width=w+"px";
+  stage.style.height=(w/zaspect)+"px";
+}
+window.addEventListener("resize",function(){
+  if(planZoom!=null)requestAnimationFrame(fitPlanZoomStage);
+});
 function attachPlanBg(){
   attachPlanBgImg(document.getElementById("planBgImg"),document.getElementById("planBgStatus"));
   attachPlanBgImg(document.getElementById("planZoomBgImg"),null);
+  if(planZoom!=null)requestAnimationFrame(fitPlanZoomStage);
 }
 function attachPlanBgImg(img,status){
   // v36-v39: src ustawiamy programowo z Blob URL (obraz w pamięci strony),
