@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v46</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v47</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -237,7 +237,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v46</h1>
+<header><h1>Program do rozdzielnicy – v47</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -254,8 +254,6 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 
 <div class="card"><h2>2. Moduły Loxone w rozdzielnicy — układanie rzędami / szynami</h2>
 <div id="modules"></div>
-<h3>Aparaty rozdzielnicy</h3>
-<div id="boardDevices"></div>
 </div>
 
 <div class="card"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
@@ -273,6 +271,10 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 <div class="card"><h2>4. Wizualizacja rozdzielnicy — szyny z modułami i zabezpieczenia na dole</h2>
 <div id="moduleViz"></div>
 <div id="protViz"></div>
+</div>
+
+<div class="card"><h2>Aparaty rozdzielnicy</h2>
+<div id="boardDevices"></div>
 </div>
 
 <div class="card" id="schematicCard"><h2>5. Schemat jednokreskowy</h2>
@@ -1507,24 +1509,57 @@ function psuEligible(it){
 }
 // Kompaktowe zasilanie (urządzenia i moduły): Zasilanie: [M15] · wyjście [1].
 // Bez ramek i zbędnych napisów — samo oznaczenie PS&B i numer wyjścia.
-function psuCtlHtml(curPsu,curOut,onAssign,onOut){
+function psuCtlHtml(curPsu,curOut,onAssign,onOut,label){
   const psus=psuModules();
+  const lbl=label||"Zasilanie";
   if(!psus.length)
-    return ` <span class="psu">Zasilanie: brak PS&amp;B w sekcji 2</span>`;
+    return ` <span class="psu">${lbl}: brak PS&amp;B w sekcji 2</span>`;
   const cur=curPsu||"";
   const outNo=parseInt(String(curOut||"").replace(/[^0-9]/g,""))||0;
-  return ` <span class="psu">Zasilanie: <select onchange="${onAssign}"><option value="" ${!cur?"selected":""}>—</option>${psus.map(m=>`<option value="${esc(m.id)}" ${cur===m.id?"selected":""}>${esc(m.id)}</option>`).join("")}</select>`+
+  return ` <span class="psu">${lbl}: <select onchange="${onAssign}"><option value="" ${!cur?"selected":""}>—</option>${psus.map(m=>`<option value="${esc(m.id)}" ${cur===m.id?"selected":""}>${esc(m.id)}</option>`).join("")}</select>`+
     ` · wyjście <select onchange="${onOut}" ${cur?"":"disabled"}>${[1,2,3,4,5,6,7].map(n=>`<option value="wyjście ${n}" ${outNo===n?"selected":""}>${n}</option>`).join("")}</select></span>`;
 }
 function psuFuseAmps(out){const n=parseInt(String(out||"").replace(/[^0-9]/g,""))||0;return n>=1&&n<=2?2:10;}
 // Urządzenie bez własnego zabezpieczenia (LED 24V/12V, Touch, czujniki Tree…)
 // jest zabezpieczone bezpiecznikiem wyjścia PS&B, z którego jest zasilane:
 // wyjścia 1–2 fabrycznie 2A, 3–7 10A.
+// LED na module RGBW (szyna albo egzemplarz RGBW 1, 2…): zasilanie bierze
+// się z zasilania samego modułu — osobnego pola przy obwodzie nie ma.
+// Dopiero wzmacniacz PWM ma własne zasilanie (it.psuMod/it.psuOut obwodu).
+function isRgbwRailModule(it){
+  const m=it&&moduleById(it.mod);
+  return !!m&&m.type==="RGBW 24V Dimmer Tree";
+}
+function ledOnRgbw(it){return isLedLv(it)&&(isRgbwId(it.mod)||isRgbwRailModule(it));}
+function effPsuOf(it){
+  if(!it)return {psu:"",out:""};
+  if(hasPwmAmp(it))return {psu:it.psuMod||"",out:((it.psuOut)||"").trim(),amp:true};
+  if(ledOnRgbw(it)){
+    if(isRgbwId(it.mod)){const e=exemplarPsuOf(it.mod);if(e.psu)return e;}
+    else{const m=moduleById(it.mod);
+      if(m&&m.psuMod)return {psu:m.psuMod,out:((m.psuOut)||"").trim()};}
+    return {psu:"",out:""};
+  }
+  const f=exemplarPsuFields(it.mod);
+  if(f){const cur=exemplarPsuOf(it.mod);if(cur.psu)return cur;}
+  return {psu:it.psuMod||"",out:((it.psuOut)||"").trim()};
+}
+function normalizeRgbwRailPsu(){
+  // Stare przypisanie zasilania przy obwodzie LED na RGBW na szynie:
+  // jeśli moduł nie ma jeszcze zasilania, przejmuje je z obwodu; potem
+  // obwód bez wzmacniacza PWM nie trzyma własnego przypisania.
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(!ledOnRgbw(it)||isRgbwId(it.mod))return;
+    const m=moduleById(it.mod);
+    if(m&&!m.psuMod&&it.psuMod){m.psuMod=it.psuMod;m.psuOut=it.psuOut||"wyjście 3";}
+    if(!hasPwmAmp(it)){delete it.psuMod;delete it.psuOut;}
+  }));
+}
 function psuProtectionOf(it){
-  let psu=(it&&it.psuMod)||"", out=((it&&it.psuOut)||"").trim();
-  const f=it&&exemplarPsuFields(it.mod);
-  if(f){const cur=exemplarPsuOf(it.mod);if(cur.psu){psu=cur.psu;out=cur.out;}}
-  if(!psu)return "zabezpieczenie: PS&B nieprzypisane";
+  const eff=effPsuOf(it), psu=eff.psu, out=eff.out;
+  if(!psu)return ledOnRgbw(it)&&!hasPwmAmp(it)
+    ?"zabezpieczenie: zasilanie modułu RGBW nieprzypisane"+(isRgbwId(it.mod)?"":" (ustaw przy module w sekcji 2)")
+    :"zabezpieczenie: PS&B nieprzypisane";
   const n=parseInt(String(out).replace(/[^0-9]/g,""))||0;
   if(!n)return "zabezpieczenie: "+psu+" PS&B, wybierz wyjście";
   return "zabezpieczenie: "+psu+" wyjście "+n+" PS&B, bezpiecznik "+psuFuseAmps(out)+"A";
@@ -1578,8 +1613,9 @@ function exemplarPsuLabel(modId){
 function psuDevices(mid){
   const tags=computeTags(), out=[];
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
-    if(it.psuMod===mid&&it.mod!==mid)
-      out.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),room:roomNumber(i)+". "+r.name,out:(it.psuOut||"").trim(),psu:true});
+    const eff=effPsuOf(it);
+    if(eff.psu===mid&&it.mod!==mid)
+      out.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),room:roomNumber(i)+". "+r.name,out:eff.out,psu:true});
     else if(it.mod===mid)
       out.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),room:roomNumber(i)+". "+r.name,out:(it.modOut||"").trim(),psu:false});
   }));
@@ -1842,9 +1878,11 @@ function ctrlLabel(it){
   }
   if(isRgbwId(it.mod))
     return it.mod+" · RGBW 24V Dimmer Tree (cały moduł) · Tree: "+rgbwBusLabel(it)+
-      (it.psuMod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"");
+      (hasPwmAmp(it)&&it.psuMod?(" · zasilanie wzmacniacza: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"");
   const m=moduleById(it.mod), type=m?" · "+moduleTypeLabel(m):" (moduł usunięty?)";
-  const psu=it.psuMod&&it.psuMod!==it.mod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"";
+  const psu=hasPwmAmp(it)
+    ?(it.psuMod?(" · zasilanie wzmacniacza: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"")
+    :(ledOnRgbw(it)?"":(it.psuMod&&it.psuMod!==it.mod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):""));
   if(isTreeDevice(it))return it.mod+" magistrala "+treeBusOf(it)+type+psu;
   const out=(it.modOut||"").trim().toUpperCase();
   return (out?it.mod+out:it.mod+" (uzupełnij wyjście)")+type+psu;
@@ -1960,15 +1998,16 @@ function moduleLoadWarnings(){
   });
   // Osobne przypisanie zasilania 24V do wyjścia PS&B (niezależne od dimmera)
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
-    if(!it.psuMod)return;
-    const pm=moduleById(it.psuMod);
-    if(!pm||!isPsuModule(pm)){add(i,j,"Zasilanie 24V przypisane do "+it.psuMod+", ale takiego Power Supply & Backup nie ma w sekcji 2 — wybierz PS&B w tabeli.");return;}
+    const eff=effPsuOf(it);
+    if(!eff.psu)return;
+    const pm=moduleById(eff.psu);
+    if(!pm||!isPsuModule(pm)){add(i,j,"Zasilanie 24V przypisane do "+eff.psu+", ale takiego Power Supply & Backup nie ma w sekcji 2 — wybierz PS&B w tabeli.");return;}
     if(!psuEligible(it))add(i,j,"Zasilanie z PS&B przypisane urządzeniu, które nie idzie na 24V z PS&B — usuń przypisanie zasilania w tabeli.");
-    const out=(it.psuOut||"").trim();
+    const out=eff.out;
     if(!out){add(i,j,"Wybierz wyjście PS&B (1–7) dla zasilania 24V w tabeli.");return;}
     if(!/^wyjście [1-7]$/i.test(out)){add(i,j,"Wyjście PS&B „"+out+"” nie istnieje — PS&B ma wyjścia 1–7 (24V).");return;}
-    psuOut[it.psuMod+" "+out]=(psuOut[it.psuMod+" "+out]||0)+itemAmps(it);
-    psuTotal[it.psuMod]=(psuTotal[it.psuMod]||0)+itemAmps(it);
+    psuOut[eff.psu+" "+out]=(psuOut[eff.psu+" "+out]||0)+itemAmps(it);
+    psuTotal[eff.psu]=(psuTotal[eff.psu]||0)+itemAmps(it);
   }));
   // Zasilanie egzemplarza Nano/RGBW z PS&B: PS&B i wyjście muszą istnieć
   [...usedNanoNos().map(nanoId),...usedRgbwNos().map(rgbwId)].forEach(id=>{
@@ -1991,14 +2030,15 @@ function moduleLoadWarnings(){
       :Math.max(1,+m.treeBus||1)>treeBranches(host)?("Moduł "+host.id+" ("+host.type+") ma "+treeBranches(host)+(treeBranches(host)===1?" magistralę Tree":" gałęzie Tree")+", a Power Supply & Backup "+m.id+" jest na magistrali "+m.treeBus+".")
       :"";
     if(msg)rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
-      if(it.psuMod===m.id||it.mod===m.id)add(i,j,msg);
+      if(effPsuOf(it).psu===m.id||it.mod===m.id)add(i,j,msg);
     }));
   });
   Object.keys(psuOut).forEach(k=>{
     const outName=k.slice(k.indexOf(" ")+1), fuse=psuFuseAmps(outName);
     rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
-      const mine=(it.psuMod+" "+(it.psuOut||"").trim()===k)||
-        (!it.psuMod&&it.mod+" "+(it.modOut||"").trim()===k);
+      const eff=effPsuOf(it);
+      const mine=(eff.psu+" "+eff.out===k)||
+        (!eff.psu&&it.mod+" "+(it.modOut||"").trim()===k);
       if(!mine)return;
       if(psuOut[k]>10)add(i,j,"Obciążenie ok. "+psuOut[k].toFixed(1)+" A przekracza 10A wyjścia "+k+" Power Supply & Backup.");
       else if(psuOut[k]>fuse)add(i,j,"Obciążenie ok. "+psuOut[k].toFixed(1)+" A na wyjściu "+k+" Power Supply & Backup przekracza fabryczny bezpiecznik "+fuse+"A tego wyjścia — wymień bezpiecznik na większy (wyjście max 10A) albo przepnij część urządzeń na inne wyjście.");
@@ -2006,7 +2046,7 @@ function moduleLoadWarnings(){
   });
   Object.keys(psuTotal).forEach(id=>{
     if(psuTotal[id]>40)rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
-      if(it.mod===id||it.psuMod===id)add(i,j,"Suma obciążeń "+id+" Power Supply & Backup ok. "+psuTotal[id].toFixed(1)+" A przekracza max 40A.");
+      if(it.mod===id||effPsuOf(it).psu===id)add(i,j,"Suma obciążeń "+id+" Power Supply & Backup ok. "+psuTotal[id].toFixed(1)+" A przekracza max 40A.");
     }));
   });
   Object.keys(daliCount).forEach(id=>{
@@ -2491,7 +2531,7 @@ function ensureChoices(it){
     ensureRgbwFields(it);
   }else if(it.pwmAmp!==undefined)delete it.pwmAmp; // wzmacniacz PWM tylko dla LED 24V/12V
   normalizePlanPositions(it); // v45: marker każdego wypustu, zgodność ze starym planPos
-  normalizePlanRoute(it); // v45: trasa taśmy tylko dla Ol
+  normalizePlanRoutes(it); // v47: trasa taśmy per wypust, tylko dla Ol
   // Zabezpieczenie, różnicówka i moduł: bez domyślnego przypisania — grupowanie w dolnej tabeli
 }
 function descOf(it){
@@ -2630,10 +2670,7 @@ function renderModules(){
     `<p><label>Nowy moduł <select onchange="newModuleType=this.value">${MODULE_TYPES.map(t=>`<option ${newModuleType===t?"selected":""}>${t}</option>`).join("")}</select></label>
      <label>na szynie <input type="number" min="1" value="${newModuleRail}" style="width:56px" onchange="newModuleRail=+this.value||1"></label>
      <button onclick="addModule()">Dodaj moduł (oznaczenie i pozycja automatycznie)</button></p>
-     <details><summary><b>Prawdziwe wejścia/wyjścia modułów (Loxone)</b> — zanim wybierzesz moduł, sprawdź, co naprawdę ma</summary>
-     <div class="tablewrap"><table style="min-width:640px"><tr><th>Moduł</th><th>Art.</th><th>Wejścia / wyjścia / magistrale</th></tr>
-     ${MODULE_TYPES.map(t=>`<tr><td><b>${esc(t)}</b></td><td>${esc(MODULE_SPECS[t].art||"—")}</td><td>${esc(MODULE_SPECS[t].desc)}</td></tr>`).join("")}
-     </table></div></details>`;
+     `;
   // Wizualizacja: szyny z bloczkami modułów w kolejności pozycji;
   // pod modułem jego wyjścia i podpięte urządzenia z zabezpieczeniem/różnicówką (na żywo z tabeli)
   const rails=[...new Set(modules.map(m=>+m.rail||1).concat(boardDevices.map(d=>+d.rail||1)))].sort((a,b)=>a-b);
@@ -2886,7 +2923,7 @@ function setPsuAssign(i,j,v){
   if(!it.psuMod)it.psuOut="";
   else if(!it.psuOut)it.psuOut="wyjście 3"; // fabrycznie 10A — pod oświetlenie
   // Taśma RGBW i jej dimmer idą z tego samego wyjścia PS&B — trzymaj je razem.
-  if(isRgbwId(it.mod)){it.rgbwPsuMod=it.psuMod||undefined;it.rgbwPsuOut=it.psuOut||undefined;
+  if(isRgbwId(it.mod)&&!hasPwmAmp(it)){it.rgbwPsuMod=it.psuMod||undefined;it.rgbwPsuOut=it.psuOut||undefined;
     if(!it.psuMod){delete it.rgbwPsuMod;delete it.rgbwPsuOut;}}
   renderAll();
 }
@@ -2904,13 +2941,13 @@ function setExemplarPsuAssign(i,j,v){
     if(x.mod!==it.mod)return;
     if(v){x[f.modF]=v;x[f.outF]=out;}else{delete x[f.modF];delete x[f.outF];}
   }));
-  if(isRgbwId(it.mod)){it.psuMod=v||"";it.psuOut=out;} // dimmer i taśma z tego samego wyjścia
+  if(isRgbwId(it.mod)&&!hasPwmAmp(it)){it.psuMod=v||"";it.psuOut=out;} // dimmer i taśma z tego samego wyjścia
   renderAll();
 }
 function setExemplarPsuOut(i,j,v){
   const it=rooms[i].items[j], f=exemplarPsuFields(it.mod);if(!f)return;
   rooms.forEach(r=>r.items.forEach(x=>{if(x.mod===it.mod&&x[f.modF])x[f.outF]=v;}));
-  if(isRgbwId(it.mod)&&it.psuMod)it.psuOut=v;
+  if(isRgbwId(it.mod)&&!hasPwmAmp(it)&&it.psuMod)it.psuOut=v;
   renderAll();
 }
 function setModulePsu(k,v){
@@ -3028,6 +3065,7 @@ function assignBulkPsu(){
       if(isRgbwId(it.mod)){it.psuMod=clear?"":bulkPsu;it.psuOut=clear?"":out;}
       done++;return;
     }
+    if(ledOnRgbw(it)&&!hasPwmAmp(it)){skipped++;return;} // LED na RGBW: zasilanie z modułu, nie z obwodu
     if(!psuEligible(it)){skipped++;return;} // 230V/400V, Rack 1, pasywne — bez zasilania 24V
     it.psuMod=clear?"":bulkPsu;
     it.psuOut=clear?"":out;
@@ -3196,13 +3234,20 @@ function calc(){
           }
         }
         const exF=exemplarPsuFields(it.mod);
-        // Egzemplarz Nano/RGBW ma JEDNO zasilanie (wspólne, synchronizowane
-        // z obwodem LED) — bez drugiej, dublującej kontrolki obwodu.
-        const psuCtl=(exF||!psuEligible(it)||isPsuModule(curMod))?""
+        // LED na module RGBW: bez pola zasilania przy obwodzie — moduł ma
+        // swoje zasilanie z PS&B. Pole wraca tylko przy wzmacniaczu PWM,
+        // jako zasilanie wzmacniacza. Egzemplarz RGBW (nie na szynie) ma
+        // zasilanie modułu wybierane tutaj, bo nie ma go w sekcji 2.
+        const psuCtl=hasPwmAmp(it)
+          ?psuCtlHtml(it.psuMod||"",it.psuOut||"",
+              `setPsuAssign(${c.i},${c.j},this.value)`,`setPsuOut(${c.i},${c.j},this.value)`,
+              "Zasilanie wzmacniacza")
+          :(exF||ledOnRgbw(it)||!psuEligible(it)||isPsuModule(curMod))?""
           :psuCtlHtml(it.psuMod||"",it.psuOut||"",
               `setPsuAssign(${c.i},${c.j},this.value)`,`setPsuOut(${c.i},${c.j},this.value)`);
         const exPsuCtl=exF?psuCtlHtml(exemplarPsuOf(it.mod).psu,exemplarPsuOf(it.mod).out,
-              `setExemplarPsuAssign(${c.i},${c.j},this.value)`,`setExemplarPsuOut(${c.i},${c.j},this.value)`):"";
+              `setExemplarPsuAssign(${c.i},${c.j},this.value)`,`setExemplarPsuOut(${c.i},${c.j},this.value)`,
+              isRgbwId(it.mod)?"Zasilanie modułu RGBW":"Zasilanie"):"";
         return `<select onchange="setModAssign(${c.i},${c.j},this.value)"><option value="" ${!it.mod?"selected":""}>nieprzypisane</option><option value="brak" ${it.mod==="brak"?"selected":""}>brak / niesterowane</option>${opts.map(m=>`<option value="${esc(m.id)}" ${it.mod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}${nanoOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(nanoLabel(id))} Nano 2 Relay Tree</option>`).join("")}${rgbwOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(rgbwLabel(id))} RGBW Dimmer (cały moduł)</option>`).join("")}</select>${outCtl}${exPsuCtl}${psuCtl}<div class="small"><b>${esc(ctrlLabel(it))}</b>${!it.mod?` · propozycja: ${esc(suggestedModuleType(it))}`:""}</div>`;
       })();
       const cc=cableCheck(it);
@@ -3419,7 +3464,7 @@ function saveModal(){
   if(editing.j!==null&&target!==editing.i&&rooms[target]&&rooms[target].planRect){
     const rc=rooms[target].planRect;
     it.planPositions=[{x:rc.x+rc.w/2,y:rc.y+rc.h/2}];
-    it.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};normalizePlanPositions(it);delete it.planRoute;
+    it.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};normalizePlanPositions(it);delete it.planRoute;delete it.planRoutes;
   }
   if(editing.j===null){
     rooms[target].items.push(it);
@@ -3547,13 +3592,22 @@ function renderModal(){
   ${editing.saveError?`<div class="warn">⚠ ${esc(editing.saveError)}</div>`:""}
   </div>
   ${it.type==="led"?`<div class="fsec"><h3>Trasa taśmy LED</h3><div class="fgrid">
-    <div><button type="button" class="ghost" onclick="startPlanRouteFromModal()">Rysuj / edytuj trasę taśmy na planie</button></div>
+    <div>${Array.from({length:planOutletCount(it)},function(_,k){
+      const has=normalizePlanRoutes(it)[k]&&normalizePlanRoutes(it)[k].length>=2;
+      return '<button type="button" class="ghost" onclick="startPlanRouteFromModal('+k+')">'+
+        (has?"Edytuj trasę":"Rysuj trasę")+" wypustu "+(k+1)+"</button>";
+    }).join(" ")}</div>
     <label>Taśma LED [W/m] <input type="number" step="0.1" min="0" value="${it.ledWPerM||""}" placeholder="np. 8" onchange="setDraft('ledWPerM',this.value)"></label>
     <div class="small">${(()=>{const len=ledRouteLengthM(it),rp=ledRoutePower(it);
-      if(rp!=null)return "Kreska trasy: <b>"+fmtA(len)+" m</b> (ze skali rzutu) × <b>"+fmtA(ledWPerM(it))+" W/m</b> = <b>"+fmtA(rp)+" W</b> — moc i obciążenie obwodu liczą się z tego same.";
-      if(len!=null)return "Kreska trasy: <b>"+fmtA(len)+" m</b> (ze skali rzutu). Wpisz W/m taśmy, a moc policzy się sama.";
-      if(Array.isArray(it.planRoute)&&it.planRoute.length>=2)return "Zapisana trasa: <b>"+it.planRoute.length+" punktów</b>, ale rzut nie ma skali — ustaw skalę z jednego wymiaru ściany, a długość i moc policzą się same po wpisaniu W/m.";
-      return "Brak zapisanej trasy. Po dodaniu Ol program od razu prosi o stukanie punktów przebiegu taśmy; długość kreski policzy się ze skali rzutu, ty wpisujesz tylko W/m.";})()}</div>
+      const per=normalizePlanRoutes(it).map(function(r,k){
+        if(r.length<2)return "wypust "+(k+1)+": brak trasy";
+        const l=ledRouteLengthM(it,k);
+        return "wypust "+(k+1)+": "+(l!=null?fmtA(l)+" m":r.length+" pkt (brak skali)");
+      }).join(" · ");
+      if(rp!=null)return "Trasy: <b>"+per+"</b>. Razem <b>"+fmtA(len)+" m</b> × <b>"+fmtA(ledWPerM(it))+" W/m</b> = <b>"+fmtA(rp)+" W</b> — moc i obciążenie obwodu liczą się z tego same.";
+      if(len!=null)return "Trasy: <b>"+per+"</b>. Razem <b>"+fmtA(len)+" m</b> (ze skali rzutu). Wpisz W/m taśmy, a moc policzy się sama.";
+      if(normalizePlanRoutes(it).some(function(r){return r.length>=2;}))return "Trasy: <b>"+per+"</b>, ale rzut nie ma skali — ustaw skalę z jednego wymiaru ściany, a długości i moc policzą się same po wpisaniu W/m.";
+      return "Brak zapisanej trasy. Każdy wypust ma własną trasę rysowaną od swojego markera; długość kreski policzy się ze skali rzutu, ty wpisujesz tylko W/m.";})()}</div>
   </div></div>`:""}
   <div class="fsec"><h3>Kopia obwodu</h3><div class="fgrid">
     <label>Kopia obwodu, ilość sztuk <input type="number" min="0" max="99" step="1" value="${editing.clones||0}" onchange="setCopies(this.value)"></label>
@@ -3884,9 +3938,11 @@ function buildSheetTables(p){
         return (out?it.mod+out:it.mod+" ?")+" · "+(it.nanoHost?it.nanoHost+"/"+Math.max(1,+it.nanoBus||1):"Tree —")+psuTxt(np.psu,np.out);
       }
       if(isRgbwId(it.mod))
-        return it.mod+" RGBW · "+(it.rgbwHost?it.rgbwHost+"/"+Math.max(1,+it.rgbwBus||1):"Tree —")+psuTxt(it.psuMod,it.psuOut);
+        return it.mod+" RGBW · "+(it.rgbwHost?it.rgbwHost+"/"+Math.max(1,+it.rgbwBus||1):"Tree —")+
+          (hasPwmAmp(it)?(" · wzmacniacz"+psuTxt(it.psuMod,it.psuOut)):"");
       const m=moduleById(it.mod);
-      const psu=(it.psuMod&&it.psuMod!==it.mod)?psuTxt(it.psuMod,it.psuOut):"";
+      const psu=hasPwmAmp(it)?(" · wzmacniacz"+psuTxt(it.psuMod,it.psuOut))
+        :(ledOnRgbw(it)?"":((it.psuMod&&it.psuMod!==it.mod)?psuTxt(it.psuMod,it.psuOut):""));
       if(isTreeDevice(it))return it.mod+"/"+treeBusOf(it)+(m?" "+moduleTypeLabel(m):"")+psu;
       return (out?it.mod+out:it.mod+" ?")+(m?" "+moduleTypeLabel(m):"")+psu;
     };
@@ -4059,10 +4115,9 @@ function buildSchematicSvg(){
     const byKey={},order=[];
     lv.forEach(d=>{
       let key;
+      const eff=effPsuOf(d.it);
       if(isRack(d.it))key="Rack 1";
-      else if(d.it.psuMod)key=d.it.psuMod+" "+((d.it.psuOut||"").trim()||"wyjście ?")+" PS&B · bezpiecznik "+psuFuseAmps(d.it.psuOut)+"A";
-      else if(exemplarPsuFields(d.it.mod)&&exemplarPsuOf(d.it.mod).psu){
-        const e=exemplarPsuOf(d.it.mod);key=e.psu+" "+(e.out||"wyjście ?")+" PS&B · bezpiecznik "+psuFuseAmps(e.out)+"A";}
+      else if(eff.psu)key=(eff.amp?"wzmacniacz ":"")+eff.psu+" "+(eff.out||"wyjście ?")+" PS&B · bezpiecznik "+psuFuseAmps(eff.out)+"A";
       else key="Funkcje centralne / bez PS&B";
       if(!byKey[key]){byKey[key]=[];order.push(key);}
       byKey[key].push(d);
@@ -4520,7 +4575,7 @@ function normalizePlanPositions(it){
   return pts;
 }
 function hasPlanMarkers(it){return normalizePlanPositions(it).length>0;}
-function clearPlanMarkers(it){delete it.planPositions;delete it.planPos;delete it.planRoute;}
+function clearPlanMarkers(it){delete it.planPositions;delete it.planPos;delete it.planRoute;delete it.planRoutes;}
 function setPlanMarkerPosition(it,k,p){
   const pts=normalizePlanPositions(it);
   if(!pts[k])return;
@@ -4529,10 +4584,11 @@ function setPlanMarkerPosition(it,k,p){
   it.planPos={x:pts[0].x,y:pts[0].y};
 }
 function offsetPlanPositions(it,dx,dy){
-  const route=normalizePlanRoute(it);
-  if(route.length)it.planRoute=route.map(function(p){
-    return roundPlanPoint({x:p.x+dx,y:p.y+dy});
-  });
+  const routes=normalizePlanRoutes(it);
+  if(routes.some(function(r){return r.length;}))
+    it.planRoutes=routes.map(function(route){
+      return route.map(function(p){return roundPlanPoint({x:p.x+dx,y:p.y+dy});});
+    });
   const pts=normalizePlanPositions(it);
   if(!pts.length)return;
   it.planPositions=pts.map(function(p){
@@ -4540,16 +4596,27 @@ function offsetPlanPositions(it,dx,dy){
   });
   it.planPos={x:it.planPositions[0].x,y:it.planPositions[0].y};
 }
-// Trasa taśmy LED: kreska zapisana z urządzeniem Ol (punkty w % całego
-// rzutu), widoczna na rzucie i w powiększeniu warstwy Ol.
-let planRouteMode=null;
-function normalizePlanRoute(it){
-  if(!it||it.type!=="led"){if(it)delete it.planRoute;return [];}
-  const pts=Array.isArray(it.planRoute)
-    ?it.planRoute.filter(validPlanPoint).map(roundPlanPoint):[];
-  if(pts.length<2){delete it.planRoute;return [];}
-  it.planRoute=pts;return pts;
+// Trasa taśmy LED per wypust: każdy wypust Ol ma własną kreskę
+// (it.planRoutes[k], punkty w % całego rzutu), rysowaną od swojego
+// markera, z własną długością i mocą; suma = moc urządzenia. Stary
+// projekt z jedną trasą (it.planRoute) = trasa pierwszego wypustu.
+let planRouteMode=null; // {i,j,k,points} — k = numer wypustu (0-based)
+function planRoutePoints(raw){
+  const pts=Array.isArray(raw)?raw.filter(validPlanPoint).map(roundPlanPoint):[];
+  return pts.length>=2?pts:[];
 }
+function normalizePlanRoutes(it){
+  if(!it||it.type!=="led"){if(it){delete it.planRoute;delete it.planRoutes;}return [];}
+  let routes=Array.isArray(it.planRoutes)?it.planRoutes.slice():[];
+  if(!routes.length&&Array.isArray(it.planRoute))routes=[it.planRoute];
+  const n=planOutletCount(it);
+  routes=routes.slice(0,n).map(planRoutePoints);
+  while(routes.length<n)routes.push([]);
+  it.planRoutes=routes;
+  if(routes[0]&&routes[0].length)it.planRoute=routes[0];else delete it.planRoute;
+  return routes;
+}
+function normalizePlanRoute(it,k){return normalizePlanRoutes(it)[k||0]||[];}
 function planRouteSvg(routes){
   if(!routes.length)return "";
   let h='<svg class="planRoutes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">';
@@ -4570,45 +4637,53 @@ function planRouteDraftDots(points,view){
     return '<div class="planRoutePt" style="left:'+dp.x+'%;top:'+dp.y+'%"></div>';
   }).join("");
 }
-function startPlanRoute(i,j){
+function startPlanRoute(i,j,k){
   const it=rooms[i]&&rooms[i].items[j];
   if(!it||it.type!=="led")return;
+  k=Math.max(0,Math.min(planOutletCount(it)-1,+k||0));
   planZoom=i;planRoomSel=i;planType="led";planMode="device";
   planLayerTypes.add("led");
-  const saved=normalizePlanRoute(it);
-  const first=normalizePlanPositions(it)[0];
-  planRouteMode={i:i,j:j,points:saved.length
+  const saved=normalizePlanRoutes(it)[k]||[];
+  const marker=normalizePlanPositions(it)[k];
+  planRouteMode={i:i,j:j,k:k,points:saved.length
     ?saved.map(function(p){return {x:p.x,y:p.y};})
-    :(first?[{x:first.x,y:first.y}]:[])};
+    :(marker?[{x:marker.x,y:marker.y}]:[])};
   const tag=computeTags().get(i+":"+j);
-  planMsg="Trasa taśmy "+tag+": stukaj kolejne punkty dokładnego przebiegu taśmy na planie. "+
+  planMsg="Trasa taśmy "+tag+", wypust "+(k+1)+": stukaj kolejne punkty dokładnego przebiegu taśmy na planie. "+
     "Na końcu dotknij „Gotowe — zapisz trasę”.";
   renderFloorPlan();
 }
-function startPlanRouteFromModal(){
+function startPlanRouteFromModal(k){
   if(!editing||editing.draft.type!=="led")return;
   const target=Math.min(editing.room,rooms.length-1);
   const j=editing.j===null||target!==editing.i
     ?rooms[target].items.length:editing.j;
-  if(saveModal())startPlanRoute(target,j);
+  if(saveModal())startPlanRoute(target,j,k||0);
 }
 function finishPlanRoute(){
   if(!planRouteMode)return;
-  const it=rooms[planRouteMode.i]&&rooms[planRouteMode.i].items[planRouteMode.j];
-  const tag=it?computeTags().get(planRouteMode.i+":"+planRouteMode.j):"Ol";
+  const mode=planRouteMode;
+  const it=rooms[mode.i]&&rooms[mode.i].items[mode.j];
+  const tag=it?computeTags().get(mode.i+":"+mode.j):"Ol";
+  let saved=false;
   if(it){
-    if(planRouteMode.points.length>=2)it.planRoute=planRouteMode.points;
-    else delete it.planRoute;
-    normalizePlanRoute(it);
+    const routes=normalizePlanRoutes(it);
+    routes[mode.k]=mode.points.length>=2?mode.points:[];
+    it.planRoutes=routes;
+    normalizePlanRoutes(it);
+    saved=routes[mode.k].length>=2;
   }
   planRouteMode=null;
-  const rLen=it?ledRouteLengthM(it):null, rPow=it?ledRoutePower(it):null;
-  planMsg=it&&it.planRoute
-    ?"Zapisano trasę taśmy "+tag+" ("+it.planRoute.length+" punktów)"+
-      (rPow!=null?": "+fmtA(rLen)+" m × "+fmtA(ledWPerM(it))+" W/m = "+fmtA(rPow)+" W."
-        :rLen!=null?": długość "+fmtA(rLen)+" m ze skali rzutu — wpisz W/m taśmy w pasku trasy albo w oknie urządzenia, a moc policzy się sama."
+  const rLen=it?ledRouteLengthM(it,mode.k):null;
+  const rPow=it?ledRoutePower(it):null;
+  const totLen=it?ledRouteLengthM(it):null;
+  planMsg=saved
+    ?"Zapisano trasę taśmy "+tag+", wypust "+(mode.k+1)+" ("+mode.points.length+" punktów)"+
+      (rLen!=null?": "+fmtA(rLen)+" m ze skali rzutu":"")+
+      (rPow!=null?" · razem "+fmtA(totLen)+" m × "+fmtA(ledWPerM(it))+" W/m = "+fmtA(rPow)+" W."
+        :rLen!=null?" — wpisz W/m taśmy w pasku trasy albo w oknie urządzenia, a moc policzy się sama."
         :". Rzut nie ma skali — ustaw skalę z jednego wymiaru ściany, a długość kreski policzy się sama.")
-    :"Trasa taśmy "+tag+" nie została zapisana — potrzeba co najmniej 2 punktów.";
+    :"Trasa taśmy "+tag+", wypust "+(mode.k+1)+" nie została zapisana — potrzeba co najmniej 2 punktów.";
   renderAll();
 }
 function cancelPlanRoute(){
@@ -4624,11 +4699,17 @@ function undoPlanRoutePoint(){
 }
 function deletePlanRoute(){
   if(!planRouteMode)return;
-  const it=rooms[planRouteMode.i]&&rooms[planRouteMode.i].items[planRouteMode.j];
-  const tag=it?computeTags().get(planRouteMode.i+":"+planRouteMode.j):"Ol";
-  if(it)delete it.planRoute;
+  const mode=planRouteMode;
+  const it=rooms[mode.i]&&rooms[mode.i].items[mode.j];
+  const tag=it?computeTags().get(mode.i+":"+mode.j):"Ol";
+  if(it){
+    const routes=normalizePlanRoutes(it);
+    routes[mode.k]=[];
+    it.planRoutes=routes;
+    normalizePlanRoutes(it);
+  }
   planRouteMode=null;
-  planMsg="Usunięto trasę taśmy "+tag+".";
+  planMsg="Usunięto trasę taśmy "+tag+", wypust "+(mode.k+1)+".";
   renderAll();
 }
 function addPlanRoutePoint(p){
@@ -4841,19 +4922,24 @@ function planRealSize(pl){
 }
 // Długość kreski trasy taśmy LED w metrach, ze skali rzutu pomieszczenia
 // urządzenia (punkty w % rzutu). null = brak trasy albo brak skali.
-function ledRouteLengthM(it){
+function ledRouteLengthM(it,k){
   try{
-    if(!it||it.type!=="led"||!Array.isArray(it.planRoute)||it.planRoute.length<2)return null;
+    if(!it||it.type!=="led")return null;
+    const routes=normalizePlanRoutes(it);
+    const chosen=k==null?routes:[routes[k]||[]];
+    if(!chosen.some(function(r){return r.length>=2;}))return null;
     let ri=rooms.findIndex(function(r){return r.items.indexOf(it)>=0;});
     if(ri<0&&typeof editing!=="undefined"&&editing&&editing.draft===it)ri=editing.room;
     const size=planRealSize(ri>=0?planOfRoom(ri):floorPlan);
     if(!size)return null;
     let len=0;
-    for(let k=1;k<it.planRoute.length;k++){
-      const dx=(it.planRoute[k].x-it.planRoute[k-1].x)/100*size.w;
-      const dy=(it.planRoute[k].y-it.planRoute[k-1].y)/100*size.h;
-      len+=Math.sqrt(dx*dx+dy*dy);
-    }
+    chosen.forEach(function(route){
+      for(let n=1;n<route.length;n++){
+        const dx=(route[n].x-route[n-1].x)/100*size.w;
+        const dy=(route[n].y-route[n-1].y)/100*size.h;
+        len+=Math.sqrt(dx*dx+dy*dy);
+      }
+    });
     return Math.round(len*100)/100;
   }catch(e){return null;}
 }
@@ -4967,7 +5053,7 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
   rooms[i].items.push(it);
   const tag=computeTags().get(i+":"+(rooms[i].items.length-1));
   if(it.type==="led"&&planZoom!=null){
-    planRouteMode={i:i,j:rooms[i].items.length-1,
+    planRouteMode={i:i,j:rooms[i].items.length-1,k:0,
       points:[{x:it.planPositions[0].x,y:it.planPositions[0].y}]};
     planMsg="Dodano "+tag+". Teraz stukaj kolejne punkty dokładnego przebiegu taśmy LED, "+
       "a na końcu dotknij „Gotowe — zapisz trasę”.";
@@ -4993,8 +5079,11 @@ function deletePlanMarker(i,j,k){
   const tag=computeTags().get(i+":"+j);
   const pts=normalizePlanPositions(it);
   if(k<0||k>=pts.length)return;
+  const routes=normalizePlanRoutes(it);
+  routes.splice(k,1); // trasa usuniętego wypustu znika razem z nim
   pts.splice(k,1);
   it.count=n-1;
+  it.planRoutes=routes;
   it.planPositions=pts;
   if(pts.length)it.planPos={x:pts[0].x,y:pts[0].y};
   else delete it.planPos;
@@ -5503,10 +5592,11 @@ function renderFloorPlan(){
     r.items.forEach(function(it,j){
       if(!planLayerVisible(it.type))return;
       if(it.type==="led"){
-        const route=(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j)
-          ?planRouteMode.points:normalizePlanRoute(it);
-        if(route.length>=2)routes.push({points:route,color:ac,
-          draft:!!(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j)});
+        normalizePlanRoutes(it).forEach(function(route,k){
+          const draft=planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j&&planRouteMode.k===k;
+          const pts=draft?planRouteMode.points:route;
+          if(pts.length>=2)routes.push({points:pts,color:ac,draft:!!draft});
+        });
       }
       normalizePlanPositions(it).forEach(function(pos,k){
         markers+=planMarkerHtml(i,j,k,pos,tags.get(i+":"+j),ac,it);
@@ -5550,11 +5640,12 @@ function renderFloorPlan(){
       r.items.forEach(function(it,j){
         if(it.type!==planType)return; // czysta warstwa wybranego typu
         if(it.type==="led"){
-          const route=(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j)
-            ?planRouteMode.points:normalizePlanRoute(it);
-          if(route.length>=2)zroutes.push({color:ac2,
-            draft:!!(planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j),
-            points:route.map(function(pt){return planToZoomPt(pt,view);})});
+          normalizePlanRoutes(it).forEach(function(route,k){
+            const draft=planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j&&planRouteMode.k===k;
+            const pts=draft?planRouteMode.points:route;
+            if(pts.length>=2)zroutes.push({color:ac2,draft:!!draft,
+              points:pts.map(function(pt){return planToZoomPt(pt,view);})});
+          });
         }
         normalizePlanPositions(it).forEach(function(pos,k){
           const zp=planToZoomPt(pos,view);
@@ -5567,13 +5658,17 @@ function renderFloorPlan(){
     if(planType==="led"){
       if(planRouteMode&&planRouteMode.i===zi){
         const rIt=zr.items[planRouteMode.j];
-        const rDraft=rIt?Object.assign({},rIt,{planRoute:planRouteMode.points}):null;
-        const rLen=rDraft?ledRouteLengthM(rDraft):null;
+        const rRoutes=rIt?normalizePlanRoutes(rIt).map(function(r,k){
+          return k===planRouteMode.k?planRouteMode.points:r;}):[];
+        const rDraft=rIt?Object.assign({},rIt,{planRoutes:rRoutes}):null;
+        const rLen=rDraft?ledRouteLengthM(rDraft,planRouteMode.k):null;
         const rPow=rDraft?ledRoutePower(rDraft):null;
-        routeBar='<div class="planRouteBar"><span class="routeInfo">Trasa taśmy: '+
+        const rTotLen=rDraft?ledRouteLengthM(rDraft):null;
+        routeBar='<div class="planRouteBar"><span class="routeInfo">Trasa taśmy '+
+          esc(tags.get(zi+":"+planRouteMode.j))+", wypust "+(planRouteMode.k+1)+": "+
           planRouteMode.points.length+' pkt'+
           (rLen!=null?' · '+fmtA(rLen)+' m':' · brak skali rzutu')+
-          (rPow!=null?' × '+fmtA(ledWPerM(rIt))+' W/m = '+fmtA(rPow)+' W':'')+'</span>'+
+          (rPow!=null?' · razem '+fmtA(rTotLen)+' m × '+fmtA(ledWPerM(rIt))+' W/m = '+fmtA(rPow)+' W':'')+'</span>'+
           (rIt?'<label>Taśma <input type="number" step="0.1" min="0" style="width:76px" value="'+
             esc(rIt.ledWPerM||"")+'" placeholder="8" aria-label="Moc taśmy LED w watach na metr" '+
             'onchange="setLedWPerM('+zi+','+planRouteMode.j+',this.value)"> W/m</label>':"")+
@@ -5584,9 +5679,13 @@ function renderFloorPlan(){
       }else{
         const ledBtns=zr.items.map(function(it,j){
           if(it.type!=="led")return "";
-          const has=normalizePlanRoute(it).length>=2;
-          return '<button type="button" class="ghost" onclick="startPlanRoute('+zi+','+j+')">'+
-            (has?"Edytuj trasę ":"Rysuj trasę ")+esc(tags.get(zi+":"+j))+'</button>';
+          return normalizePlanRoutes(it).map(function(route,k){
+            const has=route.length>=2;
+            const l=has?ledRouteLengthM(it,k):null;
+            return '<button type="button" class="ghost" onclick="startPlanRoute('+zi+','+j+','+k+')">'+
+              (has?"Edytuj trasę ":"Rysuj trasę ")+esc(tags.get(zi+":"+j))+
+              ", wypust "+(k+1)+(l!=null?" ("+fmtA(l)+" m)":"")+'</button>';
+          }).join("");
         }).join("");
         if(ledBtns)routeBar='<div class="planRouteBar">'+ledBtns+'</div>';
       }
@@ -5731,7 +5830,7 @@ function attachPlanBgImg(img,status){
   img.src=planBlobUrlFor(image)||image;
 }
 
-function renderAll(){normalizeProtectionValues();normalizeExemplarPsu();renderModules();renderBoardDevices();renderBoardViz();renderRcds();renderFloorPlan();calc();renderSchematic();autosave();}
+function renderAll(){normalizeProtectionValues();normalizeExemplarPsu();normalizeRgbwRailPsu();renderModules();renderBoardDevices();renderBoardViz();renderRcds();renderFloorPlan();calc();renderSchematic();autosave();}
 initProjects();
 renderAll();
 (function(){const cur=currentProject();if(cur)restorePlanFromIdb(cur.id);})();
