@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v41</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v42</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -149,6 +149,34 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 #planZoomStage .planMarker{font-size:14px;padding:4px 9px}
 #planZoomStage .planRectName{pointer-events:none;font-size:15px;padding:7px 11px}
 .planZoomHint{margin:6px 0 0;font-size:14px;color:#33512e}
+
+/* v42: minimalny uklad sekcji rzutu — rzut duzy na gorze, narzedzia
+   w czterech podpisanych grupach pod rzutem, przyciski jednej wysokosci */
+#floorPlanCard{padding:12px}
+#floorPlanCard h2{margin:2px 0 10px}
+.planTop{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.planTop .planTab{flex:0 0 auto;margin:0;min-height:42px}
+#floorPlan .planStage{margin-top:8px}
+.planHint{margin:6px 2px 0;font-size:13px;color:#5b7a52}
+#planMsg{margin:8px 0 0;padding:8px 10px}
+.planTools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.planGroup{border:1px solid #d8e8cf;border-radius:12px;padding:10px;background:#fbfdf9;min-width:0}
+.planGroup.wide{grid-column:1/-1}
+.planGroup h3{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#2f5d23}
+.planRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.planRow:first-of-type{margin-top:0}
+.planGroup button,.planGroup select,.planGroup input{min-height:42px;margin:0;font-size:14px}
+.planGroup select,.planGroup input[type=text]{flex:1 1 120px;min-width:0}
+.planGroup input[type=number]{width:76px}
+.planGroup .grow{flex:1 1 140px}
+.planGroup .full{flex:1 1 100%}
+.planGroup .half{flex:1 1 44%}
+.planGroup button.delBig,.planGroup button.planZoomBtn{padding:8px 12px;font-size:14px}
+.planGroup .status{font-size:13px;color:#5b7a52;margin:2px 0 6px}
+.planPalette{display:flex;flex-wrap:wrap;gap:6px}
+.planPalette button.planType{flex:1 1 150px;text-align:left}
+@media(max-width:900px){.planTools{grid-template-columns:1fr 1fr}.planGroup.wide{grid-column:1/-1}}
+@media(max-width:640px){.planTools{grid-template-columns:1fr}.planPalette button.planType{flex:1 1 44%}}
 @media(max-width:640px){table{font-size:12px}th,td{padding:4px}.modalOverlay{padding:0}.modal{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0}.fgrid{grid-template-columns:1fr}}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
@@ -180,7 +208,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v41</h1>
+<header><h1>Program do rozdzielnicy – v42</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -195,7 +223,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 <div id="boardDevices"></div>
 </div>
 
-<div class="card" id="floorPlanCard"><h2>2. Rzut domu — pomieszczenia i urządzenia na planie</h2>
+<div class="card" id="floorPlanCard"><h2>2. Rzut domu</h2>
 <input type="file" id="planFileInput" aria-label="Wgraj rzut domu" accept="image/png,image/jpeg,image/webp,image/heic,image/heif,image/avif,image/gif,image/bmp,image/svg+xml,image/tiff,.png,.jpg,.jpeg,.webp,.heic,.heif,.avif,.gif,.bmp,.svg,.tif,.tiff,application/pdf,.pdf" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0" onchange="planFileChosen(this)">
 <div id="floorPlan"></div>
 </div>
@@ -4919,9 +4947,13 @@ function renderFloorPlan(){
   if(planZoom!=null&&(!rooms[planZoom]||!rooms[planZoom].planRect||
      rooms[planZoom].planId!==activePlanId))planZoom=null;
   const tags=computeTags();
+  const PLAN_SHORT={touch:"Touch",lampa:"230V",led:"LED",olox:"Loxone",gniazdo:"Gniazdo",
+    gniazdo_sterowane:"Gniazdo ster.",zaluzja:"Zacienianie",obecnosc:"Obecność",okno:"Kontaktron",
+    przycisk:"Przycisk",internet:"Internet",kamera:"Kamera",zalania:"Zalanie",rozdzielacz_lox:"Rozdzielacz"};
   const palette=PLAN_TYPES.map(function(t){
-    return '<button type="button" class="planType'+(planMode==="device"&&planType===t?" on":"")+'" onclick="setPlanType(\''+t+'\')">'+
-      esc(TYPES[t].prefix)+' · '+esc(baseNameOf(t))+'</button>';
+    return '<button type="button" class="planType'+(planMode==="device"&&planType===t?" on":"")+
+      '" title="'+esc(baseNameOf(t))+'" onclick="setPlanType(\''+t+'\')">'+
+      esc(TYPES[t].prefix)+' · '+esc(PLAN_SHORT[t]||baseNameOf(t))+'</button>';
   }).join("");
   const roomOpts=rooms.map(function(r,i){
     return '<option value="'+i+'" '+(planRoomSel===i?"selected":"")+'>'+esc(r.name)+' '+roomNumber(i)+
@@ -4963,9 +4995,9 @@ function renderFloorPlan(){
       ((seg.y1+seg.y2)/2)+'%">'+(seg===floorPlan.scale?fmtM2(seg.meters).replace(" m²"," m"):(+planScaleMeters>0?fmtM2(+planScaleMeters).replace(" m²"," m"):"? m"))+'</div>';
   }
   const scaleInfo=planRealSize()
-    ?'skala: odcinek '+fmtM2(floorPlan.scale.meters).replace(" m²"," m")+', rzut ok. '+
+    ?'odcinek '+fmtM2(floorPlan.scale.meters).replace(" m²"," m")+', rzut ok. '+
       fmtM2(planRealSize().w).replace(" m²"," m")+' × '+fmtM2(planRealSize().h).replace(" m²"," m")
-    :'brak skali — powierzchnie pomieszczeń nie są liczone';
+    :'brak skali';
   let markers="";
   rooms.forEach(function(r,i){
     if(r.planId!==activePlanId)return;
@@ -5047,50 +5079,72 @@ function renderFloorPlan(){
      '</div>';
   }
   el.innerHTML=
-   '<div class="planTabs"><b>Rzuty:</b>'+tabs+
-   '<select aria-label="Kondygnacja nowego rzutu" onchange="planNewFloor=this.value">'+newFloorOpts+'</select>'+
-   '<button type="button" onclick="addPlan()">+ Dodaj rzut</button>'+
-   '<label class="small">kondygnacja tego rzutu <select aria-label="Kondygnacja aktywnego rzutu" onchange="setActivePlanFloor(this.value)">'+activeFloorOpts+'</select></label>'+
-   '<button type="button" class="delBig" onclick="deleteActivePlan()">🗑 Usuń ten rzut/kondygnację</button>'+
-   '</div>'+
-   '<div class="planbar">'+
-   '<button type="button" class="ghost" onclick="openPlanFilePicker()">Wgraj obraz rzutu '+esc(planLabel(floorPlan))+' (PNG/JPG/PDF)</button>'+
-   '<button type="button" class="ghost" onclick="loadSamplePlan()">Przykładowy rzut</button>'+
-   (floorPlan.image?'<button type="button" class="ghost" onclick="clearPlanImage()">Usuń tło</button>':"")+
-   '<span class="small">'+(floorPlan.image?esc(floorPlan.name||"Rzut")+" · "+Math.round(floorPlan.image.length*0.75/1024)+" KB":"brak obrazu tego rzutu — wgraj PNG/JPG/PDF albo przykładowy")+'</span>'+
-   '<span class="sep"></span><b>Nowe pomieszczenie</b> <span class="small">na rzucie '+esc(planLabel(floorPlan))+' ('+planFloorLabel(floorPlan.floor)+'):</span>'+
-   '<input type="text" list="planRoomNames" size="14" value="'+esc(planNewRoom.name)+'" aria-label="Nazwa nowego pomieszczenia" oninput="planNewRoom.name=this.value">'+
-   '<datalist id="planRoomNames"><option value="Kuchnia"></option><option value="Salon"></option><option value="Sypialnia"></option><option value="Pokój"></option><option value="Łazienka"></option><option value="Korytarz"></option><option value="Wiatrołap"></option><option value="Garderoba"></option><option value="Pomieszczenie gospodarcze"></option><option value="Kotłownia"></option><option value="Garaż"></option></datalist>'+
-   (planRealSize()?'<span class="small">powierzchnia policzy się ze skali</span>'
-     :'<label><input type="number" style="width:64px" value="'+esc(planNewRoom.area)+'" aria-label="Powierzchnia nowego pomieszczenia" oninput="planNewRoom.area=+this.value||0"> m²</label>')+
-   '<button type="button" class="planMode'+(planMode==="newroom"?" on":"")+'" onclick="startNewRoomOnPlan()">Rysuj prostokąt nowego pomieszczenia</button>'+
-   (rooms.length?
-     '<span class="sep"></span>'+
-     '<label>Pomieszczenie <select onchange="setPlanRoom(this.value)">'+roomOpts+'</select></label>'+
-     '<button type="button" class="planZoomBtn" onclick="openRoomZoom(planRoomSel)">🔍 Powiększ pomieszczenie</button>'+
-     '<button type="button" onclick="openRoomEdit(planRoomSel)">Edytuj pomieszczenie</button>'+
-     '<button type="button" class="delBig" onclick="deleteRoomFromPlan(planRoomSel)">🗑 Usuń pomieszczenie</button>'+
-     '<button type="button" class="planMode'+(planMode==="room"?" on":"")+'" onclick="redrawRoomRect(planRoomSel)">Rysuj prostokąt wybranego</button>'+
-     '<button type="button" class="ghost" onclick="deletePlanRect()">Usuń prostokąt</button>'
-     :'<span class="small">Brak pomieszczeń — utwórz pierwsze prostokątem na planie albo kliknij „Przykładowy rzut”.</span>')+
-   '<span class="sep"></span><b>Skala:</b>'+
-   '<button type="button" class="planMode'+(planMode==="scale"?" on":"")+'" onclick="startPlanScale()">Zaznacz wymiar na planie</button>'+
-   '<label>odcinek ma <input type="text" inputmode="decimal" style="width:70px" value="'+esc(planScaleMeters)+
-     '" aria-label="Długość zaznaczonego odcinka w metrach" oninput="planScaleMeters=this.value"> m</label>'+
-   '<button type="button" onclick="applyPlanScale()">Ustaw skalę</button>'+
-   (planMode==="scale"?'<button type="button" class="ghost" onclick="cancelPlanScale()">Anuluj skalę</button>':"")+
-   (floorPlan.scale?'<button type="button" class="ghost" onclick="clearPlanScale()">Usuń skalę</button>':"")+
-   '<span class="small">'+scaleInfo+'</span>'+
-   '<span class="sep"></span><b>Dodaj urządzenie:</b>'+palette+
-   '</div>'+
+   '<div class="planTop">'+tabs+'</div>'+
    '<p class="info'+(planMsgIsErr(planMsg)?' planMsgErr':'')+'" id="planMsg"'+(planMsg?'':' style="display:none"')+'>'+esc(planMsg)+'</p>'+
-   roomEditHtml(tags)+scaleBar+
+   scaleBar+
    '<div id="planStage" class="planStage" style="aspect-ratio:'+ratio+'" onpointerdown="planPointerDown(event)" onpointermove="planPointerMove(event)" onpointerup="planPointerUp(event)" onpointercancel="planPointerCancel(event)" ontouchstart="planTouchEvent(event,\'start\')" ontouchmove="planTouchEvent(event,\'move\')" ontouchend="planTouchEvent(event,\'end\')" ontouchcancel="planTouchEvent(event,\'cancel\')">'+
    (floorPlan.image?'<img class="planbg" id="planBgImg" alt="">'+
       '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
      :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
    rects+scaleSvg+markers+'</div>'+
-   '<p class="small">Rzuty przełączasz zakładkami (piwnica/parter/piętro/zewnątrz) — każdy ma własny obraz, prostokąty i skalę. Nowe pomieszczenie: nazwa i prostokąt na rzucie. Kliknij pomieszczenie, żeby powiększyć je na cały ekran — tam stuknięciem dodajesz urządzenia w dokładnym miejscu, a marker przeciągasz palcem. Skala: zaznacz jeden wymiar dwoma stuknięciami i podaj metry w pasku na rzucie. Pomyłkę usuniesz dużymi czerwonymi przyciskami: pomieszczenie albo cały rzut/kondygnację (poza ostatnim rzutem).</p>'+
+   roomEditHtml(tags)+
+   '<div class="planTools">'+
+   // --- Grupa: Rzut ---
+   '<section class="planGroup"><h3>Rzut</h3>'+
+   '<div class="planRow">'+
+   '<button type="button" class="ghost grow" onclick="openPlanFilePicker()">Wgraj obraz</button>'+
+   '<button type="button" class="ghost grow" onclick="loadSamplePlan()">Przykładowy rzut</button>'+
+   (floorPlan.image?'<button type="button" class="ghost" onclick="clearPlanImage()">Usuń tło</button>':"")+
+   '</div>'+
+   '<p class="status">'+(floorPlan.image?esc(floorPlan.name||"Rzut")+" · "+Math.round(floorPlan.image.length*0.75/1024)+" KB":"brak obrazu — PNG, JPG albo PDF")+'</p>'+
+   '<div class="planRow">'+
+   '<select aria-label="Kondygnacja nowego rzutu" onchange="planNewFloor=this.value">'+newFloorOpts+'</select>'+
+   '<button type="button" class="grow" onclick="addPlan()">+ Dodaj rzut</button>'+
+   '</div>'+
+   '<div class="planRow"><label class="small">Kondygnacja tego rzutu</label>'+
+   '<select aria-label="Kondygnacja aktywnego rzutu" onchange="setActivePlanFloor(this.value)">'+activeFloorOpts+'</select></div>'+
+   '<div class="planRow"><button type="button" class="delBig full" onclick="deleteActivePlan()">🗑 Usuń ten rzut/kondygnację</button></div>'+
+   '</section>'+
+   // --- Grupa: Pomieszczenie ---
+   '<section class="planGroup"><h3>Pomieszczenie</h3>'+
+   '<div class="planRow">'+
+   '<input type="text" list="planRoomNames" value="'+esc(planNewRoom.name)+'" aria-label="Nazwa nowego pomieszczenia" placeholder="Nazwa" oninput="planNewRoom.name=this.value">'+
+   '<datalist id="planRoomNames"><option value="Kuchnia"></option><option value="Salon"></option><option value="Sypialnia"></option><option value="Pokój"></option><option value="Łazienka"></option><option value="Korytarz"></option><option value="Wiatrołap"></option><option value="Garderoba"></option><option value="Pomieszczenie gospodarcze"></option><option value="Kotłownia"></option><option value="Garaż"></option></datalist>'+
+   (planRealSize()?""
+     :'<input type="number" value="'+esc(planNewRoom.area)+'" aria-label="Powierzchnia nowego pomieszczenia w metrach kwadratowych" oninput="planNewRoom.area=+this.value||0"><span class="small">m²</span>')+
+   '</div>'+
+   '<div class="planRow"><button type="button" class="planMode full'+(planMode==="newroom"?" on":"")+'" onclick="startNewRoomOnPlan()">Rysuj nowe pomieszczenie</button></div>'+
+   (rooms.length?
+     '<div class="planRow"><select aria-label="Wybrane pomieszczenie" onchange="setPlanRoom(this.value)">'+roomOpts+'</select></div>'+
+     '<div class="planRow">'+
+     '<button type="button" class="planZoomBtn half" onclick="openRoomZoom(planRoomSel)">🔍 Powiększ</button>'+
+     '<button type="button" class="half" onclick="openRoomEdit(planRoomSel)">Edytuj</button>'+
+     '<button type="button" class="planMode half'+(planMode==="room"?" on":"")+'" onclick="redrawRoomRect(planRoomSel)">Rysuj prostokąt</button>'+
+     '<button type="button" class="ghost half" onclick="deletePlanRect()">Usuń prostokąt</button>'+
+     '</div>'+
+     '<div class="planRow"><button type="button" class="delBig full" onclick="deleteRoomFromPlan(planRoomSel)">🗑 Usuń pomieszczenie</button></div>'
+     :'<p class="status">Brak pomieszczeń — narysuj pierwsze prostokątem na rzucie.</p>')+
+   '</section>'+
+   // --- Grupa: Skala ---
+   '<section class="planGroup"><h3>Skala</h3>'+
+   '<p class="status">'+scaleInfo+'</p>'+
+   '<div class="planRow"><button type="button" class="planMode full'+(planMode==="scale"?" on":"")+'" onclick="startPlanScale()">Zaznacz wymiar na planie</button></div>'+
+   '<div class="planRow">'+
+   '<input type="text" inputmode="decimal" style="flex:1 1 70px" value="'+esc(planScaleMeters)+
+     '" aria-label="Długość zaznaczonego odcinka w metrach" oninput="planScaleMeters=this.value"><span class="small">m</span>'+
+   '<button type="button" class="grow" onclick="applyPlanScale()">Ustaw skalę</button>'+
+   '</div>'+
+   ((planMode==="scale"||floorPlan.scale)?
+     '<div class="planRow">'+
+     (planMode==="scale"?'<button type="button" class="ghost half" onclick="cancelPlanScale()">Anuluj skalę</button>':"")+
+     (floorPlan.scale?'<button type="button" class="ghost half" onclick="clearPlanScale()">Usuń skalę</button>':"")+
+     '</div>':"")+
+   '</section>'+
+   // --- Grupa: Urzadzenie ---
+   '<section class="planGroup wide"><h3>Urządzenie</h3>'+
+   '<div class="planPalette">'+palette+'</div>'+
+   '</section>'+
+   '</div>'+
    zoomHtml;
   attachPlanBg();
 }
