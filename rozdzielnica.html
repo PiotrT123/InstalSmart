@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v47</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v48</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -237,7 +237,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v47</h1>
+<header><h1>Program do rozdzielnicy – v48</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1150,14 +1150,32 @@ function isExemptCable(name){
   return n.indexOf("cat.")>=0||n.indexOf("magistrala tree")>=0||n.indexOf("magistrala modbus")>=0||n.indexOf("koncentryczny")>=0;
 }
 // Katalog lamp Loxone (parametry zweryfikowane 2026-12-18 w datasheetach Loxone)
+// ctrl:"tree" = magistrala Tree + zasilanie 24V; ctrl:"pwm" = zwykłe 24V
+// pod dimmer RGBW (ch:1 jeden kanał, ch:4 cały moduł RGBW 1, 2…).
+// Spot WW PWM nie ma Tree — idzie pod kanał dimmera jak taśma jednobarwna.
 const OLOX_CATALOG=[
- {id:"spot-ww",label:"Spot WW Tree",art:"100957/100958/100959",power:8,range:"20–28V DC",lm:900,extra:"3000K"},
- {id:"spot-pure-rgbw",label:"Spot Pure RGBW Tree",art:"100822…",power:9.5,range:"20–30V DC",lm:835,extra:"RGBW"},
- {id:"led-spot-rgbw-gen2",label:"LED Spot RGBW Tree Gen.2",art:"",power:7.5,range:"21,6–25,2V DC",lm:525,extra:"RGBW"},
- {id:"ceiling-spot-rgbw",label:"LED Ceiling Spot RGBW Tree",art:"100503/100504",power:7.5,range:"24V DC",lm:null,extra:"RGBW"},
- {id:"pendulum-slim-rgbw",label:"LED Pendulum Slim RGBW Tree",art:"100308/100309",power:12,range:"24V DC",lm:null,extra:"RGBW"},
- {id:"pendulum-pure-rgbw",label:"Pendulum Pure RGBW Tree",art:"100830…",power:4.8,range:"24V DC",lm:null,extra:"RGBW"}
+ {id:"spot-pure-rgbw",label:"Spot Pure RGBW Tree",art:"100822/100823/100899",power:9.5,range:"20–30V DC",lm:835,extra:"RGBW + Tunable White",ctrl:"tree"},
+ {id:"ceiling-spot-pure-rgbw",label:"Ceiling Spot Pure RGBW Tree (natynkowy)",art:"100826/100827/100900",power:9.5,range:"20–30V DC",lm:835,extra:"RGBW + Tunable White",ctrl:"tree"},
+ {id:"down-light-4-pure",label:"Down Light 4 Pure RGBW Tree",art:"100834/100835/100902",power:13.2,range:"20–30V DC",lm:930,extra:"RGBW + Tunable White",ctrl:"tree"},
+ {id:"down-light-6-pure",label:"Down Light 6 Pure RGBW Tree",art:"100838/100839/100904",power:15.2,range:"20–30V DC",lm:1260,extra:"RGBW + Tunable White",ctrl:"tree"},
+ {id:"ceiling-light-pure-12",label:"Ceiling Light Pure 12 RGBW Tree",art:"100811/100812/100892",power:19.3,range:"20–30V DC",lm:2000,extra:"RGBW + czujnik obecności",ctrl:"tree"},
+ {id:"ceiling-light-pure-17",label:"Ceiling Light Pure 17 RGBW Tree",art:"100816/100817/100894",power:27.8,range:"20–30V DC",lm:3000,extra:"RGBW + czujnik obecności",ctrl:"tree"},
+ {id:"pendulum-pure-rgbw",label:"Pendulum Pure RGBW Tree",art:"100830/100831/100898",power:4.8,range:"20–30V DC",lm:330,extra:"RGBW + Tunable White",ctrl:"tree"},
+ {id:"wall-light-rgbw",label:"Wall Light RGBW Tree (ścienna, IP54)",art:"100842/100843",power:9.5,range:"20–30V DC",lm:835,extra:"RGBW + Tunable White",ctrl:"tree"},
+ {id:"led-spot-rgbw-gen2",label:"LED Spot RGBW Tree Gen.2",art:"100330…",power:7.5,range:"21,6–25,2V DC",lm:525,extra:"RGBW",ctrl:"tree"},
+ {id:"ceiling-spot-rgbw",label:"LED Ceiling Spot RGBW Tree Gen.1 (natynkowy)",art:"100503/100504",power:7.5,range:"21,6–25,2V DC",lm:525,extra:"RGBW",ctrl:"tree"},
+ {id:"ceiling-light-rgbw",label:"LED Ceiling Light RGBW Tree (z czujnikiem)",art:"100288/100289/100495",power:20.5,range:"22–25V DC",lm:1350,extra:"RGBW",ctrl:"tree"},
+ {id:"pendulum-slim-rgbw",label:"LED Pendulum Slim RGBW Tree Gen.1",art:"100308/100309/100492",power:12,range:"21,6–25,2V DC",lm:975,extra:"RGBW",ctrl:"tree"},
+ {id:"spot-ww",label:"Spot WW PWM (24V, pod dimmer — bez Tree)",art:"100327/100331",power:7.5,range:"21,6–25,2V DC",lm:525,extra:"WW 3000K, 1 kanał dimmera",ctrl:"pwm",ch:1},
+ {id:"ceiling-spot-ww-pwm",label:"LED Ceiling Spot WW PWM (natynkowy, bez Tree)",art:"100505/100506",power:7.5,range:"21,6–25,2V DC",lm:525,extra:"WW 3000K, 1 kanał dimmera",ctrl:"pwm",ch:1},
+ {id:"spot-rgbw-pwm",label:"LED Spot RGBW PWM (bez Tree)",art:"100204…",power:7.5,range:"21,6–25,2V DC",lm:525,extra:"RGBW, cały dimmer",ctrl:"pwm",ch:4},
+ {id:"ceiling-spot-rgbw-pwm",label:"LED Ceiling Spot RGBW PWM (natynkowy, bez Tree)",art:"100278…",power:9.4,range:"21,6–25,2V DC",lm:null,extra:"RGBW, cały dimmer",ctrl:"pwm",ch:4},
+ {id:"pendulum-slim-rgbw-pwm",label:"LED Pendulum Slim RGBW PWM Gen.1 (bez Tree)",art:"100274/100275",power:12,range:"21,6–25,2V DC",lm:975,extra:"RGBW, cały dimmer",ctrl:"pwm",ch:4}
 ];
+function oloxCtrl(it){return isOlox(it)?(oloxModel(it).ctrl||"tree"):null;}
+function isOloxTree(it){return oloxCtrl(it)==="tree";}
+function isOloxPwm(it){return oloxCtrl(it)==="pwm";}
+function isOloxPwm4(it){return isOloxPwm(it)&&oloxModel(it).ch===4;}
 function oloxModel(it){return OLOX_CATALOG.find(function(m){return m.id===(it&&it.oloxModel);})||OLOX_CATALOG[0];}
 function applyOloxModel(it,id){
   const m=OLOX_CATALOG.find(function(x){return x.id===id;})||OLOX_CATALOG[0];
@@ -1564,6 +1582,10 @@ function psuProtectionOf(it){
   if(!n)return "zabezpieczenie: "+psu+" PS&B, wybierz wyjście";
   return "zabezpieczenie: "+psu+" wyjście "+n+" PS&B, bezpiecznik "+psuFuseAmps(out)+"A";
 }
+// Zasilanie z PS&B = bezpiecznik jest w Power Supply & Backup i wiadomo
+// który (wyjście 1–2: 2A, 3–7: 10A) — osobnego pola bezpiecznika nie ma.
+// Dotyczy Olox zawsze (24V z PS&B) i każdego urządzenia z przypisanym PS&B.
+function psbProt(it){return !!it&&(isOlox(it)||(psuEligible(it)&&!!effPsuOf(it).psu));}
 function ensurePsuTreeFields(m){
   if(!isPsuModule(m))return;
   if(!m.treeHost)m.treeHost=defaultNanoHost();
@@ -1683,7 +1705,8 @@ function suggestedProtection(it){
   if(isLedLv(it))return psuProtectionOf(it); // LED: bezpiecznik wyjścia PS&B
   if(isCentral(it))return psuEligible(it)?psuProtectionOf(it):"Funkcje centralne";
   if(isSocket(it))return isForceSocket(it)?"B16 3P":"B16"; // gniazdo 16A (siłowe: 3P), bez mocy obciążenia
-  if(it.type==="led"||it.type==="olox"||(it.type==="lampa"&&v!=="230V"&&v!=="DALI"))return "Bezpiecznik DC";
+  if(isOlox(it))return psuProtectionOf(it); // bezpiecznik wyjścia PS&B
+  if(it.type==="led"||(it.type==="lampa"&&v!=="230V"&&v!=="DALI"))return "Bezpiecznik DC";
   if(v==="DALI")return "B10";
   if(v==="400V")return "C"+pick([16,20,25],p/(400*1.732))+" 3P";
   const amps=p/230;
@@ -1696,7 +1719,7 @@ function suggestedProtection(it){
 // Zabezpieczenie przypisuje Piotrek dopiero w dolnej tabeli; brak wyboru = nieprzypisane
 function protOf(it){
   if(isAir(it))return "— bez zabezpieczenia (Air)";
-  if(isLedLv(it))return psuProtectionOf(it);
+  if(isLedLv(it)||psbProt(it))return psuProtectionOf(it);
   if(isCentral(it))return psuEligible(it)?psuProtectionOf(it):"Funkcje centralne";
   if(it.prot==="__custom")return (it.protCustom||"").trim()||"nieprzypisane";
   return it.prot||"nieprzypisane";
@@ -1810,8 +1833,8 @@ function setModuleField(k,field,v){
   else m[field]=v;
   renderAll();
 }
-function isTreeDevice(it){return isPureTree(it)||isOlox(it);} // Olox też podpina się pod magistralę Tree
-function treeDeviceCount(it){return isOlox(it)?Math.max(1,+it.count||1):1;} // każda lampa Olox = 1 urządzenie Tree
+function isTreeDevice(it){return isPureTree(it)||isOloxTree(it);} // lampy Tree na magistralę; Olox PWM (np. Spot WW) NIE
+function treeDeviceCount(it){return isOloxTree(it)?Math.max(1,+it.count||1):1;} // każda lampa Tree = 1 urządzenie Tree
 function treeBusOf(it){return Math.max(1,+it.treeBus||1);}
 // Czy obwód wolno podpiąć pod moduł danego typu
 function moduleCompatible(it,m){
@@ -1825,7 +1848,7 @@ function moduleCompatible(it,m){
   if(it.type==="okno"||it.type==="przycisk")
     return t==="DI Extension"||t==="Miniserver"||t==="Miniserver Compact"||t==="Dimmer Extension"; // wejścia I: DI I1–I20, Miniserver I1–I8, Compact I1–I4, Dimmer I1–I8
   if(t==="DI Extension")return false;
-  if(t==="RGBW 24V Dimmer Tree")return isLedLv(it)&&!isRgbLed(it); // WW para kanałów / jednokolorowe 1 kanał; RGBW = cały moduł (egzemplarz w tabeli)
+  if(t==="RGBW 24V Dimmer Tree")return (isLedLv(it)&&!isRgbLed(it))||(isOloxPwm(it)&&!isOloxPwm4(it)); // WW para / jednokolorowe i Spot WW PWM: kanał modułu na szynie; RGBW = cały moduł (egzemplarz)
   if(t==="Dimmer Extension")return kind==="lamp"&&(it.volt||"230V")==="230V";
   if(isDaliType(t))return kind==="lamp";
   if(t==="Modbus Extension")return it.type==="mod"||it.type==="klima_kom"||it.type==="pompa_kom";
@@ -1842,6 +1865,8 @@ function suggestedModuleType(it){
   const v=it.volt||"230V";
   if(isRack(it))return "Rack 1";
   if(it.type==="drzwi")return "Relay Extension / Miniserver / Compact / Nano 1, 2… (wyjście Q)";
+  if(isOloxPwm4(it))return "RGBW 24V Dimmer Tree — cały moduł (egzemplarz RGBW 1, 2… w tabeli, z magistralą Tree)";
+  if(isOloxPwm(it))return "RGBW 24V Dimmer Tree — jeden kanał (lampa PWM bez Tree)";
   if(isTreeDevice(it))return "Tree Extension / Miniserver / Compact (Tree)";
   if(it.type==="okno"||it.type==="przycisk")return "DI Extension / Miniserver / Compact / Dimmer (wejście I)";
   if(isRgbLed(it))return "RGBW 24V Dimmer Tree — cały moduł (egzemplarz RGBW 1, 2… w tabeli, z magistralą Tree)";
@@ -1978,7 +2003,7 @@ function moduleLoadWarnings(){
       if(isWwLed(it)&&!/^[RGBW]\+[RGBW]$/.test(out.toUpperCase()))
         add(i,j,"WW zajmuje dwa kanały modułu "+m.id+" — wybierz parę kanałów w tabeli (np. R+G albo B+W), dwa kanały zostają wolne.");
       else if(!isWwLed(it)&&!/^[RGBW]$/.test(out.toUpperCase()))
-        add(i,j,"Jednokolorowe LED zajmuje jeden kanał modułu "+m.id+" — wybierz kanał R/G/B/W w tabeli.");
+        add(i,j,(isOloxPwm(it)?"Lampa PWM":"Jednokolorowe LED")+" zajmuje jeden kanał dimmera "+m.id+" — wybierz kanał R/G/B/W w tabeli.");
       else if(totalPower(it)>lim&&!hasPwmAmp(it))
         add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W "+ledDimmerWhat(it)+" RGBW Dimmera (2,1A na kanał). Jeśli obwód idzie przez wzmacniacz sygnału PWM, zaznacz „wzmacniacz PWM” w oknie urządzenia.");
     }
@@ -2169,7 +2194,7 @@ function rcdOf(it){return noRcd(it)?"brak":(it.rcd||"");} // Loxone/Tree/central
 // (np. R1Z2). Nie może mieć dwóch wartości naraz (C10 przy jednej żaluzji i B16
 // przy drugiej z tym samym R1Z2) — zmiana przy dowolnym urządzeniu grupy zmienia
 // je dla całej grupy, a niespójne dane ze starszych projektów ujednolicamy tu.
-function isProtDevice(it){return !isCentral(it)&&!isLedLv(it);}
+function isProtDevice(it){return !isCentral(it)&&!isLedLv(it)&&!psbProt(it);}
 function explicitProtKey(it){
   const rid=rcdOf(it);
   if(rid.indexOf("R")!==0||!it.zManual||it.z===""||it.z==null)return null;
@@ -2380,7 +2405,7 @@ function defaultSourceOf(i,j,n){
   if(isAir(it))return "Air — bez kabla";
   if(isPureTree(it))return treeSrc;
   if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
-  if(isOlox(it))return n===1?treeSrc:tag+"/"+(n-1);
+  if(isOloxTree(it))return n===1?treeSrc:tag+"/"+(n-1);
   return n===1?"RG1":tag+"/"+(n-1);
 }
 function sourceOf(i,j,n){
@@ -2437,7 +2462,8 @@ function suggestedCable(it){
 }
 function cableOf(it){
   if(isAir(it))return "— Air (bez kabla)";
-  if(isOlox(it))return "Tree: "+cableTreeOf(it)+" + zasilanie 24V: "+cablePowerOf(it);
+  if(isOloxTree(it))return "Tree: "+cableTreeOf(it)+" + zasilanie 24V: "+cablePowerOf(it);
+  if(isOloxPwm(it))return "zasilanie 24V (dimmer): "+cablePowerOf(it);
   if(it.cable==="__custom")return (it.cableCustom||"").trim()||"—";
   return it.cable||suggestedCable(it);
 }
@@ -2508,6 +2534,7 @@ function ensureChoices(it){
   if(isTreeDevice(it)&&!it.treeBus)it.treeBus=1;
   ensureNanoFields(it);
   if(noRcd(it)){it.rcd="brak";if(!isLedLv(it)){delete it.z;delete it.zManual;}} // Loxone/Tree/centralne/Olox/LED: bez różnicówki (też stare projekty)
+  if(isOlox(it)){delete it.prot;delete it.protCustom;} // Olox: bezpiecznik wyjścia PS&B, bez pola (też stare projekty)
   if(isLedLv(it)){ // LED 24V/12V: zabezpieczenie i różnicówka całkowicie wylatują
     delete it.prot;delete it.protCustom;delete it.z;delete it.zManual;it.rcd="brak";
     const curMod=it.mod&&it.mod!=="brak"&&!isRgbwId(it.mod)&&!isNanoId(it.mod)?moduleById(it.mod):null;
@@ -2531,7 +2558,7 @@ function ensureChoices(it){
     ensureRgbwFields(it);
   }else if(it.pwmAmp!==undefined)delete it.pwmAmp; // wzmacniacz PWM tylko dla LED 24V/12V
   normalizePlanPositions(it); // v45: marker każdego wypustu, zgodność ze starym planPos
-  normalizePlanRoutes(it); // v47: trasa taśmy per wypust, tylko dla Ol
+  normalizePlanRoutes(it); // v48: trasa taśmy per wypust, tylko dla Ol
   // Zabezpieczenie, różnicówka i moduł: bez domyślnego przypisania — grupowanie w dolnej tabeli
 }
 function descOf(it){
@@ -2853,7 +2880,7 @@ function clearSelection(){selected.clear();renderAll();}
 // we wszystkich wierszach tabeli, wizualizacji i podsumowaniu. Żeby wydzielić
 // jedno urządzenie na osobne zabezpieczenie, najpierw zmień mu numer Z.
 function setProt(i,j,v){
-  if(isLedLv(rooms[i].items[j]))return;
+  if(isLedLv(rooms[i].items[j])||psbProt(rooms[i].items[j]))return;
   const src=rooms[i].items[j];
   let custom=src.protCustom;
   if(v==="__custom"&&!(custom||"").trim()){
@@ -2884,7 +2911,7 @@ function assignBulkProt(){
   selected.forEach(key=>{
     const [i,j]=key.split(":").map(Number);
     if(rooms[i]&&rooms[i].items[j]){
-      if(isLedLv(rooms[i].items[j])||isAir(rooms[i].items[j])){skipped++;return;} // LED i Air: bez zabezpieczenia
+      if(isLedLv(rooms[i].items[j])||isAir(rooms[i].items[j])||psbProt(rooms[i].items[j])){skipped++;return;} // LED/Olox/PS&B i Air: bez pola bezpiecznika
       if(isSocket(rooms[i].items[j])&&bulkProt!=="__none"&&!socketProtOk(bulkProt,rooms[i].items[j])){skipped++;return;} // gniazdo max B16 (siłowe B16 3P)
       done++;
       rooms[i].items[j].prot=(bulkProt==="__none"?"":bulkProt);
@@ -2900,7 +2927,7 @@ function setModAssign(i,j,v){
   if(!isNanoId(v)){delete it.nanoPsuMod;delete it.nanoPsuOut;}
   if(!isRgbwId(v)){delete it.rgbwPsuMod;delete it.rgbwPsuOut;}
   if(isRgbwId(v)){
-    if(!isRgbLed(it))return; // cały moduł tylko dla RGBW/RGB
+    if(!isRgbLed(it)&&!isOloxPwm4(it))return; // cały moduł tylko dla RGBW/RGB i lamp PWM RGBW
     it.mod=rgbwId(rgbwNo(v));ensureRgbwFields(it);
     renderAll();return;
   }
@@ -3164,7 +3191,7 @@ function calc(){
       const protOpts=isForceSocket(it)?["B10 3P","B13 3P","B16 3P","C16 3P"]:isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // gniazdo max B16 (siłowe 3P)
       if(it.prot&&it.prot!=="__custom"&&protOpts.indexOf(it.prot)<0)protOpts.push(it.prot); // stare za duże — pokaż z ostrzeżeniem
       const sockWarn=socketProtWarning(it);
-      const protCell=!first?esc(protOf(it)):isAir(it)?esc(protOf(it)):isRack(it)?"— bez zabezpieczenia (Rack 1)":(isCentral(it)||isLedLv(it))?esc(protOf(it))
+      const protCell=!first?esc(protOf(it)):isAir(it)?esc(protOf(it)):isRack(it)?"— bez zabezpieczenia (Rack 1)":(isCentral(it)||isLedLv(it)||psbProt(it))?esc(protOf(it))
         : `<select onchange="setProt(${c.i},${c.j},this.value)"><option value="" ${!it.prot?"selected":""}>nieprzypisane</option>${protOpts.map(p=>`<option ${it.prot===p?"selected":""}>${p}${isSocket(it)&&!socketProtOk(p,it)?" ⚠ max "+(isForceSocket(it)?"B16 3P":"B16"):""}</option>`).join("")}<option value="__custom" ${it.prot==="__custom"?"selected":""}>własne…</option></select>`+
           (it.prot==="__custom"?`<br><input value="${esc(it.protCustom||"")}" size="8" placeholder="np. B16" onchange="setProtCustom(${c.i},${c.j},this.value)">`:"")+
           (protOf(it)!==sugP?`<div class="small">propozycja: ${esc(sugP)}</div>`:"")+
@@ -3182,7 +3209,7 @@ function calc(){
         const opts=compat.slice();
         if(curMod&&!opts.some(m=>m.id===curMod.id))opts.push(curMod); // niezgodny po zmianie typu – pokaż z ostrzeżeniem
         const nanoOpts=(nanoCompatible(it)||curNano)?nanoOptionIds(it):[];
-        const rgbwOpts=(isRgbLed(it)||curRgbw)?rgbwOptionIds(it):[];
+        const rgbwOpts=(isRgbLed(it)||isOloxPwm4(it)||curRgbw)?rgbwOptionIds(it):[];
         let outCtl="";
         if(curRgbw){
           ensureRgbwFields(it);
@@ -3225,7 +3252,7 @@ function calc(){
             const opts=wwPair?["R+G","B+W","R+B","R+W","G+B","G+W"]:allowed.map(t=>t.id);
             if(pair&&opts.indexOf("Q1/Q2")<0)opts.push("Q1/Q2");
             if(cur&&opts.map(o=>o.toUpperCase()).indexOf(cur.toUpperCase())<0)opts.push(cur);
-            const lbl=(it.type==="okno"||it.type==="przycisk")?"wejście":wwPair?"para kanałów":(curMod.type==="RGBW 24V Dimmer Tree"?"kanał":"wyjście");
+            const lbl=(it.type==="okno"||it.type==="przycisk")?"wejście":wwPair?"para kanałów":(curMod.type==="RGBW 24V Dimmer Tree"?"kanał dimmera":"wyjście");
             outCtl=` <label>${lbl} <select onchange="setModOut(${c.i},${c.j},this.value)"><option value="" ${!cur?"selected":""}>— wybierz —</option>${opts.map(o=>{
               const t=allowed.find(x=>x.id===o);
               const bad=cur&&o===cur&&!t&&o!=="Q1/Q2";
@@ -3254,8 +3281,10 @@ function calc(){
       const source=sourceOf(c.i,c.j,n);
       const sourceCell=isAir(it)?esc(source):`<select aria-label="Źródło kabla" onchange="setSourceAssign(${c.i},${c.j},${n},this.value)">${sourceOptions(c.i,c.j,n).map(v=>`<option value="${esc(v)}" ${v===source?"selected":""}>${esc(v)}</option>`).join("")}</select>`;
       const mark=(isPureTree(it)||isAir(it))?c.tag:(c.tag+"/"+n);
-      const cableCell=isOlox(it)
+      const cableCell=isOloxTree(it)
         ? `Tree: ${esc(cableTreeOf(it))}<br>zasilanie 24V: <span class="${cc.ok?"":"bad"}">${esc(cablePowerOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`
+        : isOloxPwm(it)
+        ? `zasilanie 24V (dimmer): <span class="${cc.ok?"":"bad"}">${esc(cablePowerOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`
         : `<span class="${cc.ok?"":"bad"}">${esc(cableOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`;
       return groupRow+`<tr style="background:${roomBgs[c.i%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${sourceCell}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(TYPES[it.type].central)}</td><td>${esc(TYPES[it.type].label)}</td><td>1</td></tr>`;
     }).join("");})()+
@@ -3514,7 +3543,10 @@ function renderModal(){
   if(isOlox(it)){
     const m=oloxModel(it);
     params+=`<label>Lampa Loxone (katalog) <select onchange="setDraft('oloxModel',this.value)">${OLOX_CATALOG.map(x=>`<option value="${x.id}" ${m.id===x.id?"selected":""}>${esc(x.label)}${x.art?" ("+esc(x.art)+")":""} — max ${fmtA(x.power)} W</option>`).join("")}</select></label>
-    <div class="small">${esc(m.label)}${m.art?" · art. "+esc(m.art):""} · max <b>${fmtA(m.power)} W</b> · ${esc(m.range)}${m.lm?" · "+m.lm+" lm":""}${m.extra?" · "+esc(m.extra):""}. Po wyborze lampy moc, napięcie 24V i ściemniane ustawiają się automatycznie.</div>
+    <div class="small">${esc(m.label)}${m.art?" · art. "+esc(m.art):""} · max <b>${fmtA(m.power)} W</b> · ${esc(m.range)}${m.lm?" · "+m.lm+" lm":""}${m.extra?" · "+esc(m.extra):""}. ${m.ctrl==="pwm"
+      ?(m.ch===4?"Lampa <b>PWM bez Tree</b> — w dolnej tabeli przypiszesz cały dimmer <b>RGBW 1, RGBW 2…</b> i zasilanie z PS&B (bezpiecznik wyjścia PS&B, bez osobnego pola)."
+               :"Lampa <b>PWM bez Tree</b> (zwykłe 24V) — w dolnej tabeli wskażesz, pod który <b>kanał dimmera RGBW</b> jest podpięta, i zasilanie z PS&B (bezpiecznik wyjścia PS&B, bez osobnego pola).")
+      :"Lampa <b>Tree</b> — magistralę i zasilanie z PS&B wybierzesz w dolnej tabeli (bezpiecznik wyjścia PS&B, bez osobnego pola)."}</div>
     <label>Napięcie <select disabled><option selected>24V</option></select></label>
     <label>Ściemniane <select disabled><option selected>tak</option></select></label>`;
   }else if(t.kind==="lamp"){
