@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v55</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v56</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -242,7 +242,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v55</h1>
+<header><h1>Program do rozdzielnicy – v56</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -275,6 +275,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 
 <div class="card"><h2>4. Wizualizacja rozdzielnicy — szyny z modułami i zabezpieczenia na dole</h2>
 <div id="moduleViz"></div>
+<div id="boardDevices"></div>
 <div id="protViz"></div>
 </div>
 
@@ -1347,7 +1348,7 @@ const MODULE_SPECS={
  "KNX Extension":{art:"100322",desc:"integracja KNX, do 500 adresów grupowych · Link do Miniservera · magistrala KNX wymaga osobnego zasilacza KNX",busLimit:500,busLabel:"magistrala KNX",busUnit:"adresów grupowych"},
  "Internorm Extension":{art:"100232",desc:"integracja urządzeń Internorm I-tec (tylko protokół radiowy I-tec 1.0: wentylacja, zacienianie, kontakty okienne) · Link do Miniservera",busLimit:40,busLabel:"urządzenia I-tec",busUnit:"urządzeń"},
  "Schüco Extension":{art:"100457",desc:"integracja urządzeń Schüco (magistrala Schüco, do 30 urządzeń, np. TipTronic) · Link do Miniservera",busLimit:30,busLabel:"magistrala Schüco",busUnit:"urządzeń"},
- "RGBW 24V Dimmer Tree":{art:"100239",desc:"kanały R/G/B/W, 2,1A (50W przy 24V) na kanał, suma 200W · RGBW = cały moduł (egzemplarz RGBW 1, 2… w tabeli), WW = para kanałów, jednokolorowe = 1 kanał · samo jest urządzeniem Tree (1 miejsce na magistrali)"},
+ "RGBW 24V Dimmer Tree":{art:"100239",desc:"kanały R/G/B/W, 2,1A (50W przy 24V) na kanał, suma 200W · RGBW = cały moduł (egzemplarz RGBW 1, 2… w tabeli), WW = para kanałów, jednokolorowe = 1 kanał · samo jest urządzeniem Tree (1 miejsce na magistrali)",treeDevice:true},
  "RGBW 24V Dimmer Air":{art:"100125",desc:"kanały R/G/B/W, 2,1A (50W przy 24V) na kanał · WW = para kanałów, jednokolorowe = 1 kanał · samo jest urządzeniem Air (bez Link/Tree)"},
  "Nano 2 Relay Tree":{art:"100395",desc:"Q1/Q2 (Up/Down, wspólny styk) 250VAC 10A, suma max 12A · samo jest urządzeniem Tree (1 miejsce na magistrali)"},
  "Modbus Extension":{art:"100124",desc:"1 magistrala Modbus RTU, do 32 urządzeń (adresy 1–32)",busLimit:32,busLabel:"magistrala Modbus RTU",busUnit:"adresów"},
@@ -1501,7 +1502,8 @@ function setBoardField(k,field,v){
 }
 function renderBoardDevices(){
   const el=document.getElementById('boardDevices');if(!el)return;
-  el.innerHTML=boardDevices.map((d,k)=>`<div class="modedit"><b>${esc(d.id)}</b>
+  el.innerHTML=`<h3>Aparaty rozdzielnicy — sekcja zabezpieczeń (wysokoprądowe)</h3>`+
+    boardDevices.map((d,k)=>`<div class="modedit"><b>${esc(d.id)}</b>
     <label>Oznaczenie <input value="${esc(d.id)}" size="5" onchange="setBoardField(${k},'id',this.value)"></label>
     <label>Aparat <select onchange="setBoardField(${k},'type',this.value)">${BOARD_DEVICE_TYPES.map(t=>`<option ${d.type===t?"selected":""}>${t}</option>`).join("")}</select></label>
     ${d.type==="Własny aparat"?`<label>Nazwa własna <input value="${esc(d.typeCustom||"")}" size="18" placeholder="np. czujnik kolejności faz" onchange="setBoardField(${k},'typeCustom',this.value)"></label>`:""}
@@ -2077,7 +2079,7 @@ function setModuleField(k,field,v){
       modules.forEach(x=>{if(x.psuMod===old)x.psuMod=nv;});
     }
   }else if(field==="treeHostBus"){
-    const parts=String(v||"").split("|");m.treeHost=parts[0]||"";m.treeBus=Math.max(1,+parts[1]||1);
+    const parts=String(v||"").split("|");m.treeHost=parts[0]||"";m.treeBus=Math.max(1,+parts[1]||1);m.treeManual=true;
   }else if(field==="rail"||field==="pos"){m[field]=Math.max(1,+v||1);}
   else m[field]=v;
   renderAll();
@@ -3106,7 +3108,7 @@ function renderModules(){
      `+renderForeignHtml();
   // Wizualizacja: szyny z bloczkami modułów w kolejności pozycji;
   // pod modułem jego wyjścia i podpięte urządzenia z zabezpieczeniem/różnicówką (na żywo z tabeli)
-  const rails=[...new Set(modules.map(m=>+m.rail||1).concat(boardDevices.map(d=>+d.rail||1)))].sort((a,b)=>a-b);
+  const rails=[...new Set(modules.map(m=>+m.rail||1))].sort((a,b)=>a-b);
   const counts=treeBusCounts();
   document.getElementById('moduleViz').innerHTML="<h3>Szyny z modułami i podpiętymi urządzeniami</h3>"+
     (rails.length?rails.map(rail=>`<div class="rail"><h3>Szyna ${rail}</h3><div class="modrow">`+
@@ -3186,15 +3188,16 @@ function renderModules(){
   renderProtections();
 }
 function renderBoardViz(){
-  // Aparaty rozdzielnicy dokładane do rzędów szyn w wizualizacji (sekcja 4).
-  const viz=document.getElementById('moduleViz');if(!viz||!boardDevices.length)return;
+  // v56: aparaty wysokoprądowe w sekcji zabezpieczeń, zaraz przed rzędem
+  // zabezpieczeń (góra protViz), nie w sekcji Loxone.
+  const viz=document.getElementById('protViz');if(!viz||!boardDevices.length)return;
   const rails=[...new Set(boardDevices.map(d=>+d.rail||1))].sort((a,b)=>a-b);
-  viz.innerHTML+=rails.map(rail=>`<div class="rail"><h3>Szyna ${rail} — aparaty rozdzielnicy</h3><div class="modrow">`+
+  viz.innerHTML=rails.map(rail=>`<div class="rail"><h3>Szyna ${rail} — aparaty rozdzielnicy (sekcja zabezpieczeń)</h3><div class="modrow">`+
     sortedBoardDevices().filter(d=>(+d.rail||1)===rail).map(d=>
       `<div class="modblock aparat"><span class="mid">${esc(d.id)}</span><div class="mtype">${esc(boardDeviceLabel(d))}</div>`+
       ((d.detail||"").trim()?`<div class="small">${esc(d.detail.trim())}</div>`:"")+
       `<div class="small">szyna ${d.rail}, pozycja ${d.pos}</div></div>`).join("")+
-    "</div></div>").join("");
+    "</div></div>").join("")+viz.innerHTML;
 }
 function renderProtections(){
   const groups=sortedProtGroups();
@@ -4732,7 +4735,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v55</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v56</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6556,6 +6559,14 @@ function v54TreeBranches(){
 }
 function v54AutoTree(){
   const branches=v54TreeBranches(); if(!branches.length)return;
+  // v56: moduły Tree (PS&B, dimmer RGBW, liczniki) same na magistralę po
+  // dodaniu; dimmer RGBW = oświetlenie, więc gałąź 2, jeśli jest. Ręczna
+  // zmiana (treeManual) zostaje.
+  modules.forEach(m=>{
+    if(!moduleSpec(m).treeDevice||m.treeManual)return;
+    const idx=m.type==="RGBW 24V Dimmer Tree"?Math.min(2,branches.length):1;
+    const br=branches[idx-1];m.treeHost=br.host;m.treeBus=br.bus;
+  });
   rooms.forEach((r,i)=>r.items.forEach(it=>{
     if(it.treeManual)return;
     const f=Math.max(1,v54Floor(r));
@@ -6642,8 +6653,6 @@ function renderForeignHtml(){
     ${d.supplyVolt==="24V"?`<label>wyjście PS&B <select onchange="setPsbDeviceOut('foreign','${esc(d.id)}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${("wyjście "+x)===(d.psuOut||"")?"selected":""}>${x}</option>`).join("")}</select></label>`:""}
     ${d.supplyVolt==="12V"?`<label>zasilane z <select onchange="setForeignField('${esc(d.id)}','supplyCentralId',this.value)"><option value="">— wybierz —</option>${opts12.filter(x=>x.id!==d.id).map(x=>`<option value="${esc(x.id)}" ${d.supplyCentralId===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`:""}
     <button class="del" onclick="delCentralDevice('${esc(d.id)}')">usuń urządzenie</button></div>`).join("");
-  if(boardDevices.length)h+=`<div class="small" style="margin-top:8px"><b>Aparaty ze starszych projektów</b> (sekcja aparatów zastąpiona urządzeniami obcymi; aparaty dalej widać w wizualizacji i na schemacie):</div>`+
-    boardDevices.map((d,k)=>`<div class="modedit"><b>${esc(d.id)}</b> ${esc(boardDeviceLabel(d))} <span class="small">szyna ${d.rail}, pozycja ${d.pos}</span> <button class="del" onclick="delBoardDevice(${k})">usuń aparat</button></div>`).join("");
   return h;
 }
 function psbOutputsHtml(m){
