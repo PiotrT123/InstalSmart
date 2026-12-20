@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v60</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v61</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v60</h1>
+<header><h1>Program do rozdzielnicy – v61</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -2178,6 +2178,8 @@ function ctrlLabel(it){
   if(isNanoId(it.mod)){
     const out=(it.modOut||"").trim().toUpperCase();
     const np=exemplarPsuOf(it.mod);
+    if(it.type==="zaluzja")return it.mod+" · Nano 2 Relay Tree (góra/dół) · Tree: "+nanoBusLabel(it)+
+      (np.psu?(" · zasilanie: "+np.psu+" "+(np.out||"(wybierz wyjście)")):"");
     return (out?it.mod+out:it.mod+" (uzupełnij wyjście)")+" · Nano 2 Relay Tree · Tree: "+nanoBusLabel(it)+
       (np.psu?(" · zasilanie: "+np.psu+" "+(np.out||"(wybierz wyjście)")):"");
   }
@@ -2792,7 +2794,17 @@ function defaultSourceOf(i,j,n){
   if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // Touch/Cob Tree itd.
   if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
   if(it.gdGroup&&n===1){ // wypust do następnego pomieszczenia: źródło z poprzedniego GD/GDs
+    // Kolejność łańcucha = kolejność dodawania (gdSeq), NIE numery
+    // pomieszczeń: pierwsze gniazdo z RG1, kolejne z poprzednich.
     const tags=computeTags();let src=null;
+    if(it.gdSeq!=null){
+      let best=null;
+      rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{
+        if(x.gdGroup!==it.gdGroup||x.gdSeq==null||x.gdSeq>=it.gdSeq)return;
+        if(!best||x.gdSeq>best.seq)best={seq:x.gdSeq,tag:tags.get(ri+":"+jj),cnt:+x.count||1};}));
+      if(best)return best.tag+"/"+best.cnt;
+      return "RG1"; // pierwsze w łańcuchu
+    }
     rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{
       if(x.gdGroup!==it.gdGroup||ri>i||(ri===i&&jj>=j))return;
       src=tags.get(ri+":"+jj)+"/"+(+x.count||1);}));
@@ -3719,7 +3731,8 @@ function calc(){
           hosts.forEach(h=>{for(let b=1;b<=treeBranches(h);b++)hostOpts.push({v:h.id+"|"+b,label:h.id+" magistrala "+b});});
           const curHost=it.nanoHost+"|"+Math.max(1,+it.nanoBus||1);
           if(it.nanoHost&&!hostOpts.some(o=>o.v===curHost))hostOpts.push({v:curHost,label:nanoBusLabel(it)+" ⚠"});
-          outCtl=` <label>wyjście <select onchange="setModOut(${c.i},${c.j},this.value)"><option value="" ${!cur?"selected":""}>— wybierz —</option>${outs.map(o=>`<option value="${o}" ${cur===o?"selected":""}>${o==="Q1/Q2"?"Q1/Q2 (góra/dół)":o+(o==="Q1"?" (Up)":o==="Q2"?" (Down)":" ⚠ nie istnieje")}</option>`).join("")}</select></label>`
+          outCtl=(it.type==="zaluzja"?` <span class="small">góra/dół (bez Q1/Q2)</span>`
+            :` <label>wyjście <select onchange="setModOut(${c.i},${c.j},this.value)"><option value="" ${!cur?"selected":""}>— wybierz —</option>${outs.map(o=>`<option value="${o}" ${cur===o?"selected":""}>${o==="Q1/Q2"?"Q1/Q2 (góra/dół)":o+(o==="Q1"?" (Up)":o==="Q2"?" (Down)":" ⚠ nie istnieje")}</option>`).join("")}</select></label>`)
             +(hostOpts.length?` <label>magistrala Tree <select onchange="setNanoBusAssign(${c.i},${c.j},this.value)">${hostOpts.map(o=>`<option value="${esc(o.v)}" ${curHost===o.v?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>`
               :` <span class="warn">⚠ brak modułu z magistralą Tree w sekcji 2</span>`);
         }
@@ -3977,7 +3990,7 @@ function draftOutlet(d){
 // (Nano 2, Nano 3… / RGBW 2…) z tą samą magistralą i zasilaniem.
 function circuitCopy(it,taken){
   const c=JSON.parse(JSON.stringify(it));
-  delete c.gdGroup; // kopia obwodu = osobny obwód, własne zabezpieczenie
+  delete c.gdGroup;delete c.gdSeq; // kopia obwodu = osobny obwód, własne zabezpieczenie
   if(isNanoId(c.mod)){
     let n=1;while(taken.nano.has(n))n++;taken.nano.add(n);c.mod=nanoId(n);
   }else if(isRgbwId(c.mod)){
@@ -4047,8 +4060,14 @@ function saveModal(){
     // Od razu otwarte okno nowego pomieszczenia (zwiększysz tam wypusty).
     if(!isForceSocket(it)&&!it.gdGroup)
       it.gdGroup="gd"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    if(it.gdGroup&&it.gdSeq==null)it.gdSeq=0; // pierwsze gniazdo łańcucha
     const clone=JSON.parse(JSON.stringify(it));
     clone.count=1;
+    delete clone.sourceByOutlet; // źródło liczy automat łańcucha
+    if(it.gdGroup){let mx=it.gdSeq||0;
+      rooms.forEach(r=>r.items.forEach(x=>{
+        if(x.gdGroup===it.gdGroup&&x.gdSeq!=null)mx=Math.max(mx,x.gdSeq);}));
+      clone.gdSeq=mx+1;}
     if(isGd(clone)){delete clone.mod;delete clone.modOut;delete clone.modManual;delete clone.modAutoRelay;}
     if(it.gdGroup&&(it.protManual||it.rcdManual||(it.zManual&&!it.zAuto))){
       // ręczne zabezpieczenie źródła: wypust dziedziczy je wprost
@@ -4792,7 +4811,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v60</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v61</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6650,7 +6669,7 @@ function v54AutoPsu(){
     const f=exemplarPsuFields(id);let manual=false,first=null;
     rooms.forEach(r=>r.items.forEach(it=>{if(it.mod===id){if(!first)first=it;if(it.psuManual)manual=true;}}));
     if(manual||!first)return;
-    const out=isNanoId(id)?"wyjście 2":v54RgbwOut(psuId,"ex:"+id);
+    const out=isNanoId(id)?((first&&first.type==="zaluzja")?"wyjście 1":"wyjście 2"):v54RgbwOut(psuId,"ex:"+id);
     rooms.forEach(r=>r.items.forEach(it=>{if(it.mod===id){it[f.modF]=psuId;it[f.outF]=out;}}));
   });
   rooms.forEach(r=>r.items.forEach(it=>{
@@ -6704,7 +6723,93 @@ function v54AutoOlCable(){
 function autoSchemeV54(){
   rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
   v58AutoCentralAndForce();
-  v54AutoOlCable();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();
+  v54AutoOlCable();v61AutoZacNano();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();v61AutoZacProt();
+}
+
+// ===== v61: Zac — zacienianie (Piotrek 2026-12-20 22:22) =====
+function v61ZacManual(it){return it.protManual||it.rcdManual||(it.zManual&&!it.zAuto);}
+function v61AutoZacNano(){
+  // Każdy napęd osobno (jeden Nano 2 Relay w rozdzielnicy na napęd),
+  // magistrala ta sama co moduły w rozdzielnicy (gałąź 1), zasilanie
+  // Nano z wyjścia 1 PS&B. Ręczny moduł zostaje.
+  let guard=0;
+  while(guard++<200){
+    let split=false;
+    for(let i=0;i<rooms.length&&!split;i++)for(let j=0;j<rooms[i].items.length;j++){
+      const it=rooms[i].items[j];
+      if(it.type!=="zaluzja"||(+it.count||1)<=1||it.modManual)continue;
+      const clone=JSON.parse(JSON.stringify(it));
+      it.count=(+it.count||1)-1;clone.count=1;
+      delete clone.prot;delete clone.protCustom;delete clone.rcd;delete clone.z;
+      delete clone.zManual;delete clone.zAuto;delete clone.protManual;delete clone.rcdManual;
+      delete clone.sourceByOutlet;
+      if(Array.isArray(it.planPositions)&&it.planPositions.length>1){
+        clone.planPositions=[it.planPositions[it.planPositions.length-1]];
+        clone.planPos=clone.planPositions[0];
+        it.planPositions=it.planPositions.slice(0,-1);
+      }else{delete clone.planPositions;delete clone.planPos;}
+      rooms[i].items.splice(j+1,0,clone);split=true;break;
+    }
+    if(!split)break;
+  }
+  const branches=v54TreeBranches();
+  const taken=new Set();
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(isNanoId(it.mod)&&it.type!=="zaluzja")taken.add(nanoNo(it.mod));}));
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(it.type!=="zaluzja")return;
+    if(!it.cableManual)it.cable="YDYp 4x1,5mm²";
+    if(it.modManual&&it.mod)return;
+    let n=1;while(taken.has(n))n++;taken.add(n);
+    it.mod=nanoId(n);it.modOut="Q1/Q2";
+    if(branches.length&&!it.treeManual){it.nanoHost=branches[0].host;it.nanoBus=branches[0].bus;}
+    ensureNanoFields(it);
+  }));
+}
+function v61AutoZacProt(){
+  // Napędy jednofazowe C10, wszystkie razem: do 10 jedno zabezpieczenie,
+  // 11. dokłada drugie (5+6), 21 -> trzy na trzech fazach; co 10 +1.
+  const pool=[];
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    if(it.type!=="zaluzja"||v61ZacManual(it))return;
+    if(!it.cableManual)it.cable="YDYp 4x1,5mm²";
+    pool.push({i,j,it,cnt:+it.count||1});
+  }));
+  if(!pool.length)return;
+  v54EnsureRcds();
+  const exclude=new Set(pool.map(x=>x.i+":"+x.j));
+  const sums=v54RcdSums(exclude);
+  const zNext={};
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    if(exclude.has(i+":"+j))return;
+    const rid=rcdOf(it);if(rid&&it.zManual)zNext[rid]=Math.max(zNext[rid]||0,+it.z||0);
+  }));
+  centralEntries().forEach(e=>{
+    const rid=rcdOf(e.it);if(rid&&e.it.z!=null)zNext[rid]=Math.max(zNext[rid]||0,+e.it.z||0);
+  });
+  const total=pool.reduce((a,x)=>a+x.cnt,0);
+  const groups=Math.max(1,Math.ceil(total/10));
+  const sizes=[];for(let k=0;k<groups;k++)sizes.push(Math.floor(total/groups)+(k<total%groups?1:0));
+  const usedPhases=new Set();
+  let idx=0;
+  sizes.forEach(size=>{
+    const group=[];let acc=0;
+    while(idx<pool.length&&acc<size){group.push(pool[idx]);acc+=pool[idx].cnt;idx++;}
+    if(!group.length)return;
+    const phases=["L1","L2","L3"].map(ph=>{
+      const cands=rcds.filter(r=>r.phase===ph);
+      const sum=cands.length?Math.min.apply(null,cands.map(r=>sums[r.id]||0)):0;
+      return {ph:ph,sum:sum,used:usedPhases.has(ph)?1:0};
+    }).sort((a,b)=>(a.used-b.used)||(a.sum-b.sum));
+    const ph=phases[0].ph;usedPhases.add(ph);
+    const r=v54PhaseRcd(ph,sums,10);
+    sums[r.id]=(sums[r.id]||0)+10;
+    zNext[r.id]=(zNext[r.id]||0)+1;
+    group.forEach(x=>{x.it.prot="C10";delete x.it.protCustom;x.it.rcd=r.id;
+      x.it.z=zNext[r.id];x.it.zAuto=true;x.it.zManual=true;});
+  });
+  while(idx<pool.length){const x=pool[idx++];
+    x.it.prot="C10";delete x.it.protCustom;}
 }
 function v59AutoSockets(){
   rooms.forEach(r=>r.items.forEach(it=>{if(isGd(it)){delete it.mod;delete it.modOut;delete it.modManual;delete it.modAutoRelay;}})); // GD bez modułu
