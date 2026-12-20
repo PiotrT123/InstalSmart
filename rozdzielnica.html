@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v68</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v69</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -244,7 +244,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v68</h1>
+<header><h1>Program do rozdzielnicy – v69</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -3325,26 +3325,31 @@ function renderBoardViz(){
     "</div></div>").join("")+viz.innerHTML;
 }
 function renderProtections(){
-  const groups=sortedProtGroups();
-  const rails=[...new Set(groups.map(g=>protLayout[g.key].rail))].sort((a,b)=>a-b);
+  // v69 (Piotrek 00:25): układ sam grupami — różnicówka i wszystkie jej
+  // zabezpieczenia po kolei (listwa grzebieniowa), potem następna
+  // różnicówka. Bez przeplatania R2Z/R1Z/R4Z i bez ręcznego przesuwania.
+  const groups=protectionGroups();
+  const rcdOrder=rcds.map(r=>r.id).concat(["brak","nieprzypisana"]);
+  const byRcd=rcdOrder.map(rid=>({rid:rid,
+    gs:groups.filter(g=>g.rcd===rid).slice().sort((a,b)=>a.z-b.z)}))
+    .filter(x=>x.gs.length);
   document.getElementById('protViz').innerHTML=
     `<h3>Zabezpieczenia — dół rozdzielnicy (${groups.length})</h3>
-     <p class="small">Przesuwanie: ◀ ▶ ▲ ▼ albo przeciąganie.</p>`+
+     <p class="small">Układ sam grupami: różnicówka i wszystkie jej zabezpieczenia po kolei (listwa grzebieniowa), potem następna różnicówka.</p>`+
     protGroupWarnings().map(w=>`<div class="warn">⚠ ${esc(w)}</div>`).join("")+
-    (groups.length?rails.map(rail=>`<div class="rail"><h3>Rząd zabezpieczeń ${rail}</h3><div class="modrow">`+
-      groups.filter(g=>protLayout[g.key].rail===rail).map(g=>{
-        const lay=protLayout[g.key];
+    (byRcd.length?byRcd.map(x=>{
+      const head=x.rid.indexOf("R")===0
+        ?`<div class="modblock"><span class="mid">${esc(x.rid)}</span><div class="mtype">Różnicówka ${esc(rcdType(x.rid))}</div><div class="small">zabezpieczeń: ${x.gs.length} · listwa grzebieniowa</div></div>`
+        :`<div class="modblock"><span class="mid">${x.rid==="brak"?"—":"?"}</span><div class="mtype">${x.rid==="brak"?"Różnicówka nie dotyczy":"Różnicówka nieprzypisana"}</div><div class="small">zabezpieczeń: ${x.gs.length}</div></div>`;
+      return `<div class="rail"><h3>${x.rid.indexOf("R")===0?esc(x.rid)+" — różnicówka i jej zabezpieczenia":(x.rid==="brak"?"Bez różnicówki (nie dotyczy)":"Do pogrupowania")}</h3><div class="modrow">`+head+
+      x.gs.map(g=>{
         const devs=g.devices.map(d=>`<div class="moddev"><b>${esc(d.tag)}</b> ${esc(descOf(d.it))} <span class="small">(${esc(d.room)}${d.it.mod&&d.it.mod!=="brak"?" · "+esc(ctrlLabel(d.it)):""})</span></div>`).join("");
-        return `<div class="modblock" draggable="true" ondragstart="dragProtKey='${esc(g.key)}'" ondragover="event.preventDefault()" ondrop="event.preventDefault();dropProt('${esc(g.key)}')">
+        return `<div class="modblock">
           <span class="mid">${esc(g.label)}</span>
-          <div class="small">różnicówka: ${g.rcd.indexOf("R")===0?esc(g.rcd+" · "+rcdType(g.rcd)):esc(g.rcd)} · <b>jedno zabezpieczenie na ${g.devices.length} ${g.devices.length===1?"urządzenie":"urządzeń"}</b> · wypustów: ${g.outlets} · ${groupPowerText(g)} · rząd ${lay.rail}, pozycja ${lay.pos}</div>
+          <div class="small">różnicówka: ${g.rcd.indexOf("R")===0?esc(g.rcd+" · "+rcdType(g.rcd)):esc(g.rcd)} · <b>jedno zabezpieczenie na ${g.devices.length} ${g.devices.length===1?"urządzenie":"urządzeń"}</b> · wypustów: ${g.outlets} · ${groupPowerText(g)}</div>
           ${g.protAmps&&g.amps>g.protAmps?`<div class="warn">⚠ Suma obciążeń ok. ${g.amps.toFixed(1)} A przekracza ${g.protAmps} A tego zabezpieczenia – rozdziel urządzenia na kolejne zabezpieczenie (inny numer Z).</div>`:""}
-          ${devs}
-          <div><button class="ghost" title="Przesuń w lewo" onclick="moveProt('${esc(g.key)}','left')">◀</button>
-          <button class="ghost" title="Przesuń w prawo" onclick="moveProt('${esc(g.key)}','right')">▶</button>
-          <button class="ghost" title="Rząd wyżej" onclick="moveProt('${esc(g.key)}','up')">▲ rząd</button>
-          <button class="ghost" title="Rząd niżej" onclick="moveProt('${esc(g.key)}','down')">▼ rząd</button></div></div>`;
-      }).join("")+"</div></div>").join("")
+          ${devs}</div>`;
+      }).join("")+"</div></div>";}).join("")
     :'<p class="small">brak zabezpieczeń</p>');
 }
 function renderRcds(){
@@ -4905,6 +4910,21 @@ function schDeviceBox(d){
   else if(isSocket(it))lines.push("gniazdo 16A · wypustów: "+(+it.count||1));
   return {title:d.tag,lines:lines};
 }
+function schPhaseOf(r){
+  if(!r)return "";
+  if(r.phase==="3F"||/^4P/.test(rcdType(r.id)))return "L1L2L3";
+  if(r.phase&&r.phase!=="CENTRAL")return r.phase;
+  if(r.phase==="CENTRAL")return "centralna";
+  return "";
+}
+function schBreaker(x,y,prot){
+  // symbol wyłącznika: styk + skośna dźwignia + zaczep, jak na wzorze
+  return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+14}" stroke="#111" stroke-width="1.6"/>`+
+   `<line x1="${x}" y1="${y+14}" x2="${x+13}" y2="${y+30}" stroke="#111" stroke-width="1.6"/>`+
+   `<path d="M ${x} ${y+34} q 7 2 7 9 q 0 7 -7 9" fill="none" stroke="#111" stroke-width="1.6"/>`+
+   `<line x1="${x}" y1="${y+52}" x2="${x}" y2="${y+66}" stroke="#111" stroke-width="1.6"/>`+
+   (prot?`<text x="${x+18}" y="${y+44}" font-size="13" font-weight="bold" fill="#111">${schEsc(prot)}</text>`:"");
+}
 function buildSchematicSvg(){
   const tags=computeTags();
   const all=[];
@@ -4915,82 +4935,154 @@ function buildSchematicSvg(){
   centralEntries().forEach(e=>{if(e.it.centralPsu)all.push(e);});
   const groups=protectionGroups().slice().sort((a,b)=>
     String(a.rcd).localeCompare(String(b.rcd),undefined,{numeric:true})||(a.z-b.z));
-  const sections=[];
-  // Aparaty rozdzielnicy (rozłącznik główny, SPD itd.) — na zasilaniu
-  if(boardDevices.length)sections.push({title:"Aparaty rozdzielnicy (zasilanie)",color:"#8d6e00",
-    columns:sortedBoardDevices().map(d=>({head:[d.id,boardDeviceLabel(d)],
-      boxes:[{title:d.id+" · szyna "+d.rail+" poz. "+d.pos,
-        lines:[(d.detail||"").trim()||"—"]}]}))});
-  // Różnicówki z zabezpieczeniami i obwodami
-  rcds.forEach(r=>{
-    const gs=groups.filter(g=>g.rcd===r.id);
-    sections.push({title:r.id+" · "+rcdType(r.id),color:"#2e7d32",
-      columns:gs.length?gs.map(g=>({head:[g.rcd+"Z"+g.z,g.prot+" · "+g.devices.length+" urz."],
-        boxes:g.devices.map(schDeviceBox)}))
-        :[{head:[r.id,"brak zabezpieczeń"],boxes:[]}]});
+  const MAR=28,COLW=150,MAXW=1500;
+  const out=[];
+  const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
+  out.push(`<text x="${MAR}" y="32" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
+  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v69</text>`);
+  // Aparaty zasilania: rozłącznik główny / SPD / pozostałe
+  const board=sortedBoardDevices();
+  const mainSw=board.find(d=>/Rozłącznik główny/.test(d.type));
+  const spd=board.filter(d=>/Ogranicznik przepięć/.test(d.type));
+  const otherBoard=board.filter(d=>d!==mainSw&&spd.indexOf(d)<0);
+  // Grupy różnicówek do narysowania (z zabezpieczeniami albo puste)
+  const rcdGroups=rcds.map(r=>({r:r,gs:groups.filter(g=>g.rcd===r.id)}));
+  const extraGroups=[{r:null,label:"nie dotyczy",gs:groups.filter(g=>g.rcd==="brak")},
+                     {r:null,label:"do pogrupowania",gs:groups.filter(g=>g.rcd==="nieprzypisana")}]
+                     .filter(x=>x.gs.length);
+  const feedCols=[{kind:"main"}].concat(spd.map(d=>({kind:"spd",d:d})))
+    .concat(otherBoard.map(d=>({kind:"board",d:d})));
+  // Szerokość całości: najszerszy rząd grup różnicówek
+  const groupW=x=>Math.max(230,x.gs.length*COLW+30);
+  let rows=[],cur=[],curW=0;
+  rcdGroups.concat(extraGroups).forEach(x=>{
+    const w=groupW(x);
+    if(cur.length&&curW+w>MAXW-MAR*2){rows.push(cur);cur=[];curW=0;}
+    cur.push(x);curW+=w+24;});
+  if(cur.length)rows.push(cur);
+  const W=Math.max(760,MAR*2+Math.max.apply(null,rows.map(r=>r.reduce((a,x)=>a+groupW(x)+24,0)).concat([feedCols.length*170])));
+  let y=70;
+  // Szyny zasilające L1/L2/L3 jak na wzorze
+  ["L1","L2","L3"].forEach((ph,k)=>{
+    out.push(`<text x="${MAR}" y="${y+k*15+4}" font-size="12" font-weight="bold" fill="#111">${ph}</text>`);
+    out.push(`<line x1="${MAR+34}" y1="${y+k*15}" x2="${W-MAR}" y2="${y+k*15}" stroke="#111" stroke-width="${k===0?2.4:1.4}"/>`);});
+  out.push(`<text x="${MAR+44}" y="${y-8}" font-size="12" fill="#111">230/400V; 50Hz; TN-S · zasilanie RG1</text>`);
+  const busY=y+30; y+=64;
+  // Rozłącznik główny, SPD i pozostałe aparaty — gałęzie z szyny zasilającej
+  feedCols.forEach((c,ci)=>{
+    const x=MAR+80+ci*170;
+    out.push(`<line x1="${x}" y1="${busY}" x2="${x}" y2="${y}" stroke="#111" stroke-width="1.6"/><circle cx="${x}" cy="${busY}" r="3.2" fill="#111"/>`);
+    if(c.kind==="main"){
+      out.push(`<text x="${x-8}" y="${y+14}" font-size="13" font-weight="bold" fill="#111">${schEsc(mainSw?mainSw.id:"F0")}</text>`);
+      out.push(schBreaker(x,y+18,""));
+      out.push(`<text x="${x-24}" y="${y+102}" font-size="11.5" fill="#111">rozłącznik główny</text>`);
+      if(mainSw&&(mainSw.detail||"").trim())out.push(`<text x="${x-24}" y="${y+117}" font-size="11" fill="#444">${schEsc(schTrunc(mainSw.detail.trim(),24))}</text>`);
+    }else{
+      const d=c.d;
+      out.push(`<text x="${x-8}" y="${y+14}" font-size="13" font-weight="bold" fill="#111">${schEsc(d.id)}</text>`);
+      if(c.kind==="spd"){
+        out.push(`<rect x="${x-11}" y="${y+22}" width="22" height="34" fill="#fff" stroke="#111" stroke-width="1.6"/>`);
+        out.push(`<path d="M ${x+4} ${y+27} L ${x-5} ${y+42} L ${x+2} ${y+42} L ${x-4} ${y+52}" fill="none" stroke="#111" stroke-width="1.6"/>`);
+        out.push(`<line x1="${x}" y1="${y+56}" x2="${x}" y2="${y+84}" stroke="#111" stroke-width="1.6"/>`);
+      }else out.push(schBreaker(x,y+18,""));
+      out.push(`<text x="${x-24}" y="${y+102}" font-size="11.5" fill="#111">${schEsc(schTrunc(boardDeviceLabel(d),26))}</text>`);
+      if((d.detail||"").trim())out.push(`<text x="${x-24}" y="${y+117}" font-size="11" fill="#444">${schEsc(schTrunc(d.detail.trim(),24))}</text>`);
+    }
   });
-  const noRcdGroups=groups.filter(g=>g.rcd==="brak");
-  if(noRcdGroups.length)sections.push({title:"Obwody — różnicówka nie dotyczy",color:"#555",
-    columns:noRcdGroups.map(g=>({head:["nie dotyczy",g.prot+" · "+g.devices.length+" urz."],
-      boxes:g.devices.map(schDeviceBox)}))});
+  // Szyna po rozłączniku: z niej zasilane R1, SPD, R2–R5…
+  y+=132;
+  out.push(`<line x1="${MAR+34}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#111" stroke-width="2.4"/>`);
+  out.push(`<text x="${MAR+44}" y="${y-8}" font-size="12" font-weight="bold" fill="#111">z rozłącznika głównego → ${rcds.map(r=>r.id).join(", ")}${spd.length?", SPD":""}</text>`);
+  const feedY=y; y+=26;
+  // Rzędy grup różnicówek
+  rows.forEach(row=>{
+    let x=MAR;
+    const rowH=300;
+    row.forEach(gr=>{
+      const gw=groupW(gr), r=gr.r;
+      const cx=x+gw/2;
+      // zasilanie grupy z szyny po rozłączniku
+      out.push(`<line x1="${cx}" y1="${feedY}" x2="${cx}" y2="${y+34}" stroke="#111" stroke-width="1.6"/><circle cx="${cx}" cy="${feedY}" r="3.2" fill="#111"/>`);
+      const rid=r?r.id:gr.label;
+      out.push(`<text x="${cx-30}" y="${y+22}" font-size="14" font-weight="bold" fill="#111">${schEsc(rid)}</text>`);
+      if(r){
+        const amps=rcdAmps(r.id);
+        out.push(`<rect x="${cx-15}" y="${y+34}" width="30" height="40" fill="#eef6ee" stroke="#2e7d32" stroke-width="1.8"/>`);
+        out.push(`<text x="${cx}" y="${y+52}" font-size="15" text-anchor="middle" fill="#17301b">Δ</text>`);
+        out.push(`<text x="${cx}" y="${y+68}" font-size="10.5" text-anchor="middle" fill="#17301b">IΔn</text>`);
+        out.push(`<text x="${cx+22}" y="${y+50}" font-size="12" font-weight="bold" fill="#111">${amps?amps+"A":""}</text>`);
+        out.push(`<text x="${cx+22}" y="${y+66}" font-size="11" fill="#444">${schEsc(schTrunc(rcdType(r.id),18))}</text>`);
+      }
+      // szyna fazowa pod różnicówką (listwa grzebieniowa)
+      const bus2Y=y+96;
+      out.push(`<line x1="${cx}" y1="${y+74}" x2="${cx}" y2="${bus2Y}" stroke="#111" stroke-width="1.6"/>`);
+      const x0=x+24,x1=x+gw-24;
+      out.push(`<line x1="${x0}" y1="${bus2Y}" x2="${x1}" y2="${bus2Y}" stroke="#111" stroke-width="2.2"/>`);
+      const ph=r?schPhaseOf(r):"";
+      if(ph)out.push(`<text x="${x0}" y="${bus2Y-6}" font-size="12" font-weight="bold" fill="#111">${schEsc(ph)}</text>`);
+      if(!gr.gs.length)
+        out.push(`<text x="${cx}" y="${bus2Y+34}" font-size="12" text-anchor="middle" fill="#777">brak zabezpieczeń</text>`);
+      gr.gs.forEach((g,gi)=>{
+        const gx=x+24+gi*COLW+COLW/2-26;
+        out.push(`<line x1="${gx}" y1="${bus2Y}" x2="${gx}" y2="${bus2Y+16}" stroke="#111" stroke-width="1.6"/><circle cx="${gx}" cy="${bus2Y}" r="3" fill="#111"/>`);
+        out.push(`<text x="${gx-6}" y="${bus2Y+32}" font-size="12.5" font-weight="bold" fill="#111">${schEsc(g.rcd.indexOf("R")===0?g.rcd+"Z"+g.z:"Z"+g.z)}</text>`);
+        // jasnoniebieski prostokąt zabezpieczenia jak na wzorze
+        out.push(`<rect x="${gx-26}" y="${bus2Y+40}" width="104" height="92" fill="#dff3f7" stroke="#1565c0" stroke-width="1.6"/>`);
+        out.push(schBreaker(gx,bus2Y+48,g.prot));
+        // kabel + opis obwodu pionowo pod zabezpieczeniem
+        const cy=bus2Y+132;
+        out.push(`<line x1="${gx}" y1="${cy}" x2="${gx}" y2="${cy+34}" stroke="#111" stroke-width="1.6"/>`);
+        const d0=g.devices[0];
+        const cable=d0?cableOf(d0.it):"";
+        const desc=g.devices.map(d=>d.tag+" "+descShort(d.it)).join(", ");
+        const room=d0?d0.room:"";
+        out.push(`<text transform="translate(${gx+13},${cy+30}) rotate(-90)" font-size="11" fill="#111">${schEsc(schTrunc(cable,26))}</text>`);
+        out.push(`<text transform="translate(${gx-9},${cy+30}) rotate(-90)" font-size="11" fill="#333">${schEsc(schTrunc(desc,34))}</text>`);
+        out.push(`<text x="${gx-24}" y="${cy+118}" font-size="10.5" fill="#555">${schEsc(schTrunc(room,20))}</text>`);
+        if(g.devices.length>1)out.push(`<text x="${gx-24}" y="${cy+132}" font-size="10.5" fill="#555">urządzeń: ${g.devices.length}</text>`);
+      });
+      x+=gw+24;
+    });
+    y+=rowH+16;
+  });
+  // Sekcje pod schematem: 24V / Air / do pogrupowania / moduły M1…
+  const sections=[];
   const airDevs=all.filter(d=>isAirWireless(d.it));
   if(airDevs.length)sections.push({title:"Urządzenia Air Loxone (bez kabla)",color:"#00838f",
     columns:[{head:["Air","bez okablowania"],boxes:airDevs.map(schDeviceBox)}]});
   const unassigned=all.filter(d=>!isCentral(d.it)&&!isLedLv(d.it)&&!isAirWireless(d.it)&&!isAir24(d.it)&&protOf(d.it)==="nieprzypisane");
-  const unassignedRcd=groups.filter(g=>g.rcd==="nieprzypisana");
-  if(unassigned.length||unassignedRcd.length)sections.push({title:"Do pogrupowania (brak zabezpieczenia / różnicówki)",color:"#b00020",
-    columns:unassignedRcd.map(g=>({head:["RCD ?",g.prot],boxes:g.devices.map(schDeviceBox)}))
-      .concat(unassigned.length?[{head:["—","nieprzypisane"],boxes:unassigned.map(schDeviceBox)}]:[])});
-  // 24V / centralne / Rack: grupowane wyjściem PS&B, reszta razem
+  if(unassigned.length)sections.push({title:"Do pogrupowania (brak zabezpieczenia)",color:"#b00020",
+    columns:[{head:["—","nieprzypisane"],boxes:unassigned.map(schDeviceBox)}]});
   const lv=all.filter(d=>isCentral(d.it)||isLedLv(d.it)||isAir24(d.it));
   if(lv.length){
     const byKey={},order=[];
     lv.forEach(d=>{
-      let key;
-      const eff=effPsuOf(d.it);
+      let key;const eff=effPsuOf(d.it);
       if(isRack(d.it))key="Rack 1";
       else if(floodCentral(d.it))key="zasilanie 12V · "+floodCentral(d.it).name+" (0.0)";
       else if(eff.psu)key=(eff.amp?"wzmacniacz ":isFlood12(d.it)?"przetwornica DC/DC 24→12V · ":"")+eff.psu+" "+(eff.out||"wyjście ?")+" PS&B · bezpiecznik "+psuFuseAmps(eff.out)+"A";
       else key="Funkcje centralne / bez PS&B";
       if(!byKey[key]){byKey[key]=[];order.push(key);}
-      byKey[key].push(d);
-    });
+      byKey[key].push(d);});
     sections.push({title:"Zasilanie 24V / funkcje centralne / Rack 1",color:"#1565c0",
-      columns:order.map(k=>({head:[schTrunc(k,30),byKey[k].length+" urz."],
-        boxes:byKey[k].map(schDeviceBox)}))});
+      columns:order.map(k=>({head:[schTrunc(k,30),byKey[k].length+" urz."],boxes:byKey[k].map(schDeviceBox)}))});
   }
-  // Moduły Loxone z wyjściami
   const modCols=sortedModules().map(m=>{
     const devs=moduleDevices(m.id);
     return {head:[m.id,schTrunc(moduleTypeLabel(m),30)],
       boxes:devs.length?devs.map(d=>({title:(d.out?d.out+" · ":"")+d.tag,
         lines:[schTrunc(d.it?descShort(d.it):psuDevName(d),36),schTrunc(d.room||"",36)]}))
-        :[{title:"—",lines:[moduleSpec(m).noOut||"brak podpiętych urządzeń"]}]};
-  });
+        :[{title:"—",lines:[moduleSpec(m).noOut||"brak podpiętych urządzeń"]}]};});
   [...usedNanoNos().map(nanoId),...usedRgbwNos().map(rgbwId)].forEach(id=>{
     const devs=all.filter(d=>d.it.mod===id);
     modCols.push({head:[id,schTrunc(exemplarPsuFields(id).type,30)],
       boxes:devs.map(d=>({title:((d.it.modOut||"").trim().toUpperCase()||"cały moduł")+" · "+d.tag,
-        lines:[schTrunc(descShort(d.it),36),schTrunc(d.room,36)]}))});
-  });
+        lines:[schTrunc(descShort(d.it),36),schTrunc(d.room,36)]}))});});
   if(modCols.length)sections.push({title:"Moduły Loxone (szyna / egzemplarze)",color:"#5a9e3d",columns:modCols});
-  // Układ: kolumny zawijane po 6 w rzędzie, sekcje jedna pod drugą.
-  const COLW=208,GAP=16,MAR=24,PER=6,HEADH=52,BOXH=100,BOXGAP=12;
-  const W=MAR*2+PER*COLW+(PER-1)*GAP;
-  let y=0;const out=[];
-  const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
-  out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
-  out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v68</text>`);
-  y=72;
-  // Szyna zasilająca
-  out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
-  out.push(`<text x="${MAR}" y="${y-6}" font-size="12" font-weight="bold" fill="#17301b">Zasilanie RG1</text>`);
-  y+=18;
-  if(!sections.length||!all.length&&!boardDevices.length&&!modules.length){
+  const COLW2=208,GAP=16,PER=Math.max(3,Math.floor((W-MAR*2+GAP)/(COLW2+GAP))),HEADH=52,BOXH=100,BOXGAP=12;
+  if(!all.length&&!boardDevices.length&&!modules.length){
     out.push(`<text x="${MAR}" y="${y+24}" font-size="14" fill="#555">Brak danych — dodaj moduły, aparaty i urządzenia.</text>`);
-    y+=48;
-  }
+    y+=48;}
   sections.forEach(sec=>{
     out.push(`<rect x="${MAR}" y="${y}" width="${W-MAR*2}" height="30" rx="6" fill="${sec.color}"/>`);
     out.push(`<text x="${MAR+12}" y="${y+20}" font-size="15" font-weight="bold" fill="#fff">${schEsc(sec.title)}</text>`);
@@ -5000,29 +5092,24 @@ function buildSchematicSvg(){
       const maxBoxes=Math.max.apply(null,rowCols.map(c=>c.boxes.length).concat([0]));
       const rowH=HEADH+16+(maxBoxes?maxBoxes*(BOXH+BOXGAP)-BOXGAP:0);
       rowCols.forEach((col,ci)=>{
-        const x=MAR+ci*(COLW+GAP), cx=x+COLW/2;
-        out.push(`<line x1="${cx}" y1="${y-8}" x2="${cx}" y2="${y}" stroke="#888" stroke-width="1.5"/>`);
-        out.push(`<rect x="${x}" y="${y}" width="${COLW}" height="${HEADH}" rx="8" fill="#eef6ee" stroke="${sec.color}" stroke-width="2"/>`);
+        const x=MAR+ci*(COLW2+GAP),cx=x+COLW2/2;
+        out.push(`<rect x="${x}" y="${y}" width="${COLW2}" height="${HEADH}" rx="8" fill="#eef6ee" stroke="${sec.color}" stroke-width="2"/>`);
         out.push(`<text x="${cx}" y="${y+22}" font-size="14" font-weight="bold" text-anchor="middle" fill="#17301b">${schEsc(schTrunc(col.head[0],28))}</text>`);
         out.push(`<text x="${cx}" y="${y+40}" font-size="11.5" text-anchor="middle" fill="#33512e">${schEsc(schTrunc(col.head[1]||"",34))}</text>`);
         let by=y+HEADH+16;
         col.boxes.forEach(b=>{
           out.push(`<line x1="${cx}" y1="${by-16}" x2="${cx}" y2="${by}" stroke="#888" stroke-width="1.5"/>`);
-          out.push(`<rect x="${x}" y="${by}" width="${COLW}" height="${BOXH}" rx="8" fill="#fff" stroke="#9dbf8a"/>`);
+          out.push(`<rect x="${x}" y="${by}" width="${COLW2}" height="${BOXH}" rx="8" fill="#fff" stroke="#9dbf8a"/>`);
           out.push(`<text x="${x+9}" y="${by+18}" font-size="12.5" font-weight="bold" fill="#17301b">${schEsc(schTrunc(b.title,32))}</text>`);
           b.lines.slice(0,5).forEach((ln,li)=>{
-            out.push(`<text x="${x+9}" y="${by+36+li*14}" font-size="10.5" fill="#444">${schEsc(ln)}</text>`);
-          });
-          by+=BOXH+BOXGAP;
-        });
+            out.push(`<text x="${x+9}" y="${by+36+li*14}" font-size="10.5" fill="#444">${schEsc(ln)}</text>`);});
+          by+=BOXH+BOXGAP;});
       });
-      y+=rowH+22;
-    }
-    y+=6;
-  });
+      y+=rowH+22;}
+    y+=6;});
   const H=y+8;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui,Arial,sans-serif" role="img" aria-label="Schemat jednokreskowy rozdzielnicy">`+
-    out.join("").replace("__H__",H)+"</svg>";
+    `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`+out.join("")+"</svg>";
 }
 function renderSchematic(){
   const el=document.getElementById("schematicWrap");if(!el)return;
