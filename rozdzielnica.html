@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v67</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v68</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -85,14 +85,15 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 .rail{border:2px solid #9dbf8a;border-radius:12px;padding:10px;margin:10px 0;background:linear-gradient(#f7fbf5,#eef6ee)}
 .rail h3{margin:2px 0 8px}
 .modrow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
-.modblock{border:2px solid #5a9e3d;border-radius:12px;background:#fff;padding:9px;min-width:190px;max-width:300px;flex:1}
-.modblock .mid{font-size:20px;font-weight:700;background:#dcefd2;border-radius:8px;padding:2px 9px;display:inline-block}
-.modblock .mtype{font-weight:600;margin:5px 0}
-.moddev{font-size:13px;border-top:1px dashed #cfe3c5;padding:5px 0}
-.moddev b.out{background:#eef6ee;border:1px solid #9dbf8a;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.modblock{border:2px solid #5a9e3d;border-radius:12px;background:#fff;padding:7px;min-width:170px;max-width:262px;flex:1}
+.modblock .mid{font-size:17px;font-weight:700;background:#dcefd2;border-radius:8px;padding:2px 8px;display:inline-block}
+.modblock .mtype{font-weight:600;margin:4px 0}
+.moddev{font-size:12.5px;border-top:1px dashed #cfe3c5;padding:4px 0}
+.moddev b.out{background:#dcefd2;border:1.5px solid #5a9e3d;color:#17301b;font-size:13px;border-radius:6px;padding:2px 7px;white-space:nowrap}
 .moddev.busdev{margin-left:14px;border-top:1px dotted #d8ead0}
 .ampnote{font-weight:bold}
-.modedit{border:1px solid #d8e8cf;border-radius:10px;padding:8px;margin:7px 0;background:#f7fbf5}
+.modedit{border:1px solid #d8e8cf;border-radius:10px;padding:6px 8px;margin:5px 0;background:#f7fbf5;font-size:14px}
+.psbOutBtn{font:inherit;font-weight:700;background:#eef6ee;border:1.5px solid #5a9e3d;color:#17301b;border-radius:6px;padding:2px 8px;cursor:pointer}
 .itemline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .itemline .meta{font-size:13px;color:#33512e}
 
@@ -243,7 +244,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v67</h1>
+<header><h1>Program do rozdzielnicy – v68</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -264,9 +265,6 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 
 <div class="card" id="wiringCard"><h2>3. Lista okablowania — grupowanie pod moduły, zabezpieczenia i różnicówki</h2>
 <p class="small">Grupowanie: moduł/wyjście, zabezpieczenie i różnicówka — pojedynczo albo zaznaczonym naraz. Jedno zabezpieczenie (np. R1Z2) ma jedną wartość wszędzie; wydzielenie urządzenia = najpierw zmień numer Z.</p>
-<div class="rcdbox"><b>Różnicówki (RCD) w rozdzielnicy:</b> <span id="rcdList"></span>
-<button class="ghost" onclick="addRcd()">+ kolejna różnicówka</button>
-</div>
 <div class="ctrl" id="bulk"></div>
 <div class="ctrl" id="filters"></div>
 <div class="tablewrap" id="wiring"></div>
@@ -275,6 +273,9 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 <div class="card"><h2>Podsumowanie</h2><div id="summary"></div></div>
 
 <div class="card"><h2>4. Wizualizacja rozdzielnicy — szyny z modułami i zabezpieczenia na dole</h2>
+<div class="rcdbox"><b>Różnicówki (RCD) w rozdzielnicy:</b> <span id="rcdList"></span>
+<button class="ghost" onclick="addRcd()">+ kolejna różnicówka</button>
+</div>
 <div id="moduleViz"></div>
 <div id="boardDevices"></div>
 <div id="protViz"></div>
@@ -617,7 +618,7 @@ async function formatSpreadsheet(spreadsheetId,sheetIds,t){
   var order=["Urządzenia","Moduły","Podsumowanie","Dane"];
   // v29: arkusz rozsunięty na boki — szersze kolumny, żeby tekst mieścił się
   // w jednej linii bez zawijania; wiersze niskie (zwarty w pionie).
-  var widths={"Urządzenia":[110,130,330,160,190,160,70,150,140,120,280,95],
+  var widths={"Urządzenia":[330,160,130,110,150,190,280,120,160,190,60],
               "Moduły":[85,260,65,65,150,115,340,180],
               "Podsumowanie":[230,95,200],"Dane":[260,700]};
   var reqs=[];
@@ -729,6 +730,34 @@ async function ensureSheetTables(spreadsheetId,sheetIds,t){
     body:JSON.stringify({requests:reqs})});
   return "tabela";
 }
+// v68: odgałęzienia w zakładce Urządzenia w zwiniętych grupach wierszy —
+ // widoczne tylko urządzenia do RG1, reszta po rozwinięciu (+ przy wierszach).
+async function ensureRowGroups(spreadsheetId,sheetIds,t){
+  var groups=(t&&t.rowGroups)||{};
+  var titles=Object.keys(groups).filter(function(x){return sheetIds[x]!=null;});
+  if(!titles.length)return "brak";
+  var meta=await apiJson("https://sheets.googleapis.com/v4/spreadsheets/"+
+    encodeURIComponent(spreadsheetId)+
+    "?fields=sheets(properties(title,sheetId),rowGroups(range,depth,collapsed))");
+  var reqs=[];
+  (meta.sheets||[]).forEach(function(sh){
+    if(titles.indexOf(sh.properties.title)<0)return;
+    (sh.rowGroups||[]).forEach(function(g){
+      if(g&&g.range)reqs.push({deleteDimensionGroup:{range:g.range}});});
+  });
+  titles.forEach(function(title){
+    (groups[title]||[]).forEach(function(g){
+      if(g.end>g.start)reqs.push({addDimensionGroup:{dimensionGroup:{
+        range:{sheetId:sheetIds[title],dimension:"ROWS",
+          startIndex:g.start,endIndex:g.end},depth:1,collapsed:true}}});
+    });
+  });
+  if(reqs.length)await apiJson("https://sheets.googleapis.com/v4/spreadsheets/"+
+    encodeURIComponent(spreadsheetId)+":batchUpdate",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({requests:reqs})});
+  return "grupy";
+}
 async function setBasicFilters(spreadsheetId,sheetIds,t){
   var ranges=(t&&t.tableRanges)||{};
   var reqs=[];
@@ -790,6 +819,7 @@ async function writeSpreadsheet(spreadsheetId,p){
   // istniejąca tabela dostaje tylko nowy zakres). Awaryjnie basicFilter.
   try{await ensureSheetTables(spreadsheetId,sheetIds,t);}
   catch(e){try{await setBasicFilters(spreadsheetId,sheetIds,t);}catch(e2){}}
+  try{await ensureRowGroups(spreadsheetId,sheetIds,t);}catch(e){/* grupy nie blokują zapisu */}
   return getMetadata(spreadsheetId);
 }
 async function createDriveFile(p){
@@ -3216,19 +3246,15 @@ function renderModules(){
         const devLine=devLineHtml;
         let body="";
         if(isPsuModule(m)){
-          body=`<div class="moddev small">Tree: <b>${esc(psuTreeLabel(m))}</b> (PS&B samo jest urządzeniem Tree)</div>`+
+          // v68: w wizualizacji PS&B ściśnięte — bez listy wyjść i urządzeń
+          // (ustawianie wyjść tylko na górze, przy module w sekcji 2).
+          const total=devs.reduce((a,d)=>a+psuDevAmps(d),0);
+          body=`<div class="moddev small">Tree: <b>${esc(psuTreeLabel(m))}</b> · wyjścia 24V: `+
             [1,2,3,4,5,6,7].map(n=>{
-              const outName="wyjście "+n;
-              const on=devs.filter(d=>d.out.toLowerCase()===outName);
+              const on=devs.filter(d=>d.out.toLowerCase()==="wyjście "+n);
               const load=on.reduce((a,d)=>a+psuDevAmps(d),0);
-              const fuse=psuFuseAmps(outName);
-              const head=`<div class="moddev"><b class="out">24V wyjście ${n}</b> <span class="small">obciążenie ok. ${load.toFixed(1)} A / 10A · bezpiecznik fabrycznie ${fuse}A${load>fuse?' <b class="bad">— za mały bezpiecznik</b>':""}${on.length?"":" — wolne"}</span></div>`;
-              return head+on.map(d=>{
-                const kind=d.foreign?"foreign":(d.module?"module":(d.exemplar?"exemplar":"item"));
-                const key=d.foreign?d.centralDevice.id:(d.module?modules.indexOf(d.module):(d.exemplar?d.exemplar:(d.i+":"+d.j)));
-                return `<div class="moddev busdev">${devLineHtml(d)} <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;
-              }).join("");
-            }).join("");
+              return `<b class="out">${n}</b> ${load.toFixed(1)}A${load>psuFuseAmps("wyjście "+n)?' <b class="bad">⚠</b>':""}`;
+            }).join(" · ")+`<br>suma ok. <b>${total.toFixed(1)} A / 40A</b> · urządzeń: ${devs.length}</div>`;
         }else if(m.type==="własny"){
           body=devs.length?devs.map(d=>`<div class="moddev"><b class="out">${esc(d.out||"— wyjście?")}</b> ${devLineHtml(d)}</div>`).join("")
             :'<div class="moddev small">brak podpiętych urządzeń</div>';
@@ -3910,8 +3936,7 @@ function calc(){
     let warn="";
     if(amps&&sumLoad>amps)warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: obciążenie obwodów ok. ${sumLoad.toFixed(1)} A przekracza prąd znamionowy różnicówki ${amps} A – rozdziel obwody na kolejną różnicówkę. <b>→ pokaż tabelę</b></button>`;
     else if(amps&&sumProt>(amps===25?100:amps))warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: suma zabezpieczeń pod różnicówką to ${sumProt} A przy jej prądzie znamionowym ${amps} A (orientacyjnie, z uwzględnieniem jednoczesności może być OK) – sprawdź podział obwodów. <b>→ pokaż tabelę</b></button>`;
-    const rowsHtml=list.length?("<ul>"+list.map(x=>`<li><b>${esc(rcdLabel(x.i,x.j))}</b> · ${esc(x.tag)} ${esc(descOf(x.it))} (${esc(x.room)}) – zabezpieczenie ${esc(protOf(x.it))}, moduł ${esc(ctrlLabel(x.it))}</li>`).join("")+"</ul>"):'<p class="small">brak obwodów</p>';
-    return `<div class="rcdbox"><b>${r.id}</b> – ${esc(rcdType(r.id))} · obwodów: ${list.length} · zabezpieczeń (elementów): ${groupsUnder.length} · suma zabezpieczeń: ${sumProt} A · obciążenie ${sockOut?"znane ":""}ok. ${sumLoad.toFixed(1)} A${sockOut?" · gniazda 16A: "+sockOut+" wypustów (poza sumą obciążenia)":""}${rowsHtml}${warn}</div>`;
+    return warn; // v68: w podsumowaniu z różnicówek zostają tylko błędy/ostrzeżenia
   }).join("");
   const unassigned=circuitsList.filter(c=>!noRcd(c.it)&&rcdOf(c.it)==="").map(c=>c.tag+" "+descOf(c.it));
   const noRcdList=circuitsList.filter(c=>!noRcd(c.it)&&rcdOf(c.it)==="brak").map(c=>c.tag+" "+descOf(c.it));
@@ -3941,28 +3966,8 @@ function calc(){
     }).join("");
   document.getElementById("summary").innerHTML=
     `<p>Pomieszczeń: <b>${rooms.length} + centralne 0.0</b> · obwodów (grup): <b>${circuits}</b> · wypustów razem: <b>${totalOutlets}</b></p>
-     ${dupHtml}${warnHtml}${infoHtml}${treeWarnHtml}
-     <p>Zabezpieczeń (elementów na dole rozdzielnicy): <b>${protectionGroups().length}</b> · Moduły w rozdzielnicy: <b>${modules.length}</b>${usedNanoNos().length?` · Nano 2 Relay Tree (nie na szynie): <b>${usedNanoNos().length}</b> (${usedNanoNos().map(no=>nanoId(no)).join(", ")})`:""}${usedRgbwNos().length?` · RGBW Dimmer cały moduł (nie na szynie): <b>${usedRgbwNos().length}</b> (${usedRgbwNos().map(no=>rgbwId(no)).join(", ")})`:""}${unassignedMod?` · obwodów bez modułu (nieprzypisanych): <b>${unassignedMod}</b>`:" · wszystkie obwody mają moduł albo świadomie „brak”"}</p>
-     <p>Elementy zabezpieczeń na dole rozdzielnicy (jedno zabezpieczenie może obsługiwać wiele urządzeń): ${(()=>{const els={};protectionGroups().forEach(g=>{els[g.prot]=(els[g.prot]||0)+1;});return Object.keys(els).map(b=>`<b>${esc(b)}</b> ×${els[b]}`).join(" · ")||"brak";})()}${unassignedProt?` · <b>do pogrupowania: ${unassignedProt}</b>`:""}</p>
-     <h3>Zabezpieczenia — jedno na wiele urządzeń</h3>
-     ${protectionGroups().length?protectionGroups().map(g=>`<div class="ctrl"><b>${esc(g.label)}</b> · urządzeń: <b>${g.devices.length}</b> · wypustów: ${g.outlets} · ${groupPowerText(g)}<br><span class="small">${g.devices.map(d=>esc(d.tag)+" "+esc(descOf(d.it))+" ("+esc(d.room)+")").join(" · ")}</span></div>`).join(""):'<p class="small">brak przypisanych zabezpieczeń</p>'}
-     <h3>Magistrale Tree</h3>${busHtml}
-     ${(()=>{const n=circuitsList.filter(c=>isAir(c.it)).length;const w=circuitsList.filter(c=>isAirCable(c.it)).length;return n?`<p>Urządzenia <b>Air</b>: <b>${n}</b> / 128 na interfejs Air${w?" · zasilane kablem: <b>"+w+"</b> (w liście okablowania)":" · bez kabla"}${n>128?" — <b>PRZEKROCZONY LIMIT</b>":""}.</p>`:"";})()}
-     ${psuModules().length?`<h3>Power Supply &amp; Backup — wyjścia 24V</h3>`+psuModules().map(m=>{
-       ensurePsuTreeFields(m);
-       const devs=psuDevices(m.id);
-       const total=devs.reduce((a,d)=>a+psuDevAmps(d),0);
-       return `<div class="ctrl"><b>${esc(m.id)} Power Supply &amp; Backup</b> · Tree: <b>${esc(psuTreeLabel(m))}</b> (1 urządzenie Tree) · suma obciążeń ok. <b>${total.toFixed(1)} A / 40A</b><br>`+
-         [1,2,3,4,5,6,7].map(n=>{
-           const outName="wyjście "+n;
-           const on=devs.filter(d=>d.out.toLowerCase()===outName);
-           const load=on.reduce((a,d)=>a+psuDevAmps(d),0);
-           return `<span class="small"><b>24V wyjście ${n}</b> (bezpiecznik fabrycznie ${psuFuseAmps(outName)}A, ok. ${load.toFixed(1)} A): ${on.length?on.map(d=>esc(d.tag)+" "+esc(psuDevName(d))).join(" · "):"wolne"}</span>`;
-         }).join("<br>")+`</div>`;
-     }).join(""):""}
-     <h3>Obwody pod różnicówkami</h3>${rcdHtml}
-     <p class="small">Różnicówka nieprzypisana (do pogrupowania w tabeli): ${unassigned.length?esc(unassigned.join(" · ")):"brak"}</p>
-     <p class="small">Różnicówka nie dotyczy: ${noRcdList.length?esc(noRcdList.join(" · ")):"brak"}</p>
+     ${dupHtml}${warnHtml}${infoHtml}${treeWarnHtml}${rcdHtml}
+     <p>Zabezpieczeń (elementów na dole rozdzielnicy): <b>${protectionGroups().length}</b> · Moduły w rozdzielnicy: <b>${modules.length}</b>${usedNanoNos().length?` · Nano 2 Relay Tree (nie na szynie): <b>${usedNanoNos().length}</b> (${usedNanoNos().map(no=>nanoId(no)).join(", ")})`:""}${usedRgbwNos().length?` · RGBW Dimmer cały moduł (nie na szynie): <b>${usedRgbwNos().length}</b> (${usedRgbwNos().map(no=>rgbwId(no)).join(", ")})`:""}${unassignedMod?` · obwodów bez modułu (nieprzypisanych): <b>${unassignedMod}</b>`:` · wszystkie obwody mają moduł albo świadomie „brak”`}${unassignedProt?` · <b>zabezpieczeń do pogrupowania: ${unassignedProt}</b>`:""}</p>
      <p>Łączna moc LED 24V: <b>${total24} W</b>, z zapasem 20%: ${Math.ceil(need)} W → zasilacz 24V <b>${psu?psu+" W":"powyżej 480 W – kilka zasilaczy"}</b>.</p>`;
 }
 
@@ -4692,13 +4697,7 @@ function buildSheetTables(p){
       list.push({i:i,j:j,it:it,tag:tags.get(i+":"+j),roomNo:roomNumber(i),roomName:r.name,
                  count:isPureTree(it)?1:(+it.count||1)});
     }));
-    // Arkusz: pomieszczeniami (1.1 wszystkie, potem 1.2, 1.3…),
-    // w pomieszczeniu grupami typów jak w programie.
     centralEntries().forEach(e=>list.push(e)); // 0.0 Centralne też w arkuszu
-    list.sort((a,b)=>{
-      const pa=String(a.roomNo).split(".").map(Number),pb=String(b.roomNo).split(".").map(Number);
-      return (pa[0]-pb[0])||((pa[1]||0)-(pb[1]||0))||compareGrouped(a,b);
-    });
     // v29: krótkie opisy do arkusza — jedna linia, bez zbędnych słów.
     const shortProt=v=>String(v)
       .replace(/^zabezpieczenie: z dimmera (\S+) · (\S+) wyjście (\d+) PS&B, bezpiecznik (\d+)A$/,"dimmer $1 · $2 wyj.$3 · $4A")
@@ -4736,19 +4735,47 @@ function buildSheetTables(p){
       if(isTreeDevice(it))return it.mod+"/"+treeBusOf(it)+(m?" "+moduleTypeLabel(m):"")+psu;
       return (out?it.mod+out:it.mod+" ?")+(m?" "+moduleTypeLabel(m):"")+psu;
     };
-    const devices=[["Oznaczenie","Źródło","Opis","Pomieszczenie","Typ","Kategoria","Wypusty","Kabel",
-                    "Zabezpieczenie","Różnicówka","Moduł / wyjście","Moc [W]"]];
-    const deviceRowColors=[null];
+    // v68: arkusz odwzorowuje tabelę okablowania ze strony — ta sama
+    // kolejność grup (oświetlenie, gniazda, Touch…), nagłówki grup i kolory
+    // pomieszczeń; każdy wypust osobny wiersz (jak na stronie). Widoczne
+    // tylko urządzenia trafiające do RG1 (pierwszy wypust / źródło RG1),
+    // odgałęzienia (/2 /3 /4 i łańcuchy przez pomieszczenia) w zwiniętych
+    // grupach wierszy do rozwinięcia w arkuszu.
+    list.sort(compareGrouped);
+    const devices=[["Opis","Pomieszczenie","Źródło","Oznaczenie","Kabel","Zabezpieczenie",
+                    "Moduł / wyjście","Różnicówka","Kategoria","Typ","Ilość"]];
+    const deviceRowColors=[null],deviceBoldRows=[],deviceRowGroups=[];
+    let lastGroup=null,branchStart=null;
+    const closeBranch=()=>{if(branchStart!=null&&devices.length>branchStart)
+      deviceRowGroups.push({start:branchStart,end:devices.length});branchStart=null;};
     list.forEach(c=>{
-      const it=c.it;
-      deviceRowColors.push(roomColors[c.i%roomColors.length]);
-      const srcs=[];for(let n=1;n<=c.count;n++){const s=sourceOf(c.i,c.j,n);if(srcs.indexOf(s)<0)srcs.push(s);}
-      devices.push([c.tag,srcs.join(" · "),descShort(it),c.roomNo+". "+c.roomName,shortType(it),
-        it.centralEntry?"Centralne":TYPES[it.type].central.replace(/^Komunikacja /,"Kom. "),c.count,cableOf(it),
-        isRack(it)?"—":shortProt(protOf(it)),
-        noRcd(it)?"—":rcdLabel(c.i,c.j),
-        shortCtrl(it),totalPower(it)||""]);
+      const it=c.it,g=typeGroup(it);
+      if(g.label!==lastGroup){closeBranch();lastGroup=g.label;
+        deviceBoldRows.push(devices.length);deviceRowColors.push("#dcefd2");
+        devices.push([g.label,"","","","","","","","","",""]);}
+      const rowCount=isPureTree(it)?1:c.count;
+      for(let n=1;n<=rowCount;n++){
+        const src=it.centralEntry?"RG1":sourceOf(c.i,c.j,n);
+        const visible=it.centralEntry||isAirWireless(it)||isRack(it)||src==="RG1";
+        if(visible)closeBranch();else if(branchStart==null)branchStart=devices.length;
+        deviceRowColors.push(roomBgs[Math.max(0,c.i)%roomBgs.length]);
+        const mark=audSeparate(it)&&n===1?c.tag:(isPureTree(it)||isAir(it))?c.tag:(c.tag+"/"+n);
+        devices.push([descShort(it)+(!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""),
+          c.roomNo+". "+c.roomName,src,mark,cableOf(it),
+          isRack(it)?"nie dotyczy":((rcdOf(it)&&rcdOf(it)!=="brak")?rcdLabel(c.i,c.j)+" · ":"")+shortProt(protOf(it)),
+          shortCtrl(it),noRcd(it)?"nie dotyczy":rcdLabel(c.i,c.j),
+          it.centralEntry?"Centralne":TYPES[it.type].central,
+          it.centralEntry?it.name:TYPES[it.type].label,1]);
+        if(audSeparate(it)&&n===1){ // Audzas: drugi kabel w arkuszu, jak w tabeli
+          deviceRowColors.push(roomBgs[Math.max(0,c.i)%roomBgs.length]);
+          devices.push([descShort(it),c.roomNo+". "+c.roomName,"RG1",
+            c.tag.replace(/^Aud /,"Audzas "),it.audPowerCable||"YDYp 3x1,5mm²",
+            shortProt(protOf(it)),shortCtrl(it),"nie dotyczy",
+            TYPES[it.type].central,TYPES[it.type].label,1]);
+        }
+      }
     });
+    closeBranch();
     // v25: Moduły — każde podpięte urządzenie w osobnym wierszu, moduł
     // powtarzany w każdym wierszu, grupa modułu w jednym kolorze.
     const groupColors=["#e3f2d8","#dbeafe","#fdeeda","#f3e8fd","#fff3cd","#e0f2f1","#fce4ec","#f6d7d7"];
@@ -4830,7 +4857,8 @@ function buildSheetTables(p){
     }
     return {devices:devices,modules:mods,summary:summary,deviceRowColors:deviceRowColors,
       rowColors:{"Urządzenia":deviceRowColors,"Moduły":moduleRowColors,"Podsumowanie":summaryRowColors},
-      boldRows:{"Moduły":moduleBoldRows,"Podsumowanie":summaryBoldRows},
+      boldRows:{"Urządzenia":deviceBoldRows,"Moduły":moduleBoldRows,"Podsumowanie":summaryBoldRows},
+      rowGroups:{"Urządzenia":deviceRowGroups},
       rowCounts:{"Urządzenia":devices.length,"Moduły":mods.length,"Podsumowanie":summary.length},
       tableRanges:{
         "Urządzenia":{name:"Urzadzenia",startRow:0,endRow:devices.length,
@@ -4953,7 +4981,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v67</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v68</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6554,6 +6582,8 @@ function renderFloorPlan(){
    '<div class="planRow"><label class="small">Kondygnacja tego rzutu</label>'+
    '<select aria-label="Kondygnacja aktywnego rzutu" onchange="setActivePlanFloor(this.value)">'+activeFloorOpts+'</select></div>'+
    '<div class="planRow"><button type="button" class="delBig full" onclick="deleteActivePlan()">🗑 Usuń ten rzut/kondygnację</button></div>'+
+   '<p class="status">Kondygnacje w projekcie: <b>'+floorPlans.length+'</b> — '+
+   floorPlans.map(function(pl){return esc(planFloorShort(pl.floor))+' ('+esc(pl.floor)+')';}).join(', ')+'</p>'+
    '</section>'+
    // --- Grupa: Pomieszczenie ---
    '<section class="planGroup"><h3>Pomieszczenie</h3>'+
@@ -7202,17 +7232,20 @@ function renderForeignHtml(){
     <button class="del" onclick="delCentralDevice('${esc(d.id)}')">usuń urządzenie</button></div>`).join("");
   return h;
 }
+let psbOpenOut={}; // v68: rozwinięte wyjścia PS&B przy module (klik)
+function togglePsbOut(id,n){const k=id+"|"+n;psbOpenOut[k]=!psbOpenOut[k];renderAll();}
 function psbOutputsHtml(m){
   const devs=psuDevices(m.id);
-  return `<div class="small" style="margin-top:6px"><b>Wyjścia PS&B ${esc(m.id)}:</b></div>`+
+  return `<div class="small" style="margin-top:6px"><b>Wyjścia PS&B ${esc(m.id)}</b> <span class="small">(kliknij wyjście, żeby zobaczyć / podpiąć urządzenia)</span>:</div>`+
    [1,2,3,4,5,6,7].map(n=>{
     const on=devs.filter(d=>String(d.out||"").toLowerCase()==="wyjście "+n);
     const load=on.reduce((a,d)=>a+psuDevAmps(d),0);
-    return `<div class="moddev"><b class="out">wyjście ${n}</b> <span class="small">bezpiecznik ${psuFuseAmps("wyjście "+n)}A · obciążenie ok. ${load.toFixed(1)} A${on.length?"":" · wolne"}</span>`+
-     on.map(d=>{const kind=d.foreign?"foreign":(d.module?"module":(d.exemplar?"exemplar":"item"));
+    const open=!!psbOpenOut[m.id+"|"+n];
+    return `<div class="moddev"><button type="button" class="psbOutBtn" onclick="togglePsbOut('${esc(m.id)}',${n})">${open?"▾":"▸"} wyjście ${n}</button> <span class="small">bezpiecznik ${psuFuseAmps("wyjście "+n)}A · obciążenie ok. ${load.toFixed(1)} A · urządzeń: ${on.length}${on.length?"":" · wolne"}</span>`+
+     (open?on.map(d=>{const kind=d.foreign?"foreign":(d.module?"module":(d.exemplar?"exemplar":"item"));
        const key=d.foreign?d.centralDevice.id:(d.module?modules.indexOf(d.module):(d.exemplar?d.exemplar:(d.i+":"+d.j)));
        const isAmp=(d.it&&hasPwmAmp(d.it))||(d.foreign&&/wzmacniacz pwm/i.test(d.centralDevice.foreignType||d.centralDevice.name||""));
-       return `<div class="moddev busdev"><b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span>${isAmp?' <span class="ampnote">wzmacniacz PWM</span>':""} <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;}).join("")+
+       return `<div class="moddev busdev"><b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span>${isAmp?' <span class="ampnote">wzmacniacz PWM</span>':""} <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;}).join(""):"")+
      `</div>`;}).join("");
 }
 function v55AutoForeign(){
