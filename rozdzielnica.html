@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v63</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v64</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v63</h1>
+<header><h1>Program do rozdzielnicy – v64</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1208,12 +1208,10 @@ function isFlood12(it){return isLvSensor(it)&&it.supplyVolt!=="24V";}
 // zamiast przetwornicy DC/DC z PS&B.
 function floodCentral(it){
   if(!isFlood12(it)||!it.supplyCentralId)return null;
-  return centralDeviceById(it.supplyCentralId)
-    ||foreignDevices.find(d=>d.id===it.supplyCentralId&&d.outVolt==="12V")||null;
+  return centralDeviceById(it.supplyCentralId); // obce zasilacze też są w centralDevices (foreign:true)
 }
 function supply12Options(){
-  return centralDevices.filter(d=>d.outVolt==="12V")
-    .concat(foreignDevices.filter(d=>d.outVolt==="12V"));
+  return centralDevices.filter(d=>d.outVolt==="12V");
 }
 function setFloodSupply(i,j,v){
   const it=rooms[i].items[j];
@@ -4867,7 +4865,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v63</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v64</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
