@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v69</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v70</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -81,6 +81,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
   #schematicCard .noprint{display:none!important}
   #schematicWrap{overflow:visible;border:0;padding:0}
   #schematicWrap svg{width:100%;height:auto}
+  .printOnly{display:block!important;font-size:12px;margin-top:10px}
 }
 .rail{border:2px solid #9dbf8a;border-radius:12px;padding:10px;margin:10px 0;background:linear-gradient(#f7fbf5,#eef6ee)}
 .rail h3{margin:2px 0 8px}
@@ -141,6 +142,12 @@ button.planTab.on{background:#17301b;color:#fff;font-weight:700}
 .planScaleLbl{position:absolute;transform:translate(-50%,-140%);z-index:5;background:#17301b;color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .planMarker{position:absolute;transform:translate(-50%,-50%);z-index:5;background:#fff;border:2.5px solid;border-radius:999px;padding:2px 7px 2px 8px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:grab;box-shadow:0 2px 6px #0004;touch-action:none}
 .planMarker:active{cursor:grabbing}
+.planRg1{position:absolute;transform:translate(-50%,-50%);z-index:6;background:#17301b;color:#fff;border:2.5px solid #ffd54f;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px #0006;pointer-events:none}
+.schProt{cursor:pointer}.schProt:hover rect{stroke-width:3}
+.protPopOverlay{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px}
+.protPop{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px 18px;box-shadow:0 8px 30px #0007}
+.protPop h3{margin:0 0 8px}.protPop li{margin:4px 0}
+.printOnly{display:none}
 .planMarker .planDel{display:inline-block;margin-left:5px;background:#c0392b;color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px;text-align:center;font-size:11px;vertical-align:-2px;cursor:pointer}
 @media(max-width:640px){.planMarker{font-size:10.5px;padding:2px 5px}.planRect .planRectName{font-size:11px}}
 button.delBig{background:#c0392b;color:#fff;padding:11px 16px;font-size:16px;font-weight:700}
@@ -244,7 +251,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v69</h1>
+<header><h1>Program do rozdzielnicy – v70</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -273,11 +280,11 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 <div class="card"><h2>Podsumowanie</h2><div id="summary"></div></div>
 
 <div class="card"><h2>4. Wizualizacja rozdzielnicy — szyny z modułami i zabezpieczenia na dole</h2>
+<div id="moduleViz"></div>
+<div id="boardDevices"></div>
 <div class="rcdbox"><b>Różnicówki (RCD) w rozdzielnicy:</b> <span id="rcdList"></span>
 <button class="ghost" onclick="addRcd()">+ kolejna różnicówka</button>
 </div>
-<div id="moduleViz"></div>
-<div id="boardDevices"></div>
 <div id="protViz"></div>
 </div>
 
@@ -1544,6 +1551,13 @@ function setBoardField(k,field,v){
   if(field==="rail"||field==="pos")d[field]=Math.max(1,+v||1);else d[field]=v;
   renderAll();
 }
+function boardFeedOptions(cur,selfId){
+  const opts=[["","— nie określono —"],["RG1","RG1 (zasilanie rozdzielnicy)"]];
+  boardDevices.forEach(x=>{if(x.id!==selfId)opts.push([x.id,x.id+" "+boardDeviceLabel(x)]);});
+  rcds.forEach(r=>opts.push([r.id,r.id+" różnicówka "+rcdType(r.id)]));
+  if(cur&&!opts.some(o=>o[0]===cur))opts.push([cur,cur]);
+  return opts.map(o=>`<option value="${esc(o[0])}" ${o[0]===cur?"selected":""}>${esc(o[1])}</option>`).join("");
+}
 function renderBoardDevices(){
   const el=document.getElementById('boardDevices');if(!el)return;
   el.innerHTML=`<h3>Aparaty rozdzielnicy — sekcja zabezpieczeń (wysokoprądowe)</h3>`+
@@ -1554,6 +1568,8 @@ function renderBoardDevices(){
     <label>Parametry <input value="${esc(d.detail||"")}" size="16" placeholder="np. 4P 63A" onchange="setBoardField(${k},'detail',this.value)"></label>
     <label>Szyna/rząd <input type="number" min="1" value="${d.rail}" style="width:56px" onchange="setBoardField(${k},'rail',this.value)"></label>
     <label>Pozycja na szynie <input type="number" min="1" value="${d.pos}" style="width:56px" onchange="setBoardField(${k},'pos',this.value)"></label>
+    <label>Zasilanie z <select onchange="setBoardField(${k},'feedFrom',this.value)">${boardFeedOptions(d.feedFrom||"",d.id)}</select></label>
+    <label>Zasila <select onchange="setBoardField(${k},'feeds',this.value)">${boardFeedOptions(d.feeds||"",d.id)}</select></label>
     <button class="del" onclick="delBoardDevice(${k})">usuń aparat</button></div>`).join("")+
     `<p><label>Nowy aparat <select onchange="newBoardType=this.value">${BOARD_DEVICE_TYPES.map(t=>`<option ${newBoardType===t?"selected":""}>${t}</option>`).join("")}</select></label>
      <label>na szynie <input type="number" min="1" value="${newBoardRail}" style="width:56px" onchange="newBoardRail=+this.value||1"></label>
@@ -3973,6 +3989,7 @@ function calc(){
     `<p>Pomieszczeń: <b>${rooms.length} + centralne 0.0</b> · obwodów (grup): <b>${circuits}</b> · wypustów razem: <b>${totalOutlets}</b></p>
      ${dupHtml}${warnHtml}${infoHtml}${treeWarnHtml}${rcdHtml}
      <p>Zabezpieczeń (elementów na dole rozdzielnicy): <b>${protectionGroups().length}</b> · Moduły w rozdzielnicy: <b>${modules.length}</b>${usedNanoNos().length?` · Nano 2 Relay Tree (nie na szynie): <b>${usedNanoNos().length}</b> (${usedNanoNos().map(no=>nanoId(no)).join(", ")})`:""}${usedRgbwNos().length?` · RGBW Dimmer cały moduł (nie na szynie): <b>${usedRgbwNos().length}</b> (${usedRgbwNos().map(no=>rgbwId(no)).join(", ")})`:""}${unassignedMod?` · obwodów bez modułu (nieprzypisanych): <b>${unassignedMod}</b>`:` · wszystkie obwody mają moduł albo świadomie „brak”`}${unassignedProt?` · <b>zabezpieczeń do pogrupowania: ${unassignedProt}</b>`:""}</p>
+     ${cableTotalsHtml()}
      <p>Łączna moc LED 24V: <b>${total24} W</b>, z zapasem 20%: ${Math.ceil(need)} W → zasilacz 24V <b>${psu?psu+" W":"powyżej 480 W – kilka zasilaczy"}</b>.</p>`;
 }
 
@@ -4925,7 +4942,7 @@ function schBreaker(x,y,prot){
    `<line x1="${x}" y1="${y+52}" x2="${x}" y2="${y+66}" stroke="#111" stroke-width="1.6"/>`+
    (prot?`<text x="${x+18}" y="${y+44}" font-size="13" font-weight="bold" fill="#111">${schEsc(prot)}</text>`:"");
 }
-function buildSchematicSvg(){
+function buildSchematicSvg(withList){
   const tags=computeTags();
   const all=[];
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
@@ -4939,12 +4956,12 @@ function buildSchematicSvg(){
   const out=[];
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<text x="${MAR}" y="32" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v69</text>`);
+  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v70</text>`);
   // Aparaty zasilania: rozłącznik główny / SPD / pozostałe
   const board=sortedBoardDevices();
   const mainSw=board.find(d=>/Rozłącznik główny/.test(d.type));
   const spd=board.filter(d=>/Ogranicznik przepięć/.test(d.type));
-  const otherBoard=board.filter(d=>d!==mainSw&&spd.indexOf(d)<0);
+  const otherBoard=board.filter(d=>d!==mainSw&&spd.indexOf(d)<0&&!(d.feeds&&rcds.some(r=>r.id===d.feeds)));
   // Grupy różnicówek do narysowania (z zabezpieczeniami albo puste)
   const rcdGroups=rcds.map(r=>({r:r,gs:groups.filter(g=>g.rcd===r.id)}));
   const extraGroups=[{r:null,label:"nie dotyczy",gs:groups.filter(g=>g.rcd==="brak")},
@@ -5001,8 +5018,15 @@ function buildSchematicSvg(){
     row.forEach(gr=>{
       const gw=groupW(gr), r=gr.r;
       const cx=x+gw/2;
-      // zasilanie grupy z szyny po rozłączniku
+      // zasilanie grupy z szyny po rozłączniku; aparat z „zasila R.."
+      // (np. licznik energii między rozłącznikiem a R2) wrysowany w szereg
       out.push(`<line x1="${cx}" y1="${feedY}" x2="${cx}" y2="${y+34}" stroke="#111" stroke-width="1.6"/><circle cx="${cx}" cy="${feedY}" r="3.2" fill="#111"/>`);
+      if(r)board.filter(d=>d.feeds===r.id).forEach((d,di)=>{
+        const ay=feedY+8+di*4;
+        out.push(`<rect x="${cx-46}" y="${ay}" width="92" height="20" rx="4" fill="#fff8e1" stroke="#b8860b" stroke-width="1.8"/>`);
+        out.push(`<text x="${cx}" y="${ay+14}" font-size="11" font-weight="bold" text-anchor="middle" fill="#111">${schEsc(d.id+" "+schTrunc(boardDeviceLabel(d),18))}</text>`);
+        if(d.feedFrom)out.push(`<text x="${cx+52}" y="${ay+14}" font-size="10.5" fill="#555">zasilanie z ${schEsc(d.feedFrom)} → zasila ${schEsc(r.id)}</text>`);
+      });
       const rid=r?r.id:gr.label;
       out.push(`<text x="${cx-30}" y="${y+22}" font-size="14" font-weight="bold" fill="#111">${schEsc(rid)}</text>`);
       if(r){
@@ -5027,14 +5051,15 @@ function buildSchematicSvg(){
         out.push(`<line x1="${gx}" y1="${bus2Y}" x2="${gx}" y2="${bus2Y+16}" stroke="#111" stroke-width="1.6"/><circle cx="${gx}" cy="${bus2Y}" r="3" fill="#111"/>`);
         out.push(`<text x="${gx-6}" y="${bus2Y+32}" font-size="12.5" font-weight="bold" fill="#111">${schEsc(g.rcd.indexOf("R")===0?g.rcd+"Z"+g.z:"Z"+g.z)}</text>`);
         // jasnoniebieski prostokąt zabezpieczenia jak na wzorze
-        out.push(`<rect x="${gx-26}" y="${bus2Y+40}" width="104" height="92" fill="#dff3f7" stroke="#1565c0" stroke-width="1.6"/>`);
-        out.push(schBreaker(gx,bus2Y+48,g.prot));
+        const gname=g.rcd.indexOf("R")===0?g.rcd+"Z"+g.z:"Z"+g.z;
+        out.push(`<g class="schProt" onclick="showProtDevices('${gname}')" ><title>${schEsc(gname+" "+g.prot)} — kliknij, żeby zobaczyć urządzenia</title><rect x="${gx-26}" y="${bus2Y+40}" width="104" height="92" fill="#dff3f7" stroke="#1565c0" stroke-width="1.6"/>`);
+        out.push(schBreaker(gx,bus2Y+48,g.prot)+"</g>");
         // kabel + opis obwodu pionowo pod zabezpieczeniem
         const cy=bus2Y+132;
         out.push(`<line x1="${gx}" y1="${cy}" x2="${gx}" y2="${cy+34}" stroke="#111" stroke-width="1.6"/>`);
         const d0=g.devices[0];
         const cable=d0?cableOf(d0.it):"";
-        const desc=g.devices.map(d=>d.tag+" "+descShort(d.it)).join(", ");
+        const desc="kliknij: urządzenia ("+g.devices.length+")";
         const room=d0?d0.room:"";
         out.push(`<text transform="translate(${gx+13},${cy+30}) rotate(-90)" font-size="11" fill="#111">${schEsc(schTrunc(cable,26))}</text>`);
         out.push(`<text transform="translate(${gx-9},${cy+30}) rotate(-90)" font-size="11" fill="#333">${schEsc(schTrunc(desc,34))}</text>`);
@@ -5107,17 +5132,96 @@ function buildSchematicSvg(){
       });
       y+=rowH+22;}
     y+=6;});
+  if(withList&&groups.length){
+    y+=10;
+    out.push(`<text x="${MAR}" y="${y+16}" font-size="15" font-weight="bold" fill="#17301b">Zabezpieczenia — podpięte urządzenia</text>`);
+    y+=24;
+    groups.forEach(g=>{
+      const gname=g.rcd.indexOf("R")===0?g.rcd+"Z"+g.z:"Z"+g.z;
+      const line=gname+" "+g.prot+" = "+g.devices.map(d=>d.tag+" "+descShort(d.it)+" ("+d.room+")").join(", ");
+      out.push(`<text x="${MAR}" y="${y+14}" font-size="11.5" fill="#111">${schEsc(schTrunc(line,150))}</text>`);
+      y+=17;});
+  }
   const H=y+8;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="system-ui,Arial,sans-serif" role="img" aria-label="Schemat jednokreskowy rozdzielnicy">`+
     `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`+out.join("")+"</svg>";
+}
+function showProtDevices(gname){
+  const g=protectionGroups().find(x=>(x.rcd.indexOf("R")===0?x.rcd+"Z"+x.z:"Z"+x.z)===gname);
+  const old=document.getElementById("protPopOverlay");if(old)old.remove();
+  const ov=document.createElement("div");ov.className="protPopOverlay";ov.id="protPopOverlay";
+  ov.innerHTML=`<div class="protPop"><h3>${esc(gname)}${g?" "+esc(g.prot):""} — podpięte urządzenia</h3>`+
+    (g?`<ul>${g.devices.map(d=>`<li><b>${esc(d.tag)}</b> ${esc(descOf(d.it))} <span class="small">(${esc(d.room)}${d.it.mod&&d.it.mod!=="brak"?" · "+esc(ctrlLabel(d.it)):""})</span></li>`).join("")}</ul>`
+      :"<p>Brak urządzeń.</p>")+
+    `<p><button onclick="document.getElementById('protPopOverlay').remove()">Zamknij</button></p></div>`;
+  ov.addEventListener("click",e=>{if(e.target===ov)ov.remove();});
+  document.body.appendChild(ov);
+}
+function cableTotalsHtml(){
+  // v70: rząd wielkości kabla do kupienia wg typów — trasa Manhattan
+  // od źródła (RG1 / poprzednie urządzenie) do markera, ze skali rzutu,
+  // +15% i 1,5 m zapasu na końce; inna kondygnacja +3 m.
+  const tags=computeTags(), byTag={};
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    const tag=tags.get(i+":"+j), pts=normalizePlanPositions(it);
+    byTag[tag]={i:i,it:it,pts:pts};
+    pts.forEach((p,k)=>{byTag[tag+"/"+(k+1)]={i:i,it:it,pts:[p]};});
+  }));
+  const totals={};let missing=0,anyScale=false;
+  const add=(cable,len)=>{if(!cable||/bez kabla/.test(cable))return;
+    totals[cable]=(totals[cable]||0)+len;};
+  rooms.forEach((r,i)=>{
+    const size=planRealSize(planOfRoom(i));if(size)anyScale=true;
+    r.items.forEach((it,j)=>{
+      if(isAirWireless(it))return;
+      const pts=normalizePlanPositions(it), n=Math.max(1,planOutletCount(it));
+      for(let k=1;k<=n;k++){
+        const pos=pts[k-1];
+        const src=sourceOf(i,j,k);
+        let sp=null,sfloor=null;
+        if(src==="RG1"||src==="Rack 1"||/magistrala/.test(src)){
+          const pl=planOfRoom(i);
+          if(pl&&pl.rg1){sp=pl.rg1;sfloor=parseInt(pl.floor,10);}
+          else{const withRg1=floorPlans.find(p=>p.rg1);
+            if(withRg1){sp=withRg1.rg1;sfloor=parseInt(withRg1.floor,10);}}
+        }else if(byTag[src]&&byTag[src].pts.length){
+          sp=byTag[src].pts[0];
+          const spl=planOfRoom(byTag[src].i);sfloor=spl?parseInt(spl.floor,10):null;
+        }
+        let len=null;
+        if(it.type==="led"){const rl=ledRouteLengthM(it,k-1);if(rl!=null)len=rl;}
+        if(len==null&&size&&pos&&sp){
+          len=Math.abs(pos.x-sp.x)/100*size.w+Math.abs(pos.y-sp.y)/100*size.h;
+          const rf=parseInt(r.floor,10);
+          if(!isNaN(rf)&&sfloor!=null&&!isNaN(sfloor))len+=Math.abs(rf-sfloor)*3;
+          len=len*1.15+1.5;
+        }
+        if(len==null){missing++;continue;}
+        if(isOloxTree(it)){add(cableTreeOf(it),len);add(cablePowerOf(it),len);}
+        else if(isOloxPwm(it))add(cablePowerOf(it),len);
+        else add(cableOf(it).replace(/^Tree: /,""),len);
+        if(it.audPower==="osobne")add(it.audPowerCable||"YDYp 3x1,5mm²",len);
+      }
+    });
+  });
+  const keys=Object.keys(totals).sort((a,b)=>totals[b]-totals[a]);
+  if(!keys.length)
+    return `<p><b>Kable do kupienia (orientacyjnie):</b> brak danych — ustaw skalę rzutu, wstaw rozdzielnicę RG1 (przycisk w grupie Skala) i markery urządzeń.</p>`;
+  const rows=keys.map(c=>`<li><b>${esc(c)}</b>: ok. ${Math.round(totals[c])} m → do kupienia ok. <b>${Math.ceil(totals[c]/5)*5} m</b></li>`).join("");
+  return `<p><b>Kable do kupienia (orientacyjnie, rząd wielkości):</b></p><ul>${rows}</ul>`+
+    `<p class="small">Liczone trasą od źródła (RG1 / poprzednie urządzenie) do markera na rzucie, ze skali, +15% i zapas na końce.`+
+    (missing?` Bez długości (brak skali, RG1 albo markera): ${missing} wypustów.`:"")+`</p>`;
 }
 function renderSchematic(){
   const el=document.getElementById("schematicWrap");if(!el)return;
   el.innerHTML=buildSchematicSvg();
 }
-function printSchematic(){renderSchematic();window.print();}
+function printSchematic(){
+  const el=document.getElementById("schematicWrap");if(!el)return;
+  el.innerHTML=buildSchematicSvg(true);window.print();renderSchematic();
+}
 function downloadSchematic(){
-  const svg=buildSchematicSvg();
+  const svg=buildSchematicSvg(true);
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
   a.download="schemat-jednokreskowy.svg";a.click();
@@ -5172,7 +5276,8 @@ function sanitizePlan(pl,fallbackFloor){
     image:(pl&&typeof pl.image==="string")?pl.image:"",
     name:(pl&&typeof pl.name==="string")?pl.name:"",
     ratio:(pl&&+pl.ratio>0)?+pl.ratio:1.5,
-    scale:(pl&&planScaleValid(pl.scale))?cloneState(pl.scale):null};
+    scale:(pl&&planScaleValid(pl.scale))?cloneState(pl.scale):null,
+    rg1:(pl&&validPlanPoint(pl.rg1))?roundPlanPoint(pl.rg1):null};
 }
 function normalizePlans(st){
   if(st&&Array.isArray(st.floorPlans)&&st.floorPlans.length){
@@ -5938,6 +6043,14 @@ function applyPlanScale(metersArg){
   renderAll();
   const cur=currentProject();if(cur)planIdbSave(cur.id);
 }
+function startPlaceRg1(){
+  planMode="rg1";
+  planMsg="Dotknij na rzucie miejsca, w którym jest rozdzielnica RG1.";
+  renderFloorPlan();
+  const stage=document.getElementById("planStage");
+  if(stage&&stage.scrollIntoView)stage.scrollIntoView({block:"nearest"});
+}
+function removeRg1(){floorPlan.rg1=null;planMode="device";planMsg="Usunięto znacznik RG1 z rzutu.";renderAll();}
 function clearPlanScale(){
   floorPlan.scale=null;planScaleDraft=null;planMode="device";
   planMsg="Usunięto skalę rzutu "+planLabel(floorPlan)+" — powierzchnie jego pomieszczeń nie są pokazywane (brak skali).";
@@ -6324,6 +6437,8 @@ function planPointerDown(e,stageId){
     // i NIE przebudowujemy planu w trakcie dotknięcia — na iOS usunięcie
     // dotkniętego elementu z DOM potrafi zgubić resztę gestu.
     planDrag={kind:"scaleTap",x0:p.x,y0:p.y,pointerType:e.pointerType||""};
+  }else if(planMode==="rg1"){
+    planDrag={kind:"rg1Tap",x0:p.x,y0:p.y};
   }else if(planRouteMode&&stage.id==="planZoomStage"){
     planDrag={kind:"routeTap",x0:p.x,y0:p.y};
   }else if(closest(".planRectName")){
@@ -6377,7 +6492,12 @@ function planPointerUp(e,stageId){
   const stage=document.getElementById(stageId||"planStage");
   const p=stage?planCoords(e,stage):{x:planDrag.x0,y:planDrag.y0};
   const d=planDrag;planDrag=null;
-  if(d.kind==="scaleTap"){
+  if(d.kind==="rg1Tap"){
+    floorPlan.rg1={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
+    planMode="device";
+    planMsg="Rozdzielnica RG1 zaznaczona na rzucie "+planLabel(floorPlan)+". Długości kabli w podsumowaniu liczą się od tego miejsca.";
+    renderAll();
+  }else if(d.kind==="scaleTap"){
     if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=3)registerScalePoint(p,d.pointerType);
     else{
       planMsg="Skala: dotknij punktu na rzucie krótkim stuknięciem (bez przeciągania).";
@@ -6651,7 +6771,8 @@ function renderFloorPlan(){
    (floorPlan.image?'<img class="planbg" id="planBgImg" alt="">'+
       '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
      :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
-   rects+scaleSvg+planRouteSvg(routes)+markers+'</div>'+
+   rects+scaleSvg+planRouteSvg(routes)+markers+
+   (floorPlan.rg1?'<div class="planRg1" style="left:'+floorPlan.rg1.x+'%;top:'+floorPlan.rg1.y+'%" title="Rozdzielnica RG1">⚡ RG1</div>':"")+'</div>'+
    roomEditHtml(tags)+
    '<div class="planTools">'+
    // --- Grupa: Rzut ---
@@ -6706,6 +6827,8 @@ function renderFloorPlan(){
      (planMode==="scale"?'<button type="button" class="ghost half" onclick="cancelPlanScale()">Anuluj skalę</button>':"")+
      (floorPlan.scale?'<button type="button" class="ghost half" onclick="clearPlanScale()">Usuń skalę</button>':"")+
      '</div>':"")+
+   '<div class="planRow"><button type="button" class="planMode full'+(planMode==="rg1"?" on":"")+'" onclick="startPlaceRg1()">'+(floorPlan.rg1?"Przesuń rozdzielnicę RG1":"Wstaw rozdzielnicę RG1")+'</button></div>'+
+   (floorPlan.rg1?'<div class="planRow"><button type="button" class="ghost half" onclick="removeRg1()">Usuń RG1 z rzutu</button><span class="status">RG1 zaznaczona — kable liczą się od niej</span></div>':"")+
    '</section>'+
    '</div>'+
    zoomHtml;
