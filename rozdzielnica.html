@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v64</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v65</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v64</h1>
+<header><h1>Program do rozdzielnicy – v65</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1145,9 +1145,7 @@ const TYPES={
  przycisk:{label:"Przycisk dzwonkowy/tradycyjny", name:"Przycisk dzwonkowy", prefix:"Pd", central:"Przycisk dzwonkowy/tradycyjny", cable:"OWY 4x1mm²", kind:"lv"},
  zaluzja: {label:"Zacienianie", name:"Zacienianie", prefix:"Zac", central:"Zacienianie", cable:"YDYp 4x1,5mm²", kind:"motor"},
  internet:{label:"Internet", prefix:"Int", central:"Internet", cable:"Skrętka Cat.6", kind:"lv"},
- kamera:  {label:"Kamera", prefix:"Kam", central:"Kamera", cable:"Skrętka Cat.6", kind:"lv"},
- klima_kom:{label:"Komunikacja klimatyzacji", prefix:"KKa", central:"Komunikacja klimatyzacji", cable:"OWY 4x0,75mm²", kind:"lv"},
- pompa_kom:{label:"Komunikacja pompy ciepła", prefix:"KPa", central:"Komunikacja pompy ciepła", cable:"OWY 4x0,75mm²", kind:"lv"},
+ ku:      {label:"Komunikacja urządzenia", name:"Komunikacja urządzenia", prefix:"KU", central:"Komunikacja urządzenia", cable:"OWY 4x1mm²", kind:"lv"},
  mod:     {label:"Rekuperator/pompa ciepła (Magistrala Modbus)", name:"Rekuperator/pompa ciepła", prefix:"MOD", central:"Magistrala Modbus", cable:"Magistrala Modbus", kind:"lv"},
  zu:      {label:"Agregat klimatyzacji/pompa CO/pompa CYR/zasilanie rekuperator/pompa", name:"Zasilanie urządzenia", prefix:"ZU", central:"Zasilanie urządzenia", cable:"YDYp 3x1,5mm²", kind:"motor"},
  zawor:   {label:"Zawór wody", prefix:"ZW", central:"Zawór wody", cable:"OWY 4x0,75mm²", kind:"lvpower"},
@@ -1202,7 +1200,9 @@ const LV_SENSOR_TYPES=["okno","laser","kurtynowy","zalania","przycisk"];
 function isLvSensor(it){return !!it&&LV_SENSOR_TYPES.indexOf(it.type)>=0;}
 // v63: każdy czujnik niskonapięciowy domyślnie 12V (przetwornica DC/DC
 // albo zasilacz 12V), do zmiany na 24V z PS&B.
-function isFlood12(it){return isLvSensor(it)&&it.supplyVolt!=="24V";}
+function isPassiveLv(it){return !!it&&(it.type==="okno"||it.type==="przycisk")&&!it.customLv;}
+function isPoweredLv(it){return isLvSensor(it)&&!isPassiveLv(it)&&it.supplyVolt!=="brak";}
+function isFlood12(it){return isPoweredLv(it)&&it.supplyVolt!=="24V";}
 // v50: czujnik zalania 12V może być zasilany z własnego urządzenia
 // centralnego 230V z wyjściem 12V (np. dodatkowy zasilacz 12V w 0.0)
 // zamiast przetwornicy DC/DC z PS&B.
@@ -1321,7 +1321,8 @@ function allCables(){return CABLES.concat(customCables.filter(function(c){return
 function baseNameOf(type){const t=TYPES[type];return (t&&t.name)||(t?t.label:type);}
 function isOlox(it){return !!it&&it.type==="olox";}
 function isPureTree(it){return !!it&&TYPES[it.type].kind==="tree";} // touch/obecnosc/rozdzielacz_lox/rozdzielacz
-function isRack(it){return !!it&&(it.type==="internet"||it.type==="kamera");}
+function isRack(it){return !!it&&it.type==="internet";} // v65: kamera = internet (Int), Kam usunięte
+function isKu(it){return !!it&&it.type==="ku";}
 // Typy modułów Loxone układanych na szynach w sekcji 2 — z PRAWDZIWYMI wejściami/wyjściami
 // wg oficjalnych źródeł Loxone (sklep/datasheety, sprawdzone 2026-12-18):
 // Miniserver 100335: I1–I8, AI1–AI4, Q1–Q8 250VAC 10A (>5A przekaźnik sprzęgający), 1x Tree (50), Link do 30 Extensions
@@ -1576,7 +1577,7 @@ function incompleteReasons(c){
   if(prot==="nieprzypisane"||/nieprzypisane|nieprzypisana/.test(prot))out.push("zabezpieczenie");
   if(!noRcd(it)&&rcdOf(it)==="")out.push("różnicówka");
   if(phaseConflict(prot,rcdOf(it)))out.push("fazy 3P/1-fazowa");
-  if(!it.centralEntry&&!isAir(it)&&!isRack(it)&&!isGd(it)){
+  if(!it.centralEntry&&!isAir(it)&&!isRack(it)&&!isKu(it)&&!isGd(it)){
     if(!it.mod)out.push("moduł");
     else if(/uzupełnij wyjście|wybierz wyjście/.test(ctrlLabel(it)))out.push("wyjście");
   }
@@ -1670,6 +1671,7 @@ function roomNumber(i){
   return r.floor+"."+n;
 }
 function prefixOf(it){
+  if(it.customLv)return (it.customPrefix||"Cz").trim()||"Cz";
   if(it.type==="wlasne")return (it.customPrefix||"X").trim()||"X";
   if(it.type==="lampa"&&(it.volt==="24V"||it.volt==="12V"||it.volt==="48V"))return "Ol";
   if(it.type==="gniazdo"&&it.controlled==="tak")return "GDs"; // gniazda sterowane
@@ -1749,7 +1751,7 @@ function psuEligible(it){
   // sterowanie drzwi inne niż 24V oraz obwody 230V/400V.
   if(!it||isRack(it)||isAirWireless(it)||isAir230(it))return false;
   if(isAir24(it))return true; // Air zasilane kablem 24V z PS&B
-  if(isLvSensor(it))return true; // v63: zasilanie 12V/24V jak inne czujniki
+  if(isLvSensor(it))return isPoweredLv(it); // v65: KT/Pd styk bezpotencjałowy, bez zasilania
   if(it.type==="drzwi")return it.snVolt==="24V";
   if(isPureTree(it)||isOlox(it))return true;
   if(it.type==="audio_zasilanie")return true;
@@ -1982,6 +1984,8 @@ function suggestedProtection(it){
 }
 // Zabezpieczenie przypisuje Piotrek dopiero w dolnej tabeli; brak wyboru = nieprzypisane
 function protOf(it){
+  if(isRack(it)||isKu(it))return "nie dotyczy";
+  if(isPassiveLv(it))return "nie dotyczy (styk bezpotencjałowy)";
   if(isAirWireless(it))return "— bez zabezpieczenia (Air)";
   if(isAir24(it))return psuProtectionOf(it);
   if(isLedLv(it)||psbProt(it))return psuProtectionOf(it);
@@ -2121,7 +2125,7 @@ function moduleCompatible(it,m){
   if(isDaliType(t))return kind==="lamp";
   if(t==="DMX Extension")return kind==="lamp"||isLedLv(it);
   if(t==="Modbus Extension"||t==="RS485 Extension"||t==="RS232 Extension")
-    return it.type==="mod"||it.type==="klima_kom"||it.type==="pompa_kom"||it.type==="wlasne";
+    return it.type==="mod"||it.type==="wlasne";
   if(t==="1-Wire Extension"||t==="EnOcean Extension"||t==="M-Bus Extension"||t==="KNX Extension"||t==="Internorm Extension"||t==="Schüco Extension")
     return it.type==="wlasne";
   if(t==="AO Extension")return it.type==="zawor"||it.type==="mod"||it.type==="wlasne";
@@ -2156,7 +2160,8 @@ function suggestedModuleType(it){
   if(v==="DALI")return "DALI Extension (10 albo 64 urządzenia)";
   if(it.type==="lampa")return it.dim==="tak"?"Dimmer Extension":"Relay Extension";
   if(it.type==="zaluzja")return "Nano 2 Relay Tree (Nano 1, Nano 2… w tabeli, bez dodawania na szynę) albo Relay Extension";
-  if(it.type==="mod"||it.type==="klima_kom"||it.type==="pompa_kom")return "Modbus Extension / RS485 Extension (zależnie od interfejsu urządzenia)";
+  if(it.type==="ku")return "bez modułu — kabel do urządzenia ZU";
+  if(it.type==="mod")return "Modbus Extension / RS485 Extension (zależnie od interfejsu urządzenia)";
   if(it.type==="audio")return "Audioserver";
   if(it.type==="audio_zasilanie")return "Power Supply & Backup";
   if(it.type==="gniazdo"||it.type==="gniazdo_sterowane")return (it.controlled==="tak"||it.type==="gniazdo_sterowane")?"Relay Extension":"brak / niesterowane";
@@ -2812,6 +2817,7 @@ function defaultSourceOf(i,j,n){
     return "RG1";
   }
   if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // pozostałe Tree
+  if(isKu(it))return it.kuZu||"RG1";
   if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
   if(it.gdGroup&&n===1){ // wypust do następnego pomieszczenia: źródło z poprzedniego GD/GDs
     // Kolejność łańcucha = kolejność dodawania (gdSeq), NIE numery
@@ -2944,6 +2950,8 @@ function cableCheck(it){
 }
 // Inicjalizacja wyborów propozycją; po ręcznym wyborze program ich nie rusza
 function ensureChoices(it){
+  if(it.type==="kamera"){it.type="internet";it.name="Internet";} // v65: Kam -> Int
+  if(it.type==="klima_kom"||it.type==="pompa_kom"){it.type="ku";it.name="Komunikacja urządzenia";} // v65: KKa/KPa -> KU
   // Starsze projekty miały nazwę „Cat.6” — pokaż ją pod nową, pełną nazwą z listy.
   ["cable","cableTree","cablePower"].forEach(function(f){if(it[f]==="Cat.6")it[f]="Skrętka Cat.6";});
   if(it.detail===undefined)it.detail=""; // doprecyzowanie nazwy, np. „przy kominku”
@@ -2976,7 +2984,7 @@ function ensureChoices(it){
   }
   if(isSocket(it)){if(it.volt!=="400V"){it.volt="230V";delete it.power;}if(it.controlled===undefined)it.controlled=it.type==="gniazdo_sterowane"?"tak":"nie";if(isForceSocket(it)&&it.type==="gniazdo")it.controlled="nie";if(it.type==="gniazdo_sterowane")it.controlled="tak";} // GD/GDs 230V bez mocy; siła 400V z wpisanym obciążeniem
   if(it.type==="drzwi"&&!it.snVolt)it.snVolt="beznapięciowy"; // 12V / 24V / sygnał beznapięciowy
-  if(isRack(it)){it.mod="brak";it.modOut="";it.rcd="brak";} // Int/Kam: źródło Rack 1
+  if(isRack(it)||isKu(it)){it.mod="brak";it.modOut="";it.rcd="brak";delete it.prot;delete it.protCustom;} // Int: Rack 1; KU: kabel do ZU
   if(it.cable===undefined)it.cable=suggestedCable(it);
   if(it.mod===undefined)it.mod=""; // nowe urządzenie startuje nieprzypisane; moduł wybierasz w dolnej tabeli
   if(isTreeDevice(it)&&!it.treeBus)it.treeBus=1;
@@ -3024,7 +3032,7 @@ function descOf(it){
     bits.push(isAirWireless(it)?"Air, bez kabla":("Air, zasilanie kablem "+(isAir230(it)?"230V":"24V")));
   }else if(isLvSensor(it)){
     const fc=floodCentral(it);
-    bits.push(fc?("zasilanie 12V z "+fc.name+" (0.0)"):isFlood12(it)?"zasilanie 12V przez przetwornicę DC/DC 24→12V":"zasilanie 24V");
+    bits.push(isPassiveLv(it)?"styk bezpotencjałowy, bez zasilania":fc?("zasilanie 12V z "+fc.name+" (0.0)"):isFlood12(it)?"zasilanie 12V przez przetwornicę DC/DC 24→12V":"zasilanie 24V");
   }else if(it.type==="obecnosc"){
     bits.push(isCobDi(it)?"wejście cyfrowe DI":"Tree");
   }else if(it.type==="drzwi"){
@@ -3085,8 +3093,8 @@ const TYPE_GROUPS=[
  {label:"Kontaktrony",types:["okno"]},
  {label:"Przyciski",types:["przycisk"]},
  {label:"Rozdzielacze / głowice Tree",types:["rozdzielacz_lox","rozdzielacz"]},
- {label:"Internet i kamery",types:["internet","kamera"]},
- {label:"Sterowanie i komunikacja",types:["drzwi","zawor","klima_kom","pompa_kom","mod"]},
+ {label:"Internet",types:["internet"]},
+ {label:"Sterowanie i komunikacja",types:["drzwi","zawor","ku","mod"]},
  {label:"Zasilania i audio",types:["zu","audio","audio_zasilanie"]},
  {label:"Urządzenia Air",types:["air"]},
  {label:"Inne",types:["wlasne"]}
@@ -3922,6 +3930,7 @@ function defaultItem(type){
   if(type==="olox")applyOloxModel(it,OLOX_CATALOG[0].id);
   if(TYPES[type].kind==="power"){it.volt="230V";if(!isSocket(it))it.power=500;it.controlled=type==="gniazdo_sterowane"?"tak":"nie";}
   if(TYPES[type].kind==="motor"){it.volt="230V";it.power=200;}
+  if(type==="zu"){it.prot="B16";it.protManual=true;}
   if(type==="zawor"){it.volt="24V";it.power=10;}
   if(type==="drzwi")it.snVolt="beznapięciowy";
   if(type==="wlasne")it.customPrefix="X";
@@ -3961,6 +3970,7 @@ function voltNum(it){
 function draftAmps(it){return totalPower(it)/voltNum(it);}
 function setDraft(k,v){
   const it=editing.draft; it[k]=v;
+  if(k==="lvName"){it.name=v||"Czujnik niskonapięciowy";}
   if(k==="airDevice"){it.name=airDeviceName(v);}
   if(k==="airPower"||k==="airVolt"){
     if(it.airPower==="kabel"&&(!it.cable||it.cable==="— Air (bez kabla)"||!it.cableManual))
@@ -3998,6 +4008,14 @@ function setDraft(k,v){
   // Uwaga: edycja w oknie NIE rusza przypisań z dolnej tabeli (moduł/wyjście, zabezpieczenie, różnicówka)
   ensureChoices(it);
   renderModal();
+}
+function setDraftZuProt(v){const it=editing.draft;it.prot=v;it.protManual=true;renderModal();}
+function setDraftLvType(v){
+  const it=editing.draft;
+  if(v==="__nowy"){it.customLv=true;if(!it.customPrefix)it.customPrefix="Cz";
+    if(!it.lvName)it.lvName="";it.name=it.lvName||"Czujnik niskonapięciowy";}
+  else{delete it.customLv;setDraft("type",v);return;}
+  ensureChoices(it);renderModal();
 }
 function setDraftChoice(k,v){
   const it=editing.draft; it[k]=v;
@@ -4224,7 +4242,12 @@ function renderModal(){
       <option value="beznapięciowy" ${it.snVolt==="beznapięciowy"?"selected":""}>sygnał beznapięciowy</option></select></label>
     <div class="small">SN podpinasz w dolnej tabeli pod wolne wyjście przekaźnikowe Q (Relay Extension / Miniserver / Compact / Nano 1, 2…), bez zabezpieczenia i różnicówki.</div>`;
   }
-  if(isRack(it))params+=`<div class="small">Źródło: <b>Rack 1</b> — bez modułu, zabezpieczenia i różnicówki.</div>`;
+  if(it.type==="zu")params+=`<label>Zabezpieczenie <select onchange="setDraftZuProt(this.value)">${["B6","B10","B13","B16","B20","B25","B32","C6","C10","C13","C16","C20","C25","C32","B16 3P","B20 3P","B25 3P","B32 3P","C16 3P","C20 3P","C25 3P","C32 3P"].map(v=>`<option value="${v}" ${it.prot===v?"selected":""}>${v}</option>`).join("")}</select></label>
+    <label>Napięcie <select onchange="setDraft('volt',this.value)"><option value="230V" ${it.volt!=="400V"?"selected":""}>230V</option><option value="400V" ${it.volt==="400V"?"selected":""}>400V (siła)</option></select></label>
+    <div class="small">ZU: każde urządzenie ma <b>własne zasilanie i zabezpieczenie</b> wybierane tutaj przy dodawaniu, zawsze z <b>RG1</b>. Kabel i opis ustawiasz w tym oknie; różnicówkę w tabeli.</div>`;
+  if(isRack(it))params+=`<div class="small">Źródło: <b>Rack 1</b> — tylko kabel A→B, bez zasilania, modułu, zabezpieczenia i różnicówki. Kamera to też Int.</div>`;
+  if(isKu(it))params+=`<label>Urządzenie ZU <select onchange="setDraft('kuZu',this.value)"><option value="" ${!it.kuZu?"selected":""}>— wybierz ZU —</option>${(()=>{const tags=computeTags();const out=[];rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{if(x.type==="zu")out.push(tags.get(ri+":"+jj)+" "+(x.name||"")); }));return out.map(v=>`<option value="${esc(v)}" ${it.kuZu===v?"selected":""}>${esc(v)}</option>`).join("");})()}</select></label>
+    <div class="small">Komunikacja urządzenia: tylko kabel do wybranego <b>ZU</b> — bez zabezpieczeń, zasilania i odnóg.</div>`;
   if(isAir(it))params+=`<label>Urządzenie Air Loxone <select onchange="setDraft('airDevice',this.value)">${AIR_DEVICE_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.devices.map(d=>`<option value="${d[0]}" ${it.airDevice===d[0]?"selected":""}>${esc(d[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
     <label>Zasilanie <select onchange="setDraft('airPower',this.value)"><option value="bateria" ${it.airPower!=="kabel"?"selected":""}>bateria / bez kabla</option><option value="kabel" ${it.airPower==="kabel"?"selected":""}>kablem</option></select></label>
     ${isAirCable(it)?`<label>Napięcie zasilania kabla <select onchange="setDraft('airVolt',this.value)"><option value="24V" ${it.airVolt!=="230V"?"selected":""}>24V z PS&B</option><option value="230V" ${it.airVolt==="230V"?"selected":""}>230V</option></select></label>`:""}
@@ -4233,10 +4256,13 @@ function renderModal(){
       :isAir24(it)
       ?"Urządzenie <b>Air zasilane kablem 24V</b> (np. Touch Pure Air) — pojawia się w liście okablowania z kablem i źródłem RG1; wyjście PS&B wybierzesz w dolnej tabeli, zabezpieczenie to bezpiecznik tego wyjścia."
       :"Urządzenie <b>Air zasilane kablem 230V</b> — pojawia się w liście okablowania z kablem i źródłem RG1; zabezpieczenie i różnicówkę wybierzesz w dolnej tabeli jak dla zwykłego obwodu."}</div>`;
-  if(isLvSensor(it))params+=`<label>Typ czujnika <select onchange="setDraft('type',this.value)">${LV_SENSOR_TYPES.map(k=>`<option value="${k}" ${it.type===k?"selected":""}>${TYPES[k].label} (${TYPES[k].prefix})</option>`).join("")}</select></label>
-    <label>Zasilanie <select onchange="setDraft('supplyVolt',this.value)"><option value="12V" ${it.supplyVolt!=="24V"?"selected":""}>12V</option><option value="24V" ${it.supplyVolt==="24V"?"selected":""}>24V — bezpośrednio z PS&B</option></select></label>
-    ${it.supplyVolt!=="24V"?`<label>Źródło 12V <select onchange="setDraft('supplyCentralId',this.value)"><option value="" ${!it.supplyCentralId?"selected":""}>przetwornica DC/DC 24→12V z PS&B</option>${supply12Options().map(d=>`<option value="${esc(d.id)}" ${it.supplyCentralId===d.id?"selected":""}>${esc(d.name)} — zasilacz 12V</option>`).join("")}</select></label>`:""}
-    <div class="small">Czujnik niskonapięciowy: oznaczenie wg typu (KT/CLa/Ckt/Czzl/Pd), kabel domyślnie <b>OWY 4×1 mm²</b>. Przy 12V domyślnie <b>przetwornica DC/DC 24→12V</b> z PS&B (wyjście 7), albo własny zasilacz 12V, jeśli utworzony. Wejście cyfrowe przypiszesz w dolnej tabeli (DI Extension / Miniserver / Compact / Dimmer).</div>`;
+  if(isLvSensor(it))params+=`<label>Typ czujnika <select onchange="setDraftLvType(this.value)">${LV_SENSOR_TYPES.map(k=>`<option value="${k}" ${!it.customLv&&it.type===k?"selected":""}>${TYPES[k].label} (${TYPES[k].prefix})</option>`).join("")}<option value="__nowy" ${it.customLv?"selected":""}>nowy…</option></select></label>
+    ${it.customLv?`<label>Nazwa typu <input value="${esc(it.lvName||"")}" placeholder="np. Czujnik dymu" onchange="setDraft('lvName',this.value)"></label>
+    <label>Oznaczenie <input value="${esc(it.customPrefix||"Cz")}" onchange="setDraft('customPrefix',this.value)"></label>`:""}
+    ${isPassiveLv(it)?`<div class="small"><b>Bez zasilania</b> — styk bezpotencjałowy, źródło <b>RG1</b>, wejście cyfrowe DI Extension / Miniservera przypisuje się samo (zmienisz w tabeli).</div>`
+    :`<label>Zasilanie <select onchange="setDraft('supplyVolt',this.value)"><option value="12V" ${it.supplyVolt!=="24V"&&it.supplyVolt!=="brak"?"selected":""}>12V</option><option value="24V" ${it.supplyVolt==="24V"?"selected":""}>24V — bezpośrednio z PS&B</option>${it.customLv?`<option value="brak" ${it.supplyVolt==="brak"?"selected":""}>bez zasilania</option>`:""}</select></label>
+    ${it.supplyVolt!=="24V"&&it.supplyVolt!=="brak"?`<label>Źródło 12V <select onchange="setDraft('supplyCentralId',this.value)"><option value="" ${!it.supplyCentralId?"selected":""}>przetwornica DC/DC 24→12V z PS&B</option>${supply12Options().map(d=>`<option value="${esc(d.id)}" ${it.supplyCentralId===d.id?"selected":""}>${esc(d.name)} — zasilacz 12V</option>`).join("")}</select></label>`:""}
+    <div class="small">Kabel domyślnie <b>OWY 4×1 mm²</b>. Wejście cyfrowe DI przypisuje się samo (zmienisz w tabeli).</div>`}`;
   if(it.type==="obecnosc")params+=`<label>Podłączenie <select onchange="setDraft('connMode',this.value)"><option value="tree" ${it.connMode!=="di"?"selected":""}>magistrala Tree</option><option value="di" ${it.connMode==="di"?"selected":""}>wejście cyfrowe DI</option></select></label>
     <div class="small">${isCobDi(it)
       ?"Czujnik obecności pod <b>wejście cyfrowe</b> — w dolnej tabeli wybierzesz DI Extension / Miniserver / Compact / Dimmer i konkretne wejście I; nie liczy się do magistrali Tree."
@@ -4260,9 +4286,9 @@ function renderModal(){
       +(it.cable!=="__custom"&&it.cable!==sugC?`<div class="small">propozycja kabla: ${esc(sugC)}</div>`:"");
   document.getElementById('modalBody').innerHTML=`
   <div class="fsec"><h3>Co to jest</h3><div class="fgrid">
-    <label>Typ urządzenia <select onchange="setDraft('type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${it.type===k?"selected":""}>${TYPES[k].label} (${TYPES[k].prefix})</option>`).join("")}</select></label>
-    <label>Nazwa (ustawia się sama z typu) <input value="${esc(it.name||"")}" onchange="setDraft('name',this.value)"></label>
-    <label>Doprecyzowanie (opcjonalnie) <input value="${esc(it.detail||"")}" placeholder="np. przy kominku" onchange="setDraft('detail',this.value)"></label>
+    ${(isLvSensor(it)||isKu(it))?"":`<label>Typ urządzenia <select onchange="setDraft('type',this.value)">${Object.keys(TYPES).map(k=>`<option value="${k}" ${it.type===k?"selected":""}>${TYPES[k].label} (${TYPES[k].prefix})</option>`).join("")}</select></label>`}
+    <label>Nazwa${(isLvSensor(it)||isKu(it))?"":" (ustawia się sama z typu)"} <input value="${esc(it.name||"")}" onchange="setDraft('name',this.value)"></label>
+    ${(isLvSensor(it)||isKu(it))?"":`<label>Doprecyzowanie (opcjonalnie) <input value="${esc(it.detail||"")}" placeholder="np. przy kominku" onchange="setDraft('detail',this.value)"></label>`}
     ${it.type==="wlasne"?`<label>Własne oznaczenie <input value="${esc(it.customPrefix||"X")}" onchange="setDraft('customPrefix',this.value)"></label>`:""}
     <label>Pomieszczenie <select onchange="editing.room=+this.value">${rooms.map((r,k)=>`<option value="${k}" ${editing.room===k?"selected":""}>${esc(r.name)} ${roomNumber(k)}</option>`).join("")}</select></label>
     ${(isPureTree(it)||isAir(it)||isLvSensor(it))
@@ -4865,7 +4891,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v64</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v65</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -5205,7 +5231,7 @@ const PLAN_TYPE_GROUPS=[
  {label:"Touch i czujniki",types:["touch","obecnosc","czujnik_nn"]},
  {label:"Oświetlenie",types:["lampa","led","olox"]},
  {label:"Gniazda i zacienianie",types:["gniazdo","gniazdo_sterowane","zaluzja"]},
- {label:"Internet i komunikacja",types:["internet","kamera","klima_kom","pompa_kom","mod"]},
+ {label:"Internet i komunikacja",types:["internet","ku","mod"]},
  {label:"Zasilania i sterowanie",types:["zu","zawor","drzwi"]},
  {label:"Rozdzielacze",types:["rozdzielacz_lox","rozdzielacz"]},
  {label:"Audio",types:["audio","audio_zasilanie"]},
@@ -5216,8 +5242,7 @@ const PLAN_SHORT={touch:"Touch",obecnosc:"Czujnik obecności",czujnik_nn:"Czujni
   kurtynowy:"Czujnik kurtynowy",zalania:"Czujnik zalania",okno:"Kontaktron",
   przycisk:"Przycisk",lampa:"Oświetlenie 230V",led:"Oświetlenie LED",olox:"Oświetlenie Loxone",
   gniazdo:"Gniazdo zasilające",gniazdo_sterowane:"Gniazdo sterowane",zaluzja:"Zacienianie",
-  internet:"Internet",kamera:"Kamera",klima_kom:"Komunikacja klimatyzacji",
-  pompa_kom:"Komunikacja pompy ciepła",mod:"Rekuperator / pompa ciepła (Modbus)",
+  internet:"Internet",ku:"Komunikacja urządzenia",mod:"Rekuperator / pompa ciepła (Modbus)",
   zu:"Zasilanie urządzenia",zawor:"Zawór wody",drzwi:"Sterowanie drzwi",
   rozdzielacz_lox:"Rozdzielacz podłogówki",rozdzielacz:"Rozdzielacz",
   audio:"Głośnik",audio_zasilanie:"Zasilanie master audio",wlasne:"Własne urządzenie",
@@ -6784,10 +6809,30 @@ function v54AutoOlCable(){
       isWwLed(it)?"OWY 3x1,5mm²":"OWY 2x1,5mm²");
   }));
 }
+function v65AutoDi(){
+  // v65: czujniki NN same pod wejście cyfrowe DI Extension / Miniservera
+  // (kolejne wolne I, bez dubli); ręczny wybór zostaje.
+  const hosts=modules.filter(m=>["DI Extension","Miniserver","Miniserver Compact","Dimmer Extension","Extension"].indexOf(m.type)>=0)
+    .sort((a,b)=>(a.type==="DI Extension"?0:1)-(b.type==="DI Extension"?0:1));
+  if(!hosts.length)return;
+  const taken=new Set();
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(it.mod&&it.modOut&&/^I\d+$/i.test(it.modOut))taken.add(it.mod+"|"+it.modOut.toUpperCase());}));
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(!(isLvSensor(it)||isCobDi(it))||it.modManual)return;
+    if(it.mod&&it.mod!=="brak"&&it.modOut)return;
+    for(const h of hosts){
+      const ins=(allowedTerminals(it,h)||[]).filter(t=>/^I\d+$/i.test(t.id));
+      const free=ins.find(t=>!taken.has(h.id+"|"+t.id.toUpperCase()));
+      if(free){it.mod=h.id;it.modOut=free.id;it.modAutoDi=true;
+        taken.add(h.id+"|"+free.id.toUpperCase());break;}
+    }
+  }));
+}
 function autoSchemeV54(){
   rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
   v58AutoCentralAndForce();
-  v54AutoOlCable();v61AutoZacNano();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();v61AutoZacProt();v62RenumberZ();
+  v54AutoOlCable();v61AutoZacNano();v54AutoPsu();v54AutoTree();v65AutoDi();v54AutoOs();v59AutoSockets();v61AutoZacProt();v62RenumberZ();
 }
 
 // ===== v61: Zac — zacienianie (Piotrek 2026-12-20 22:22) =====
