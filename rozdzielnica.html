@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v61</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v62</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v61</h1>
+<header><h1>Program do rozdzielnicy – v62</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1137,8 +1137,8 @@ const TYPES={
  gniazdo: {label:"GND Zasilające (gniazda/zasilanie)", name:"Gniazdo zasilające", prefix:"GD", central:"GND Zasilające", cable:"YDYp 3x2,5mm²", kind:"power"},
  gniazdo_sterowane:{label:"GND sterowane (gniazda sterowane)", name:"Gniazdo sterowane", prefix:"GDs", central:"GND sterowane", cable:"YDYp 3x2,5mm²", kind:"power"},
  okno:    {label:"Kontaktron", prefix:"KT", central:"Kontaktron", cable:"OWY 4x0,75mm²", kind:"lv"},
- touch:   {label:"Touch Tree/Touch Pure CO2/NFC", name:"Touch Tree", prefix:"TLox", central:"Touch Loxone", cable:"Magistrala Tree", kind:"tree"},
- obecnosc:{label:"Podtynkowy czujnik obecności", name:"Czujnik obecności", prefix:"Cob", central:"Czujnik obecności", cable:"Magistrala Tree", kind:"tree"},
+ touch:   {label:"Touch Tree/Touch Pure CO2/NFC", name:"Touch Tree", prefix:"TLox", central:"Touch Loxone", cable:"Skrętka Cat.6", kind:"tree"},
+ obecnosc:{label:"Podtynkowy czujnik obecności", name:"Czujnik obecności", prefix:"Cob", central:"Czujnik obecności", cable:"Skrętka Cat.6", kind:"tree"},
  laser:   {label:"Czujnik laserowy", prefix:"CLa", central:"Czujnik laserowy", cable:"OWY 4x0,75mm²", kind:"lv"},
  kurtynowy:{label:"Czujnik kurtynowy", prefix:"Ckt", central:"Czujnik kurtynowy", cable:"OWY 4x0,75mm²", kind:"lv"},
  zalania: {label:"Czujnik zalania (wd1000)", prefix:"Czzl", central:"Czujnik zalania", cable:"OWY 4x0,75mm²", kind:"lv"},
@@ -2791,7 +2791,20 @@ function defaultSourceOf(i,j,n){
   const treeSrc=it.mod&&it.mod!=="brak"?(it.mod+" magistrala "+treeBusOf(it))
     :"magistrala Tree (moduł nieprzypisany)";
   if(isAirWireless(it))return "Air — bez kabla";
-  if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // Touch/Cob Tree itd.
+  if(it.type==="touch"||it.type==="obecnosc"){
+    // v62 (Piotrek 22:34): przejście magistrali przez pomieszczenia —
+    // pierwsze urządzenie z RG1, kolejne po kolei z poprzedniego
+    // (treeGroup/treeSeq = kolejność dodawania), nie sama magistrala.
+    if(it.treeGroup&&it.treeSeq!=null){
+      const tags=computeTags();let best=null;
+      rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{
+        if(x.treeGroup!==it.treeGroup||x.treeSeq==null||x.treeSeq>=it.treeSeq)return;
+        if(!best||x.treeSeq>best.seq)best={seq:x.treeSeq,tag:tags.get(ri+":"+jj)};}));
+      if(best)return best.tag;
+    }
+    return "RG1";
+  }
+  if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // pozostałe Tree
   if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
   if(it.gdGroup&&n===1){ // wypust do następnego pomieszczenia: źródło z poprzedniego GD/GDs
     // Kolejność łańcucha = kolejność dodawania (gdSeq), NIE numery
@@ -2873,7 +2886,7 @@ function suggestedCable(it){
 }
 function cableOf(it){
   if(isAirWireless(it))return "— Air (bez kabla)";
-  if(it.type==="obecnosc"&&!isCobDi(it))return "Magistrala Tree";
+  if(it.type==="obecnosc"&&!isCobDi(it))return "Skrętka Cat.6"; // v62: Cob Tree na skrętce Cat.6
   if(isOloxTree(it))return "Tree: "+cableTreeOf(it)+" + zasilanie 24V: "+cablePowerOf(it);
   if(isOloxPwm(it))return "zasilanie 24V (dimmer): "+cablePowerOf(it);
   if(it.cable==="__custom")return (it.cableCustom||"").trim()||"—";
@@ -2941,6 +2954,9 @@ function ensureChoices(it){
     if(!it.airDevice)it.airDevice="kontaktron";
     if(!it.name||it.name==="Urządzenie Air")it.name=airDeviceName(it.airDevice);}
   if(it.type==="zalania"&&!it.supplyVolt)it.supplyVolt="12V"; // wd1000: 12V przez przetwornicę, nie automatyczne 24V
+  if((it.type==="touch"||(it.type==="obecnosc"&&it.connMode!=="di"))&&
+     !it.cableManual&&(!it.cable||it.cable==="Magistrala Tree"))
+    it.cable="Skrętka Cat.6"; // v62: TLox/Cob na skrętce Cat.6
   if(it.type==="obecnosc"){
     if(!it.connMode)it.connMode="tree"; // stare projekty: Cob na Tree
     if(isCobDi(it)&&(!it.cable||it.cable==="Magistrala Tree"))it.cable="OWY 4x0,75mm²";
@@ -3663,7 +3679,7 @@ function calc(){
     for(let n=1;n<=rowCount;n++){
       outlets++;
       const twoCables=(isOloxTree(it)&&cableTreeOf(it)!=="Magistrala Tree")||
-        (isPureTree(it)&&cableOf(it)!=="Magistrala Tree");
+        (isPureTree(it)&&it.type!=="touch"&&it.type!=="obecnosc"&&cableOf(it)!=="Magistrala Tree");
       if(twoCables){rows.push({c:c,n:n,cableKind:"zasilanie"});rows.push({c:c,n:n,cableKind:"magistrala"});}
       else rows.push({c:c,n:n});
     }
@@ -3990,7 +4006,7 @@ function draftOutlet(d){
 // (Nano 2, Nano 3… / RGBW 2…) z tą samą magistralą i zasilaniem.
 function circuitCopy(it,taken){
   const c=JSON.parse(JSON.stringify(it));
-  delete c.gdGroup;delete c.gdSeq; // kopia obwodu = osobny obwód, własne zabezpieczenie
+  delete c.gdGroup;delete c.gdSeq;delete c.treeGroup;delete c.treeSeq; // kopia obwodu = osobny obwód, własne zabezpieczenie
   if(isNanoId(c.mod)){
     let n=1;while(taken.nano.has(n))n++;taken.nano.add(n);c.mod=nanoId(n);
   }else if(isRgbwId(c.mod)){
@@ -4050,7 +4066,7 @@ function saveModal(){
     rooms[target].items.push(it);
     clones.forEach(function(c){rooms[target].items.push(c);});
   }
-  const jumpRoom=(editing.jumpRoom!=null&&isSocket(it))?editing.jumpRoom:null;
+  const jumpRoom=(editing.jumpRoom!=null&&(isSocket(it)||it.type==="touch"||it.type==="obecnosc"))?editing.jumpRoom:null;
   closeModal();
   renderAll();
   if(jumpRoom!=null&&rooms[jumpRoom]){
@@ -4058,13 +4074,23 @@ function saveModal(){
     // TYM SAMYM zabezpieczeniu co obwód źródłowy (Piotrek 22:05), nie osobne
     // B16. Powiązanie gdGroup — automat przypisuje grupę jednym B16.
     // Od razu otwarte okno nowego pomieszczenia (zwiększysz tam wypusty).
-    if(!isForceSocket(it)&&!it.gdGroup)
+    if(isSocket(it)&&!isForceSocket(it)&&!it.gdGroup)
       it.gdGroup="gd"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
     if(it.gdGroup&&it.gdSeq==null)it.gdSeq=0; // pierwsze gniazdo łańcucha
     const clone=JSON.parse(JSON.stringify(it));
     clone.count=1;
     delete clone.sourceByOutlet; // źródło liczy automat łańcucha
-    if(it.gdGroup){let mx=it.gdSeq||0;
+    if(it.type==="touch"||it.type==="obecnosc"){
+      // v62: łańcuch magistrali TLox/Cob przez pomieszczenia
+      if(!it.treeGroup)it.treeGroup="tr"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+      if(it.treeSeq==null)it.treeSeq=0; // pierwsze urządzenie z RG1
+      let mx=it.treeSeq||0;
+      rooms.forEach(r=>r.items.forEach(x=>{
+        if(x.treeGroup===it.treeGroup&&x.treeSeq!=null)mx=Math.max(mx,x.treeSeq);}));
+      clone.treeGroup=it.treeGroup;clone.treeSeq=mx+1;
+      delete clone.treeManual;delete clone.psuManual; // magistrala wg pięter, zasilanie wyjście 2
+      delete clone.gdGroup;delete clone.gdSeq;
+    }else if(it.gdGroup){let mx=it.gdSeq||0;
       rooms.forEach(r=>r.items.forEach(x=>{
         if(x.gdGroup===it.gdGroup&&x.gdSeq!=null)mx=Math.max(mx,x.gdSeq);}));
       clone.gdSeq=mx+1;}
@@ -4216,7 +4242,9 @@ function renderModal(){
     ${(isPureTree(it)||isAir(it))
       ? `<div class="small">Urządzenie ${isAir(it)?"Air":"Tree"} dodaje się <b>każde osobno</b> (bez liczby wypustów) — kolejne dostanie następne oznaczenie, np. ${isAir(it)?"Air 1.1.1, Air 1.1.2":"TLox 2.1.1, TLox 2.1.2"}.</div>
     <div><button class="ghost" onclick="draftOutlet(1)">+ taka sama (nowe urządzenie po zapisaniu${editing.clones?": +"+editing.clones:""})</button>
-    ${editing.clones?`<button class="ghost" onclick="draftOutlet(-1)">− cofnij dodatkową</button>`:""}</div>`
+    ${editing.clones?`<button class="ghost" onclick="draftOutlet(-1)">− cofnij dodatkową</button>`:""}</div>
+    ${(it.type==="touch"||it.type==="obecnosc")&&rooms.length>1?`<div><label>Wypust do kolejnego pomieszczenia (magistrala dalej) <select id="nextRoomSel">${rooms.map((r,k)=>k===editing.room?"":`<option value="${k}">${esc(r.name)} ${roomNumber(k)}</option>`).join("")}</select></label>
+    <button type="button" class="ghost" onclick="addOutletNextRoom()">Dodaj wypust tam i przejdź</button></div>`:""}`
       : `<label>${isOlox(it)?"Liczba lamp":"Liczba wypustów (grupa = jeden obwód)"} <input type="number" min="1" value="${count}" onchange="setDraft('count',Math.max(1,+this.value||1))"></label>
     <div><button class="ghost" onclick="draftOutlet(1)">+ taka sama / ${isOlox(it)?"kolejna lampa":"kolejny wypust"} (${count})</button>
     ${count>1?`<button class="ghost" onclick="draftOutlet(-1)">− ${isOlox(it)?"lampa":"wypust"}</button>`:""}</div>
@@ -4811,7 +4839,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v61</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v62</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6723,7 +6751,7 @@ function v54AutoOlCable(){
 function autoSchemeV54(){
   rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
   v58AutoCentralAndForce();
-  v54AutoOlCable();v61AutoZacNano();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();v61AutoZacProt();
+  v54AutoOlCable();v61AutoZacNano();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();v61AutoZacProt();v62RenumberZ();
 }
 
 // ===== v61: Zac — zacienianie (Piotrek 2026-12-20 22:22) =====
@@ -6810,6 +6838,58 @@ function v61AutoZacProt(){
   });
   while(idx<pool.length){const x=pool[idx++];
     x.it.prot="C10";delete x.it.protCustom;}
+}
+
+// ===== v62: numeracja Z chronologiczna bez luk (Piotrek 22:29) =====
+// Automatyczne grupy zabezpieczeń dostają w obrębie różnicówki kolejne
+// numery Z1, Z2… w kolejności występowania w tabeli — bez luk typu R4Z10
+// przy dwóch zabezpieczeniach. Ręczny numer Z (zManual bez zAuto) zostaje
+// i zajmuje swój numer.
+function v62RenumberZ(){
+  const entries=[];
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    if(isCentral(it)||isLedLv(it)||isAirWireless(it)||isAir24(it))return;
+    if(protOf(it)==="nieprzypisane")return;
+    const rid=rcdOf(it);if(!rid||rid==="brak"||rid.indexOf("R")!==0)return;
+    entries.push({it:it,rid:rid,prot:protOf(it)});
+  }));
+  centralEntries().forEach(e=>{
+    if(!e.it.centralPsu)return;
+    if(protOf(e.it)==="nieprzypisane")return;
+    const rid=rcdOf(e.it);if(!rid||rid==="brak"||rid.indexOf("R")!==0)return;
+    entries.push({it:e.it,rid:rid,prot:protOf(e.it)});
+  });
+  const groups=[],byKey=new Map();
+  entries.forEach(e=>{
+    const manual=e.it.zManual&&!e.it.zAuto&&e.it.z!=null&&e.it.z!=="";
+    const key=manual?(e.rid+"|Z"+e.it.z)
+      :(e.it.zManual&&e.it.z!=null&&e.it.z!==""?(e.rid+"|Z"+e.it.z+"|"+e.prot)
+        :(e.rid+"|auto|"+e.prot));
+    if(!byKey.has(key)){
+      const g={rid:e.rid,manual:manual,z:manual?+e.it.z:null,items:[]};
+      byKey.set(key,g);groups.push(g);
+    }
+    byKey.get(key).items.push(e.it);
+  });
+  const used={};
+  groups.forEach(g=>{if(g.manual){(used[g.rid]=used[g.rid]||new Set()).add(g.z);}});
+  const layoutRemap={};
+  groups.forEach(g=>{
+    if(g.manual)return;
+    const oldZ=g.items[0].z;
+    let n=1;const u=used[g.rid]||(used[g.rid]=new Set());
+    while(u.has(n))n++;
+    u.add(n);g.z=n;
+    if(oldZ!=null&&oldZ!==""&&+oldZ!==n)
+      layoutRemap[g.rid+"|Z"+oldZ]=g.rid+"|Z"+n;
+    g.items.forEach(it=>{it.z=n;it.zManual=true;it.zAuto=true;});
+  });
+  Object.keys(layoutRemap).forEach(oldK=>{
+    const newK=layoutRemap[oldK];
+    if(protLayout[oldK]&&!protLayout[newK]){
+      protLayout[newK]=protLayout[oldK];delete protLayout[oldK];
+    }
+  });
 }
 function v59AutoSockets(){
   rooms.forEach(r=>r.items.forEach(it=>{if(isGd(it)){delete it.mod;delete it.modOut;delete it.modManual;delete it.modAutoRelay;}})); // GD bez modułu
@@ -7029,7 +7109,10 @@ function v55AutoRelay(){
   const free=[];
   relays.forEach(m=>{for(let q=1;q<=14;q++)if(!used.has(m.id+"|Q"+q))free.push({mod:m.id,out:"Q"+q});});
   rooms.forEach(r=>r.items.forEach(it=>{
-    if(it.type!=="lampa"||(it.volt||"230V")!=="230V"||it.dim==="tak"||it.modManual)return;
+    // v62: GDs też samo pod wyjście Relay po kolei (Piotrek 22:27)
+    const autoRelay=(it.type==="lampa"&&(it.volt||"230V")==="230V"&&it.dim!=="tak")||
+      (isGds(it)&&!isForceSocket(it));
+    if(!autoRelay||it.modManual)return;
     if(it.mod&&it.mod!=="brak")return; // przypisane inaczej (stary projekt) — nie ruszamy
     const f=free.shift();if(!f)return;
     it.mod=f.mod;it.modOut=f.out;it.modAutoRelay=true;
