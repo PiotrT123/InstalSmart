@@ -3784,7 +3784,7 @@ function calc(){
     const amps=rcdAmps(r.id);
     let warn="";
     if(amps&&sumLoad>amps)warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: obciążenie obwodów ok. ${sumLoad.toFixed(1)} A przekracza prąd znamionowy różnicówki ${amps} A – rozdziel obwody na kolejną różnicówkę. <b>→ pokaż tabelę</b></button>`;
-    else if(amps&&sumProt>amps)warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: suma zabezpieczeń pod różnicówką to ${sumProt} A przy jej prądzie znamionowym ${amps} A (orientacyjnie, z uwzględnieniem jednoczesności może być OK) – sprawdź podział obwodów. <b>→ pokaż tabelę</b></button>`;
+    else if(amps&&sumProt>(amps===25?100:amps))warn=`<button type="button" class="warn warnLink" title="Przejdź do tabeli okablowania" onclick="goToSection('wiringCard')">⚠ ${r.id}: suma zabezpieczeń pod różnicówką to ${sumProt} A przy jej prądzie znamionowym ${amps} A (orientacyjnie, z uwzględnieniem jednoczesności może być OK) – sprawdź podział obwodów. <b>→ pokaż tabelę</b></button>`;
     const rowsHtml=list.length?("<ul>"+list.map(x=>`<li><b>${esc(rcdLabel(x.i,x.j))}</b> · ${esc(x.tag)} ${esc(descOf(x.it))} (${esc(x.room)}) – zabezpieczenie ${esc(protOf(x.it))}, moduł ${esc(ctrlLabel(x.it))}</li>`).join("")+"</ul>"):'<p class="small">brak obwodów</p>';
     return `<div class="rcdbox"><b>${r.id}</b> – ${esc(rcdType(r.id))} · obwodów: ${list.length} · zabezpieczeń (elementów): ${groupsUnder.length} · suma zabezpieczeń: ${sumProt} A · obciążenie ${sockOut?"znane ":""}ok. ${sumLoad.toFixed(1)} A${sockOut?" · gniazda 16A: "+sockOut+" wypustów (poza sumą obciążenia)":""}${rowsHtml}${warn}</div>`;
   }).join("");
@@ -6460,7 +6460,7 @@ function v54AutoOs(){
   const pool=[],exceptions=[];
   rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
     if(it.type!=="lampa"||(it.volt||"230V")!=="230V")return;
-    if(it.protManual||it.rcdManual||it.zManual)return;
+    if(it.protManual||it.rcdManual||(it.zManual&&!it.zAuto))return;
     if(!it.cableManual)it.cable="YDYp 3x1,5mm²";
     (totalPower(it)>2300?exceptions:pool).push({i,j,it});
   }));
@@ -6479,7 +6479,7 @@ function v54AutoOs(){
     const r=v54PhaseRcd(ph,sums,amps);
     sums[r.id]=(sums[r.id]||0)+amps;
     zNext[r.id]=(zNext[r.id]||0)+1;
-    group.forEach(x=>{x.it.prot=prot;delete x.it.protCustom;x.it.rcd=r.id;x.it.z=zNext[r.id];x.it.zAuto=true;});
+    group.forEach(x=>{x.it.prot=prot;delete x.it.protCustom;x.it.rcd=r.id;x.it.z=zNext[r.id];x.it.zAuto=true;x.it.zManual=true;});
   };
   // wyjątki mocowe: osobne zabezpieczenie, grubszy kabel
   exceptions.forEach((x,k)=>{
