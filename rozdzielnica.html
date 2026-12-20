@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v62</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v63</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v62</h1>
+<header><h1>Program do rozdzielnicy – v63</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1136,13 +1136,13 @@ const TYPES={
  olox:    {label:"Oświetlenie Loxone", name:"Oświetlenie Loxone", prefix:"Olox", central:"Oświetlenie Led/Loxone", cable:"OWY 2x1,5mm²", kind:"lamp"},
  gniazdo: {label:"GND Zasilające (gniazda/zasilanie)", name:"Gniazdo zasilające", prefix:"GD", central:"GND Zasilające", cable:"YDYp 3x2,5mm²", kind:"power"},
  gniazdo_sterowane:{label:"GND sterowane (gniazda sterowane)", name:"Gniazdo sterowane", prefix:"GDs", central:"GND sterowane", cable:"YDYp 3x2,5mm²", kind:"power"},
- okno:    {label:"Kontaktron", prefix:"KT", central:"Kontaktron", cable:"OWY 4x0,75mm²", kind:"lv"},
+ okno:    {label:"Kontaktron", prefix:"KT", central:"Kontaktron", cable:"OWY 4x1mm²", kind:"lv"},
  touch:   {label:"Touch Tree/Touch Pure CO2/NFC", name:"Touch Tree", prefix:"TLox", central:"Touch Loxone", cable:"Skrętka Cat.6", kind:"tree"},
  obecnosc:{label:"Podtynkowy czujnik obecności", name:"Czujnik obecności", prefix:"Cob", central:"Czujnik obecności", cable:"Skrętka Cat.6", kind:"tree"},
- laser:   {label:"Czujnik laserowy", prefix:"CLa", central:"Czujnik laserowy", cable:"OWY 4x0,75mm²", kind:"lv"},
- kurtynowy:{label:"Czujnik kurtynowy", prefix:"Ckt", central:"Czujnik kurtynowy", cable:"OWY 4x0,75mm²", kind:"lv"},
- zalania: {label:"Czujnik zalania (wd1000)", prefix:"Czzl", central:"Czujnik zalania", cable:"OWY 4x0,75mm²", kind:"lv"},
- przycisk:{label:"Przycisk dzwonkowy/tradycyjny", name:"Przycisk dzwonkowy", prefix:"Pd", central:"Przycisk dzwonkowy/tradycyjny", cable:"OWY 4x0,75mm²", kind:"lv"},
+ laser:   {label:"Czujnik laserowy", prefix:"CLa", central:"Czujnik laserowy", cable:"OWY 4x1mm²", kind:"lv"},
+ kurtynowy:{label:"Czujnik kurtynowy", prefix:"Ckt", central:"Czujnik kurtynowy", cable:"OWY 4x1mm²", kind:"lv"},
+ zalania: {label:"Czujnik zalania (wd1000)", prefix:"Czzl", central:"Czujnik zalania", cable:"OWY 4x1mm²", kind:"lv"},
+ przycisk:{label:"Przycisk dzwonkowy/tradycyjny", name:"Przycisk dzwonkowy", prefix:"Pd", central:"Przycisk dzwonkowy/tradycyjny", cable:"OWY 4x1mm²", kind:"lv"},
  zaluzja: {label:"Zacienianie", name:"Zacienianie", prefix:"Zac", central:"Zacienianie", cable:"YDYp 4x1,5mm²", kind:"motor"},
  internet:{label:"Internet", prefix:"Int", central:"Internet", cable:"Skrętka Cat.6", kind:"lv"},
  kamera:  {label:"Kamera", prefix:"Kam", central:"Kamera", cable:"Skrętka Cat.6", kind:"lv"},
@@ -1198,13 +1198,22 @@ function isAir230(it){return isAirCable(it)&&it.airVolt==="230V";}
 // Czujniki pod wejście cyfrowe I: Cob (alternatywnie Tree), Czzl, CLa, Ckt, KT, Pd.
 function isDiSensor(it){return !!it&&["obecnosc","zalania","laser","kurtynowy","okno","przycisk"].indexOf(it.type)>=0;}
 function isCobDi(it){return !!it&&it.type==="obecnosc"&&it.connMode==="di";}
-function isFlood12(it){return !!it&&it.type==="zalania"&&it.supplyVolt!=="24V";}
+const LV_SENSOR_TYPES=["okno","laser","kurtynowy","zalania","przycisk"];
+function isLvSensor(it){return !!it&&LV_SENSOR_TYPES.indexOf(it.type)>=0;}
+// v63: każdy czujnik niskonapięciowy domyślnie 12V (przetwornica DC/DC
+// albo zasilacz 12V), do zmiany na 24V z PS&B.
+function isFlood12(it){return isLvSensor(it)&&it.supplyVolt!=="24V";}
 // v50: czujnik zalania 12V może być zasilany z własnego urządzenia
 // centralnego 230V z wyjściem 12V (np. dodatkowy zasilacz 12V w 0.0)
 // zamiast przetwornicy DC/DC z PS&B.
 function floodCentral(it){
   if(!isFlood12(it)||!it.supplyCentralId)return null;
-  return centralDeviceById(it.supplyCentralId);
+  return centralDeviceById(it.supplyCentralId)
+    ||foreignDevices.find(d=>d.id===it.supplyCentralId&&d.outVolt==="12V")||null;
+}
+function supply12Options(){
+  return centralDevices.filter(d=>d.outVolt==="12V")
+    .concat(foreignDevices.filter(d=>d.outVolt==="12V"));
 }
 function setFloodSupply(i,j,v){
   const it=rooms[i].items[j];
@@ -1742,7 +1751,7 @@ function psuEligible(it){
   // sterowanie drzwi inne niż 24V oraz obwody 230V/400V.
   if(!it||isRack(it)||isAirWireless(it)||isAir230(it))return false;
   if(isAir24(it))return true; // Air zasilane kablem 24V z PS&B
-  if(it.type==="okno"||it.type==="przycisk")return false;
+  if(isLvSensor(it))return true; // v63: zasilanie 12V/24V jak inne czujniki
   if(it.type==="drzwi")return it.snVolt==="24V";
   if(isPureTree(it)||isOlox(it))return true;
   if(it.type==="audio_zasilanie")return true;
@@ -2953,7 +2962,7 @@ function ensureChoices(it){
     }
     if(!it.airDevice)it.airDevice="kontaktron";
     if(!it.name||it.name==="Urządzenie Air")it.name=airDeviceName(it.airDevice);}
-  if(it.type==="zalania"&&!it.supplyVolt)it.supplyVolt="12V"; // wd1000: 12V przez przetwornicę, nie automatyczne 24V
+  if(isLvSensor(it)){if(!it.supplyVolt)it.supplyVolt="12V";it.count=1;} // v63: czujnik NN domyślnie 12V, bez wypustów
   if((it.type==="touch"||(it.type==="obecnosc"&&it.connMode!=="di"))&&
      !it.cableManual&&(!it.cable||it.cable==="Magistrala Tree"))
     it.cable="Skrętka Cat.6"; // v62: TLox/Cob na skrętce Cat.6
@@ -3015,7 +3024,7 @@ function descOf(it){
     if(hasPwmAmp(it))bits.push("wzmacniacz PWM");
   }else if(isAir(it)){
     bits.push(isAirWireless(it)?"Air, bez kabla":("Air, zasilanie kablem "+(isAir230(it)?"230V":"24V")));
-  }else if(it.type==="zalania"){
+  }else if(isLvSensor(it)){
     const fc=floodCentral(it);
     bits.push(fc?("zasilanie 12V z "+fc.name+" (0.0)"):isFlood12(it)?"zasilanie 12V przez przetwornicę DC/DC 24→12V":"zasilanie 24V");
   }else if(it.type==="obecnosc"){
@@ -3410,6 +3419,10 @@ function assignBulkProt(){
 }
 function setModAssign(i,j,v){
   const it=rooms[i].items[j];it.modManual=true;delete it.modAutoRelay;
+  if(it.treeGroup&&v&&v!=="brak"&&!isNanoId(v)&&!isRgbwId(v))
+    rooms.forEach(r=>r.items.forEach(x=>{
+      if(x!==it&&x.treeGroup===it.treeGroup&&(x.treeSeq||0)>=(it.treeSeq||0)){
+        x.mod=v;x.treeBus=treeBusOf(it);x.treeManual=true;x.modManual=true;}}));
   if(!isNanoId(v)){delete it.nanoPsuMod;delete it.nanoPsuOut;}
   if(!isRgbwId(v)){delete it.rgbwPsuMod;delete it.rgbwPsuOut;}
   if(isRgbwId(v)){
@@ -3489,7 +3502,19 @@ function setModOut(i,j,v){
   if(isRgbwId(it.mod))return; // RGBW = cały moduł, bez wyboru kanału
   it.modOut=String(v||"").trim().toUpperCase();it.modManual=true;delete it.modAutoRelay;renderAll();
 }
-function setTreeBusAssign(i,j,v){rooms[i].items[j].treeBus=Math.max(1,+v||1);rooms[i].items[j].treeManual=true;renderAll();}
+function setTreeBusAssign(i,j,v){
+  // v63 (Piotrek 22:58): ręczna zmiana magistrali działa (host+magistrala),
+  // a zmiana w urządzeniu źródłowym zmienia cały łańcuch przez pomieszczenia.
+  const it=rooms[i].items[j];
+  const parts=String(v||"").split("|");
+  const host=parts.length>1?parts[0]:(it.mod||"");
+  const bus=Math.max(1,+(parts.length>1?parts[1]:parts[0])||1);
+  const apply=x=>{if(host)x.mod=host;x.treeBus=bus;x.treeManual=true;x.modManual=true;};
+  apply(it);
+  if(it.treeGroup)rooms.forEach(r=>r.items.forEach(x=>{
+    if(x.treeGroup===it.treeGroup&&(x.treeSeq||0)>=(it.treeSeq||0))apply(x);}));
+  renderAll();
+}
 function assignBulkMod(){
   if(!bulkMod||!selected.size)return;
   let done=0,skipped=0;
@@ -3754,10 +3779,11 @@ function calc(){
         }
         if(curMod){
           if(isTreeDevice(it)){
-            const branches=treeBranches(curMod);
-            const opts=[];for(let b=1;b<=branches;b++)opts.push(b);
-            if(treeBusOf(it)>branches)opts.push(treeBusOf(it)); // nieprawidłowa – pokaż z ostrzeżeniem
-            outCtl=` <label>magistrala <select onchange="setTreeBusAssign(${c.i},${c.j},this.value)">${opts.map(b=>`<option value="${b}" ${treeBusOf(it)===b?"selected":""}>${b}${b>branches?" ⚠ nie ma takiej":""}</option>`).join("")}</select></label>`;
+            const hostOpts=[];
+            treeHosts().forEach(h=>{for(let b=1;b<=treeBranches(h);b++)hostOpts.push({v:h.id+"|"+b,label:h.id+" magistrala "+b});});
+            const curHost=it.mod+"|"+treeBusOf(it);
+            if(it.mod&&!hostOpts.some(o=>o.v===curHost))hostOpts.push({v:curHost,label:it.mod+" magistrala "+treeBusOf(it)+" ⚠ nie ma takiej"});
+            outCtl=` <label>magistrala Tree <select onchange="setTreeBusAssign(${c.i},${c.j},this.value)">${hostOpts.map(o=>`<option value="${esc(o.v)}" ${curHost===o.v?"selected":""}>${esc(o.label)}</option>`).join("")}</select></label>`;
           }else if(curMod.type==="własny"){
             outCtl=` <label>wyjście <input value="${esc(it.modOut||"")}" size="6" placeholder="Q7" onchange="setModOut(${c.i},${c.j},this.value)"></label>`;
           }else{
@@ -3786,7 +3812,7 @@ function calc(){
         // swoje zasilanie z PS&B. Pole wraca tylko przy wzmacniaczu PWM,
         // jako zasilanie wzmacniacza. Egzemplarz RGBW (nie na szynie) ma
         // zasilanie modułu wybierane tutaj, bo nie ma go w sekcji 2.
-        const floodCtl=isFlood12(it)?(()=>{const opts=centralDevices.filter(d=>d.outVolt==="12V");
+        const floodCtl=isFlood12(it)?(()=>{const opts=supply12Options();
           return opts.length?` <label>Zasilanie 12V <select onchange="setFloodSupply(${c.i},${c.j},this.value)"><option value="" ${!it.supplyCentralId?"selected":""}>przetwornica DC/DC 24→12V z PS&B</option>${opts.map(d=>`<option value="${esc(d.id)}" ${it.supplyCentralId===d.id?"selected":""}>${esc(d.name)} (0.0)</option>`).join("")}</select></label>`:"";})():"";
         const psuCtl=floodCentral(it)?floodCtl:(hasPwmAmp(it)||(isLedLv(it)&&ledOnRgbw(it)&&totalPower(it)>ledDimmerLimit(it)))
           ?psuCtlHtml(it.psuMod||"",it.psuOut||"",
@@ -3902,7 +3928,7 @@ function defaultItem(type){
   if(type==="drzwi")it.snVolt="beznapięciowy";
   if(type==="wlasne")it.customPrefix="X";
   if(type==="air"){it.airDevice=planAirDevice;it.name=airDeviceName(planAirDevice);it.airPower="bateria";it.airVolt="24V";}
-  if(type==="zalania")it.supplyVolt="12V";
+  if(LV_SENSOR_TYPES.indexOf(type)>=0)it.supplyVolt="12V";
   if(type==="obecnosc")it.connMode="tree";
   ensureChoices(it);
   return it;
@@ -3951,7 +3977,7 @@ function setDraft(k,v){
     it.name=v==="air"?airDeviceName(it.airDevice||planAirDevice):baseNameOf(v); // nazwa sama z typu; doprecyzowanie zostaje
     if(v==="air"&&!it.airDevice)it.airDevice=planAirDevice;
     if(v==="air"){if(!it.airPower)it.airPower="bateria";if(!it.airVolt)it.airVolt="24V";}
-    if(v==="zalania"&&!it.supplyVolt)it.supplyVolt="12V";
+    if(LV_SENSOR_TYPES.indexOf(v)>=0&&!it.supplyVolt)it.supplyVolt="12V";
     if(v==="obecnosc"&&!it.connMode)it.connMode="tree";
     if((v==="led"||v==="olox")&&(!it.volt||it.volt==="230V")){it.volt="24V";it.ledType=it.ledType||"jednobarwna";}
     if(v==="olox")applyOloxModel(it,it.oloxModel||OLOX_CATALOG[0].id);
@@ -4088,7 +4114,8 @@ function saveModal(){
       rooms.forEach(r=>r.items.forEach(x=>{
         if(x.treeGroup===it.treeGroup&&x.treeSeq!=null)mx=Math.max(mx,x.treeSeq);}));
       clone.treeGroup=it.treeGroup;clone.treeSeq=mx+1;
-      delete clone.treeManual;delete clone.psuManual; // magistrala wg pięter, zasilanie wyjście 2
+      if(it.treeManual)clone.treeManual=true;else delete clone.treeManual;
+      delete clone.psuManual; // magistrala jak urządzenie źródłowe (jeden przewód), zasilanie wyjście 2
       delete clone.gdGroup;delete clone.gdSeq;
     }else if(it.gdGroup){let mx=it.gdSeq||0;
       rooms.forEach(r=>r.items.forEach(x=>{
@@ -4208,13 +4235,14 @@ function renderModal(){
       :isAir24(it)
       ?"Urządzenie <b>Air zasilane kablem 24V</b> (np. Touch Pure Air) — pojawia się w liście okablowania z kablem i źródłem RG1; wyjście PS&B wybierzesz w dolnej tabeli, zabezpieczenie to bezpiecznik tego wyjścia."
       :"Urządzenie <b>Air zasilane kablem 230V</b> — pojawia się w liście okablowania z kablem i źródłem RG1; zabezpieczenie i różnicówkę wybierzesz w dolnej tabeli jak dla zwykłego obwodu."}</div>`;
-  if(it.type==="zalania")params+=`<label>Napięcie zasilania <select onchange="setDraft('supplyVolt',this.value)"><option value="12V" ${it.supplyVolt!=="24V"?"selected":""}>12V — przez przetwornicę DC/DC 24→12V</option><option value="24V" ${it.supplyVolt==="24V"?"selected":""}>24V — bezpośrednio z PS&B</option></select></label>
-    <div class="small">Czujnik zalania <b>wd1000 jest zasilany 12V</b> — program nie wrzuca go z automatu do 24V. Przy 12V w dolnej tabeli wybierasz wyjście PS&B, z którego zasilana jest <b>przetwornica DC/DC 24→12V</b> (element zasilania widoczny w tabeli, wizualizacji, arkuszu i na schemacie). Wejście cyfrowe czujnika przypiszesz w dolnej tabeli (DI Extension / Miniserver / Compact / Dimmer).</div>`;
+  if(isLvSensor(it))params+=`<label>Typ czujnika <select onchange="setDraft('type',this.value)">${LV_SENSOR_TYPES.map(k=>`<option value="${k}" ${it.type===k?"selected":""}>${TYPES[k].label} (${TYPES[k].prefix})</option>`).join("")}</select></label>
+    <label>Zasilanie <select onchange="setDraft('supplyVolt',this.value)"><option value="12V" ${it.supplyVolt!=="24V"?"selected":""}>12V</option><option value="24V" ${it.supplyVolt==="24V"?"selected":""}>24V — bezpośrednio z PS&B</option></select></label>
+    ${it.supplyVolt!=="24V"?`<label>Źródło 12V <select onchange="setDraft('supplyCentralId',this.value)"><option value="" ${!it.supplyCentralId?"selected":""}>przetwornica DC/DC 24→12V z PS&B</option>${supply12Options().map(d=>`<option value="${esc(d.id)}" ${it.supplyCentralId===d.id?"selected":""}>${esc(d.name)} — zasilacz 12V</option>`).join("")}</select></label>`:""}
+    <div class="small">Czujnik niskonapięciowy: oznaczenie wg typu (KT/CLa/Ckt/Czzl/Pd), kabel domyślnie <b>OWY 4×1 mm²</b>. Przy 12V domyślnie <b>przetwornica DC/DC 24→12V</b> z PS&B (wyjście 7), albo własny zasilacz 12V, jeśli utworzony. Wejście cyfrowe przypiszesz w dolnej tabeli (DI Extension / Miniserver / Compact / Dimmer).</div>`;
   if(it.type==="obecnosc")params+=`<label>Podłączenie <select onchange="setDraft('connMode',this.value)"><option value="tree" ${it.connMode!=="di"?"selected":""}>magistrala Tree</option><option value="di" ${it.connMode==="di"?"selected":""}>wejście cyfrowe DI</option></select></label>
     <div class="small">${isCobDi(it)
       ?"Czujnik obecności pod <b>wejście cyfrowe</b> — w dolnej tabeli wybierzesz DI Extension / Miniserver / Compact / Dimmer i konkretne wejście I; nie liczy się do magistrali Tree."
       :"Czujnik obecności na <b>magistrali Tree</b> — magistralę wybierzesz w dolnej tabeli. Jeśli ten egzemplarz idzie pod wejście cyfrowe, zmień podłączenie powyżej."}</div>`;
-  if(it.type==="laser"||it.type==="kurtynowy")params+=`<div class="small">Wejście cyfrowe czujnika przypiszesz w dolnej tabeli (DI Extension / Miniserver / Compact / Dimmer, konkretne wejście I).</div>`;
   if((t.kind==="lamp"||t.kind==="power"||t.kind==="motor"||t.kind==="lvpower")&&!isSocket(it)&&it.type!=="led"){
     // v57: taśma LED bez pola „moc / szt.” — moc tylko z W/m x metry trasy.
     params+=`<label>Moc ${isOlox(it)?"/ lampa (max)":t.kind==="lamp"?"/ szt.":""} [W] <input type="number" step="0.1" value="${it.power||0}" onchange="setDraft('power',+this.value)"></label>
@@ -4239,8 +4267,8 @@ function renderModal(){
     <label>Doprecyzowanie (opcjonalnie) <input value="${esc(it.detail||"")}" placeholder="np. przy kominku" onchange="setDraft('detail',this.value)"></label>
     ${it.type==="wlasne"?`<label>Własne oznaczenie <input value="${esc(it.customPrefix||"X")}" onchange="setDraft('customPrefix',this.value)"></label>`:""}
     <label>Pomieszczenie <select onchange="editing.room=+this.value">${rooms.map((r,k)=>`<option value="${k}" ${editing.room===k?"selected":""}>${esc(r.name)} ${roomNumber(k)}</option>`).join("")}</select></label>
-    ${(isPureTree(it)||isAir(it))
-      ? `<div class="small">Urządzenie ${isAir(it)?"Air":"Tree"} dodaje się <b>każde osobno</b> (bez liczby wypustów) — kolejne dostanie następne oznaczenie, np. ${isAir(it)?"Air 1.1.1, Air 1.1.2":"TLox 2.1.1, TLox 2.1.2"}.</div>
+    ${(isPureTree(it)||isAir(it)||isLvSensor(it))
+      ? `<div class="small">Urządzenie ${isAir(it)?"Air":isLvSensor(it)?"czujnik niskonapięciowy":"Tree"} dodaje się <b>każde osobno</b> (bez liczby wypustów) — kolejne dostanie następne oznaczenie, np. ${isAir(it)?"Air 1.1.1, Air 1.1.2":"TLox 2.1.1, TLox 2.1.2"}.</div>
     <div><button class="ghost" onclick="draftOutlet(1)">+ taka sama (nowe urządzenie po zapisaniu${editing.clones?": +"+editing.clones:""})</button>
     ${editing.clones?`<button class="ghost" onclick="draftOutlet(-1)">− cofnij dodatkową</button>`:""}</div>
     ${(it.type==="touch"||it.type==="obecnosc")&&rooms.length>1?`<div><label>Wypust do kolejnego pomieszczenia (magistrala dalej) <select id="nextRoomSel">${rooms.map((r,k)=>k===editing.room?"":`<option value="${k}">${esc(r.name)} ${roomNumber(k)}</option>`).join("")}</select></label>
@@ -4839,7 +4867,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v62</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v63</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -5176,7 +5204,7 @@ function createRoomOnPlan(rect){
   return i;
 }
 const PLAN_TYPE_GROUPS=[
- {label:"Touch i czujniki",types:["touch","obecnosc","laser","kurtynowy","zalania","okno","przycisk"]},
+ {label:"Touch i czujniki",types:["touch","obecnosc","czujnik_nn"]},
  {label:"Oświetlenie",types:["lampa","led","olox"]},
  {label:"Gniazda i zacienianie",types:["gniazdo","gniazdo_sterowane","zaluzja"]},
  {label:"Internet i komunikacja",types:["internet","kamera","klima_kom","pompa_kom","mod"]},
@@ -5186,7 +5214,7 @@ const PLAN_TYPE_GROUPS=[
  {label:"Inne",types:["wlasne"]}
 ];
 const PLAN_TYPES=PLAN_TYPE_GROUPS.reduce(function(all,g){return all.concat(g.types);},[]);
-const PLAN_SHORT={touch:"Touch",obecnosc:"Czujnik obecności",laser:"Czujnik laserowy",
+const PLAN_SHORT={touch:"Touch",obecnosc:"Czujnik obecności",czujnik_nn:"Czujnik niskonapięciowy",laser:"Czujnik laserowy",
   kurtynowy:"Czujnik kurtynowy",zalania:"Czujnik zalania",okno:"Kontaktron",
   przycisk:"Przycisk",lampa:"Oświetlenie 230V",led:"Oświetlenie LED",olox:"Oświetlenie Loxone",
   gniazdo:"Gniazdo zasilające",gniazdo_sterowane:"Gniazdo sterowane",zaluzja:"Zacienianie",
@@ -5202,7 +5230,8 @@ const PLAN_LAYER_TYPES=PLAN_TYPES.concat(["air"]); // warstwy: typy z Dodaj + Ai
 // dokładają/zdejmują typy, „Wszystkie” wraca do pełnego widoku.
 let planLayerTypes=new Set(PLAN_LAYER_TYPES);
 let planLayerDropOpen=false;
-function planTypeLabel(t){return TYPES[t].prefix+" · "+(PLAN_SHORT[t]||baseNameOf(t));}
+function planTypeLabel(t){return t==="czujnik_nn"?"KT/CLa/Ckt/Czzl/Pd · Czujnik niskonapięciowy":TYPES[t].prefix+" · "+(PLAN_SHORT[t]||baseNameOf(t));}
+function planLayerMatch(itType){return planType==="czujnik_nn"?LV_SENSOR_TYPES.indexOf(itType)>=0:itType===planType;}
 function planTypeOptionsHtml(){
   return PLAN_TYPE_GROUPS.map(function(g){
     return '<optgroup label="'+esc(g.label)+'">'+g.types.map(function(t){
@@ -5215,9 +5244,9 @@ function planLayerSummary(){
   if(planLayerTypes.size>=PLAN_LAYER_TYPES.length)return "Wszystkie";
   if(!planLayerTypes.size)return "brak";
   return PLAN_LAYER_TYPES.filter(function(t){return planLayerTypes.has(t);})
-    .map(function(t){return TYPES[t].prefix;}).join(", ");
+    .map(function(t){return t==="czujnik_nn"?"czujnik NN":TYPES[t].prefix;}).join(", ");
 }
-function planLayerVisible(t){return planLayerTypes.has(t);}
+function planLayerVisible(t){return planLayerTypes.has(t)||(planLayerTypes.has("czujnik_nn")&&LV_SENSOR_TYPES.indexOf(t)>=0);}
 function togglePlanLayer(t){
   if(planLayerTypes.size>=PLAN_LAYER_TYPES.length)planLayerTypes=new Set([t]);
   else if(planLayerTypes.has(t))planLayerTypes.delete(t);
@@ -5737,10 +5766,11 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
   }
   if(i<0){planMsg="Kliknij w prostokącie pomieszczenia na rzucie "+planLabel(floorPlan)+
     " — albo najpierw utwórz pomieszczenie prostokątem powyżej.";renderFloorPlan();return null;}
-  const it=defaultItem(type||planType);
+  const wantType=type||planType;
+  const it=defaultItem(wantType==="czujnik_nn"?"okno":wantType);
   it.planPositions=[roundPlanPoint({x:x,y:y})];
   it.planPos={x:it.planPositions[0].x,y:it.planPositions[0].y};
-  planLayerTypes.add(it.type); // dodane urządzenie ma być widoczne na całym rzucie
+  planLayerTypes.add(wantType==="czujnik_nn"?"czujnik_nn":it.type); // dodane urządzenie ma być widoczne na całym rzucie
   rooms[i].items.push(it);
   const tag=computeTags().get(i+":"+(rooms[i].items.length-1));
   if(it.type==="led"&&planZoom!=null){
@@ -5753,6 +5783,7 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
       ". Kliknij dalej albo przeciągnij marker w dokładne miejsce.";
   }
   renderAll();
+  if(wantType==="czujnik_nn")openEdit(i,rooms[i].items.length-1); // od razu wybór typu czujnika
   return tag;
 }
 function deletePlanDevice(i,j){
@@ -6329,7 +6360,7 @@ function renderFloorPlan(){
       if(r.planId!==activePlanId)return;
       const ac2=roomAccents[i%roomAccents.length];
       r.items.forEach(function(it,j){
-        if(it.type!==planType)return; // czysta warstwa wybranego typu
+        if(!planLayerMatch(it.type))return; // czysta warstwa wybranego typu
         if(it.type==="led"){
           normalizePlanRoutes(it).forEach(function(route,k){
             const draft=planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j&&planRouteMode.k===k;
@@ -6397,7 +6428,7 @@ function renderFloorPlan(){
      '<label class="planAirAdd">Dodaj urządzenie Air Loxone <select class="planTypeSelect" '+
        'aria-label="Urządzenie Air Loxone do dodawania" onchange="setPlanAirDevice(this.value)">'+
        airDeviceOptionsHtml()+'</select></label>'+
-     '<span class="planZoomLayer">Warstwa: tylko '+esc(TYPES[planType].prefix)+'</span></div>'+
+     '<span class="planZoomLayer">Warstwa: tylko '+esc(planType==="czujnik_nn"?"czujnik NN":TYPES[planType].prefix)+'</span></div>'+
      routeBar+
      (planMsg?'<p class="info planZoomMsg'+(planMsgIsErr(planMsg)?' planMsgErr':'')+'">'+esc(planMsg)+'</p>':"")+
      '<div class="planZoomWrap"><div id="planZoomStage" class="planStage" style="aspect-ratio:'+zaspect+
@@ -6705,7 +6736,7 @@ function v54AutoPsu(){
     if(isLedLv(it)&&ledOnRgbw(it)&&totalPower(it)>ledDimmerLimit(it)&&!it.psuMod&&!it.psuManual){
       const e=effPsuOf(it); if(e.psu){it.psuMod=e.psu;it.psuOut=e.out;}
     }
-    if(it.psuManual||!psuEligible(it)||ledOnRgbw(it))return;
+    if(it.psuManual||!psuEligible(it)||ledOnRgbw(it)||floodCentral(it))return;
     if(String(it.psuMod||"").indexOf("central:")===0)return;
     if(!it.psuMod)it.psuMod=psuId;
     if(isFlood12(it)&&!floodCentral(it))it.psuOut="wyjście 7";
@@ -6729,6 +6760,13 @@ function v54AutoTree(){
     const br=branches[idx-1];m.treeHost=br.host;m.treeBus=br.bus;
   });
   rooms.forEach((r,i)=>r.items.forEach(it=>{
+    if(it.treeGroup&&(it.treeSeq||0)>0&&!it.treeManual){
+      let head=null;
+      rooms.forEach(rr=>rr.items.forEach(x=>{
+        if(x.treeGroup===it.treeGroup&&(!head||(x.treeSeq||0)<(head.treeSeq||0)))head=x;}));
+      if(head&&head!==it&&head.mod&&head.mod!=="brak"&&!isNanoId(head.mod)){
+        it.mod=head.mod;it.treeBus=treeBusOf(head);return;}
+    }
     if(it.treeManual)return;
     const f=Math.max(1,v54Floor(r));
     let idx=null;
