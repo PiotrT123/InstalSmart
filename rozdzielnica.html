@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v65</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v66</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v65</h1>
+<header><h1>Program do rozdzielnicy – v66</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1575,9 +1575,9 @@ function incompleteReasons(c){
   const it=c.it, out=[];
   const prot=protOf(it);
   if(prot==="nieprzypisane"||/nieprzypisane|nieprzypisana/.test(prot))out.push("zabezpieczenie");
-  if(!noRcd(it)&&rcdOf(it)==="")out.push("różnicówka");
+  if(!noRcd(it)&&it.type!=="zu"&&rcdOf(it)==="")out.push("różnicówka"); // ZU: różnicówka ręcznie, bez automatu
   if(phaseConflict(prot,rcdOf(it)))out.push("fazy 3P/1-fazowa");
-  if(!it.centralEntry&&!isAir(it)&&!isRack(it)&&!isKu(it)&&!isGd(it)){
+  if(!it.centralEntry&&!isAir(it)&&!isRack(it)&&!isKu(it)&&!isGd(it)&&!(it.type==="zu"&&it.controlled!=="tak")){
     if(!it.mod)out.push("moduł");
     else if(/uzupełnij wyjście|wybierz wyjście/.test(ctrlLabel(it)))out.push("wyjście");
   }
@@ -2184,6 +2184,8 @@ function ctrlLabel(it){
   if(isAirCable(it))return "Air (komunikacja bezprzewodowa) · zasilanie kablem "+(isAir230(it)?"230V":"24V")+
     (isAir24(it)&&it.psuMod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"");
   if(isRack(it))return "Rack 1";
+  if(isKu(it))return "nie dotyczy";
+  if(it.type==="zu"&&it.controlled!=="tak"&&(!it.mod||it.mod==="brak"))return "— niesterowane";
   if(isGd(it))return "— brak / niesterowane";
   if(!it.mod)return "nieprzypisane";
   if(it.mod==="brak")return "— brak / niesterowane";
@@ -3747,7 +3749,7 @@ function calc(){
           (rid&&rid!=="brak"?` <label>Z<input type="number" value="${it.zManual?it.z:""}" placeholder="auto" onchange="setZ(${c.i},${c.j},this.value)"></label><div class="small"><b>${esc(rcdLabel(c.i,c.j))}</b></div>`:"");
       const modCell=!first?esc(ctrlLabel(it)):it.centralEntry?(esc(ctrlLabel(it))+(it.centralCustom?` <button class="del" title="Usuń urządzenie centralne" onclick="delCentralDevice('${esc(it.centralId)}')">usuń</button>`:"")):isAir(it)?(isAir24(it)
         ?esc(ctrlLabel(it))+psuCtlHtml(it.psuMod||"",it.psuOut||"",`setPsuAssign(${c.i},${c.j},this.value)`,`setPsuOut(${c.i},${c.j},this.value)`)
-        :esc(ctrlLabel(it))):isRack(it)?"— Rack 1":isGd(it)?"— brak / niesterowane":(()=>{
+        :esc(ctrlLabel(it))):isRack(it)?"— Rack 1":isKu(it)?"nie dotyczy":isGd(it)?"— brak / niesterowane":(()=>{
         const compat=compatibleModules(it);
         const curNano=isNanoId(it.mod);
         const curRgbw=isRgbwId(it.mod);
@@ -3930,7 +3932,7 @@ function defaultItem(type){
   if(type==="olox")applyOloxModel(it,OLOX_CATALOG[0].id);
   if(TYPES[type].kind==="power"){it.volt="230V";if(!isSocket(it))it.power=500;it.controlled=type==="gniazdo_sterowane"?"tak":"nie";}
   if(TYPES[type].kind==="motor"){it.volt="230V";it.power=200;}
-  if(type==="zu"){it.prot="B16";it.protManual=true;}
+  if(type==="zu"){it.prot="B16";it.protManual=true;it.controlled="nie";}
   if(type==="zawor"){it.volt="24V";it.power=10;}
   if(type==="drzwi")it.snVolt="beznapięciowy";
   if(type==="wlasne")it.customPrefix="X";
@@ -4010,6 +4012,10 @@ function setDraft(k,v){
   renderModal();
 }
 function setDraftZuProt(v){const it=editing.draft;it.prot=v;it.protManual=true;renderModal();}
+function setDraftZuControlled(v){const it=editing.draft;it.controlled=v;
+  if(v!=="tak"&&it.modAutoRelay){it.mod="brak";it.modOut="";delete it.modAutoRelay;}
+  if(v==="tak"&&(!it.mod||it.mod==="brak")){delete it.mod;delete it.modOut;delete it.modManual;}
+  renderModal();}
 function setDraftLvType(v){
   const it=editing.draft;
   if(v==="__nowy"){it.customLv=true;if(!it.customPrefix)it.customPrefix="Cz";
@@ -4244,7 +4250,8 @@ function renderModal(){
   }
   if(it.type==="zu")params+=`<label>Zabezpieczenie <select onchange="setDraftZuProt(this.value)">${["B6","B10","B13","B16","B20","B25","B32","C6","C10","C13","C16","C20","C25","C32","B16 3P","B20 3P","B25 3P","B32 3P","C16 3P","C20 3P","C25 3P","C32 3P"].map(v=>`<option value="${v}" ${it.prot===v?"selected":""}>${v}</option>`).join("")}</select></label>
     <label>Napięcie <select onchange="setDraft('volt',this.value)"><option value="230V" ${it.volt!=="400V"?"selected":""}>230V</option><option value="400V" ${it.volt==="400V"?"selected":""}>400V (siła)</option></select></label>
-    <div class="small">ZU: każde urządzenie ma <b>własne zasilanie i zabezpieczenie</b> wybierane tutaj przy dodawaniu, zawsze z <b>RG1</b>. Kabel i opis ustawiasz w tym oknie; różnicówkę w tabeli.</div>`;
+    <label>Sterowanie <select onchange="setDraftZuControlled(this.value)"><option value="nie" ${it.controlled!=="tak"?"selected":""}>niesterowane</option><option value="tak" ${it.controlled==="tak"?"selected":""}>sterowane (przekaźnik/stycznik z Relay)</option></select></label>
+    <div class="small">ZU: każde urządzenie ma <b>własne zasilanie i zabezpieczenie</b> wybierane tutaj przy dodawaniu, zawsze z <b>RG1</b>. Sterowane (pompa ciepła/CO/cyrkulacja) samo dostaje kolejne wolne wyjście Relay. Różnicówka ZU <b>nie przypisuje się z automatu</b> — wybierasz ją ręcznie w tabeli.</div>`;
   if(isRack(it))params+=`<div class="small">Źródło: <b>Rack 1</b> — tylko kabel A→B, bez zasilania, modułu, zabezpieczenia i różnicówki. Kamera to też Int.</div>`;
   if(isKu(it))params+=`<label>Urządzenie ZU <select onchange="setDraft('kuZu',this.value)"><option value="" ${!it.kuZu?"selected":""}>— wybierz ZU —</option>${(()=>{const tags=computeTags();const out=[];rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{if(x.type==="zu")out.push(tags.get(ri+":"+jj)+" "+(x.name||"")); }));return out.map(v=>`<option value="${esc(v)}" ${it.kuZu===v?"selected":""}>${esc(v)}</option>`).join("");})()}</select></label>
     <div class="small">Komunikacja urządzenia: tylko kabel do wybranego <b>ZU</b> — bez zabezpieczeń, zasilania i odnóg.</div>`;
@@ -4891,7 +4898,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v65</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v66</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6642,7 +6649,7 @@ function v58AutoCentralAndForce(){
     });
     let z=1;
     rooms.forEach(r=>r.items.forEach(it=>{
-      if(it.rcdManual||noRcd(it))return;
+      if(it.rcdManual||noRcd(it)||it.type==="zu")return; // v66: ZU różnicówka ręcznie
       if(!(protIs3P(protOf(it))||(it.volt||"")==="400V"))return;
       it.rcd=three.id;
       if(!it.zAuto||it.z==null){while(usedZ.has(z))z++;it.z=z;usedZ.add(z);z++;it.zManual=true;it.zAuto=true;}
@@ -7192,7 +7199,8 @@ function v55AutoRelay(){
   rooms.forEach(r=>r.items.forEach(it=>{
     // v62: GDs też samo pod wyjście Relay po kolei (Piotrek 22:27)
     const autoRelay=(it.type==="lampa"&&(it.volt||"230V")==="230V"&&it.dim!=="tak")||
-      (isGds(it)&&!isForceSocket(it));
+      (isGds(it)&&!isForceSocket(it))||
+      (it.type==="zu"&&it.controlled==="tak"); // v66: ZU sterowane samo pod Relay
     if(!autoRelay||it.modManual)return;
     if(it.mod&&it.mod!=="brak")return; // przypisane inaczej (stary projekt) — nie ruszamy
     const f=free.shift();if(!f)return;
