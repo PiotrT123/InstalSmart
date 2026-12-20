@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v57</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v58</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -91,8 +91,7 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 .moddev{font-size:13px;border-top:1px dashed #cfe3c5;padding:5px 0}
 .moddev b.out{background:#eef6ee;border:1px solid #9dbf8a;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .moddev.busdev{margin-left:14px;border-top:1px dotted #d8ead0}
-.moddev.ampdev{margin-left:14px;background:#fff3cd;border:2px solid #e0a800;border-radius:8px;padding:6px 8px}
-.ampbadge{background:#e0a800;color:#fff;font-weight:bold;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.ampnote{font-weight:bold}
 .modedit{border:1px solid #d8e8cf;border-radius:10px;padding:8px;margin:7px 0;background:#f7fbf5}
 .itemline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .itemline .meta{font-size:13px;color:#33512e}
@@ -244,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v57</h1>
+<header><h1>Program do rozdzielnicy – v58</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -3226,7 +3225,7 @@ function renderProtections(){
 }
 function renderRcds(){
   document.getElementById('rcdList').innerHTML=rcds.map((r,k)=>
-    `<label><b>${r.id}</b> <select onchange="setRcdType(${k},this.value)">${RCD_TYPES.map(t=>`<option ${r.type===t?"selected":""}>${t}</option>`).join("")}<option value="__custom" ${r.type==="__custom"?"selected":""}>własna…</option></select></label>`+
+    `<label><b>${r.id}</b>${r.phase==="CENTRAL"?' <span class="small">(centralna)</span>':(r.phase==="3F"?' <span class="small">(trójfazowa)</span>':(r.phase?' <span class="small">('+r.phase+')</span>':""))} <select onchange="setRcdType(${k},this.value)">${RCD_TYPES.map(t=>`<option ${r.type===t?"selected":""}>${t}</option>`).join("")}<option value="__custom" ${r.type==="__custom"?"selected":""}>własna…</option></select></label>`+
     (r.type==="__custom"?`<label>Typ własny <input value="${esc(r.typeCustom||"")}" size="16" placeholder="np. 4P 63A 30mA typ B" onchange="rcds[${k}].typeCustom=this.value;renderAll()"></label>`:"")+
     `<button class="del" title="Usuń różnicówkę" onclick="delRcd(${k})">×</button>`
   ).join(" ");
@@ -3284,7 +3283,7 @@ function setIt(i,j,k,v){
 }
 function setType(i,j,type){
   const it=rooms[i].items[j]; it.type=type;
-  if(type==="led"&&(!it.volt||it.volt==="230V")){it.volt="24V";it.ledType=it.ledType||"WW";}
+  if(type==="led"&&(!it.volt||it.volt==="230V")){it.volt="24V";it.ledType=it.ledType||"jednobarwna";}
   if(type==="olox")applyOloxModel(it,it.oloxModel||OLOX_CATALOG[0].id);
   if(type==="lampa"&&!it.volt)it.volt="230V";
   it.name=baseNameOf(type); // nazwa ustawia się sama na nazwę typu; doprecyzowanie (detail) zostaje
@@ -3734,7 +3733,7 @@ function calc(){
             const lbl=isDiSensor(it)?"wejście cyfrowe":rgbSet?"kanały PWM (cały zestaw)":wwPair?"para kanałów":(curMod.type==="RGBW 24V Dimmer Tree"||curMod.type==="RGBW 24V Dimmer Air"||curMod.type==="Multi Extension Air"?"kanał dimmera":"wyjście");
             outCtl=` <label>${lbl} <select onchange="setModOut(${c.i},${c.j},this.value)"><option value="" ${!cur?"selected":""}>— wybierz —</option>${opts.map(o=>{
               const t=allowed.find(x=>x.id===o);
-              const bad=cur&&o===cur&&!t&&o!=="Q1/Q2";
+              const bad=cur&&o===cur&&!t&&o!=="Q1/Q2"&&!wwPair&&!rgbSet;
               return `<option value="${esc(o)}" ${cur.toUpperCase()===o.toUpperCase()?"selected":""}>${esc(t?t.label:o)}${bad?" ⚠ nie istnieje":""}</option>`;
             }).join("")}</select></label>`;
           }
@@ -3852,7 +3851,7 @@ function calc(){
 let editing=null; // {i: indeks pomieszczenia, j: indeks urządzenia albo null, room: docelowe pomieszczenie, draft: kopia robocza}
 function defaultItem(type){
   const it={type:type,name:baseNameOf(type),detail:"",count:1};
-  if(TYPES[type].kind==="lamp"){it.volt=(type==="led"||type==="olox")?"24V":"230V";it.power=type==="olox"?OLOX_CATALOG[0].power:(type==="led"?36:20);it.dim=type==="lampa"?"nie":"tak";it.ledType="WW";if(type==="led")it.ledWPerM=8;}
+  if(TYPES[type].kind==="lamp"){it.volt=(type==="led"||type==="olox")?"24V":"230V";it.power=type==="olox"?OLOX_CATALOG[0].power:(type==="led"?36:20);it.dim=type==="lampa"?"nie":"tak";it.ledType="jednobarwna";if(type==="led")it.ledWPerM=8;}
   if(type==="olox")applyOloxModel(it,OLOX_CATALOG[0].id);
   if(TYPES[type].kind==="power"){it.volt="230V";if(!isSocket(it))it.power=500;it.controlled=type==="gniazdo_sterowane"?"tak":"nie";}
   if(TYPES[type].kind==="motor"){it.volt="230V";it.power=200;}
@@ -3911,7 +3910,7 @@ function setDraft(k,v){
     if(v==="air"){if(!it.airPower)it.airPower="bateria";if(!it.airVolt)it.airVolt="24V";}
     if(v==="zalania"&&!it.supplyVolt)it.supplyVolt="12V";
     if(v==="obecnosc"&&!it.connMode)it.connMode="tree";
-    if((v==="led"||v==="olox")&&(!it.volt||it.volt==="230V")){it.volt="24V";it.ledType=it.ledType||"WW";}
+    if((v==="led"||v==="olox")&&(!it.volt||it.volt==="230V")){it.volt="24V";it.ledType=it.ledType||"jednobarwna";}
     if(v==="olox")applyOloxModel(it,it.oloxModel||OLOX_CATALOG[0].id);
     if(v==="lampa"){it.volt="230V";it.dim="nie";it.power=20;}
     if(v==="led"&&!it.ledWPerM)it.ledWPerM=8;
@@ -4074,7 +4073,7 @@ function renderModal(){
     params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","48V","24V","12V","DALI"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>
     <label>Ściemniane <select onchange="setDraft('dim',this.value)"><option value="tak" ${it.dim==="tak"?"selected":""}>tak</option><option value="nie" ${it.dim==="nie"?"selected":""}>nie</option></select></label>`;
     if(it.volt==="24V"||it.volt==="12V"){
-      params+=`<label>Rodzaj LED <select onchange="setDraft('ledType',this.value)">${["RGB","RGBW","WW","jednobarwna"].map(v=>`<option ${it.ledType===v?"selected":""}>${v}</option>`).join("")}</select></label>
+      params+=`<label>Rodzaj LED <select onchange="setDraft('ledType',this.value)">${["jednobarwna","WW","RGB","RGBW"].map(v=>`<option ${it.ledType===v?"selected":""}>${v}</option>`).join("")}</select></label>
       <label>Wzmacniacz PWM <select onchange="setDraft('pwmAmp',this.value)"><option value="nie" ${it.pwmAmp!=="tak"?"selected":""}>nie</option><option value="tak" ${it.pwmAmp==="tak"?"selected":""}>tak — przez wzmacniacz sygnału PWM</option></select></label>
       <div class="small">LED ${it.volt}: <b>zabezpieczenie z wyjścia PS&B</b> (bezpiecznik wyjścia), różnicówka nie dotyczy. ${isRgbLed(it)
         ?"RGBW zajmuje <b>cały moduł</b> RGBW Dimmera — w dolnej tabeli przypiszesz egzemplarz <b>RGBW 1, RGBW 2…</b> (jak Nano, z magistralą Tree), bez wyboru kanału; limit to <b>"+ledDimmerLimit(it)+"W</b> na cały moduł."
@@ -4739,7 +4738,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v57</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v58</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6425,21 +6424,75 @@ function attachPlanBgImg(img,status){
 // ===== v54: automatyczny schemat Os / Ol / Olox (Piotrek, 2026-12-20) =====
 // Ręczny wybór (protManual/rcdManual/psuManual/treeManual/cableManual) nie jest nadpisywany.
 function v54Floor(r){const f=parseInt(r&&r.floor,10);return isNaN(f)?1:Math.max(0,f);}
+function v58CentralRcd(){return rcds.find(r=>r.phase==="CENTRAL")||null;}
+function v58ThreePhaseRcd(){return rcds.find(r=>r.phase==="3F")||rcds.find(r=>/^4P/.test(rcdType(r.id)))||null;}
 function v54EnsureRcds(){
-  const phases=["L1","L2","L3"];
-  phases.forEach(ph=>{
-    if(!rcds.some(r=>r.phase===ph)){
-      const free=rcds.find(r=>rcdIs1Phase(r.id)&&!r.phase);
-      if(free)free.phase=ph;
-      else{let n=1;while(rcds.some(r=>r.id==="R"+n))n++;
-        rcds.push({id:"R"+n,type:"2P 25A 30mA typ A",phase:ph,auto:true});}
-    }
+  // v58 (Piotrek 21:21): domyślnie 4 różnicówki jednofazowe + 5. trójfazowa.
+  // Pierwsza jednofazowa = centralna (rack, PS&B, urządzenia centralne),
+  // kolejne trzy = fazy L1/L2/L3 dla reszty urządzeń (schemat Os w ramach
+  // różnicówek 2–4), trójfazowa = obwody siłowe.
+  const sortR=()=>rcds.sort((a,b)=>parseInt(a.id.slice(1))-parseInt(b.id.slice(1)));
+  sortR();
+  const addRcd=(type,phase)=>{let n=1;while(rcds.some(r=>r.id==="R"+n))n++;
+    const r={id:"R"+n,type:type,phase:phase,auto:true};rcds.push(r);sortR();return r;};
+  let one=rcds.filter(r=>rcdIs1Phase(r.id));
+  while(one.length<4){addRcd("2P 25A 30mA typ A","");one=rcds.filter(r=>rcdIs1Phase(r.id));}
+  let central=rcds.find(r=>r.phase==="CENTRAL"&&rcdIs1Phase(r.id));
+  if(!central){central=one[0];central.phase="CENTRAL";}
+  const rest=one.filter(r=>r!==central);
+  ["L1","L2","L3"].forEach((ph,k)=>{
+    if(rest.some(r=>r.phase===ph))return;
+    const free=rest.find(r=>["L1","L2","L3"].indexOf(r.phase)<0)||rest[k];
+    if(free)free.phase=ph;
   });
-  if(!rcds.some(r=>/^4P/.test(rcdType(r.id)))){
-    let n=1;while(rcds.some(r=>r.id==="R"+n))n++;
-    rcds.push({id:"R"+n,type:"4P 40A 30mA typ A",phase:"3F",auto:true});
+  let three=v58ThreePhaseRcd();
+  if(!three)three=addRcd("4P 40A 30mA typ A","3F");
+  three.phase="3F";
+  sortR();
+}
+function v58AutoCentralAndForce(){
+  // Urządzenia centralne (PS&B, rack/zasilacze 0.0) pod pierwszą różnicówkę
+  // centralną, każde na własnym zabezpieczeniu — nigdy na zabezpieczeniu
+  // oświetlenia ani innego rodzaju. Obwody siłowe 3P pod trójfazową.
+  v54EnsureRcds();
+  const central=v58CentralRcd(), three=v58ThreePhaseRcd();
+  if(central){
+    const usedZ=new Set();
+    rooms.forEach(r=>r.items.forEach(it=>{
+      if(rcdOf(it)===central.id&&it.zManual&&it.z!=null&&it.z!=="")usedZ.add(+it.z);
+    }));
+    let z=1;
+    const nextZ=()=>{while(usedZ.has(z))z++;usedZ.add(z);return z++;};
+    modules.forEach(m=>{
+      if(!isPsuModule(m))return;
+      m.rcd=central.id;
+      if(!m.prot)m.prot="B16";
+      if(!m.zAuto||m.z==null){m.z=nextZ();m.zManual=true;m.zAuto=true;}
+      else usedZ.add(+m.z);
+    });
+    centralDevices.filter(d=>!d.supplyVolt||d.supplyVolt==="230V").forEach(d=>{
+      d.rcd=central.id;
+      if(!d.prot)d.prot="B16";
+      if(!d.zAuto||d.z==null){d.z=nextZ();d.zManual=true;d.zAuto=true;}
+      else usedZ.add(+d.z);
+    });
   }
-  rcds.sort((a,b)=>parseInt(a.id.slice(1))-parseInt(b.id.slice(1)));
+  if(three){
+    const usedZ=new Set();
+    rooms.forEach(r=>r.items.forEach(it=>{
+      if(rcdOf(it)===three.id&&it.zManual&&it.z!=null&&it.z!=="")usedZ.add(+it.z);
+    }));
+    centralEntries().forEach(e=>{
+      if(rcdOf(e.it)===three.id&&e.it.z!=null)usedZ.add(+e.it.z);
+    });
+    let z=1;
+    rooms.forEach(r=>r.items.forEach(it=>{
+      if(it.rcdManual||noRcd(it))return;
+      if(!(protIs3P(protOf(it))||(it.volt||"")==="400V"))return;
+      it.rcd=three.id;
+      if(!it.zAuto||it.z==null){while(usedZ.has(z))z++;it.z=z;usedZ.add(z);z++;it.zManual=true;it.zAuto=true;}
+    }));
+  }
 }
 function v54RcdSums(exclude){
   const sums={}, seen=new Set();
@@ -6483,6 +6536,9 @@ function v54AutoOs(){
     if(exclude.has(i+":"+j))return;
     const rid=rcdOf(it);if(rid&&it.zManual)zNext[rid]=Math.max(zNext[rid]||0,+it.z||0);
   }));
+  centralEntries().forEach(e=>{ // centralne mają własne Z — Os ich nie dubluje
+    const rid=rcdOf(e.it);if(rid&&e.it.z!=null)zNext[rid]=Math.max(zNext[rid]||0,+e.it.z||0);
+  });
   const assign=(group,prot,phaseIdx)=>{
     const ph=["L1","L2","L3"][phaseIdx%3];
     const amps=protAmpsOf(prot);
@@ -6593,6 +6649,7 @@ function v54AutoOlCable(){
 }
 function autoSchemeV54(){
   rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
+  v58AutoCentralAndForce();
   v54AutoOlCable();v54AutoPsu();v54AutoTree();v54AutoOs();
 }
 function setPsbDeviceOut(kind,key,v){
@@ -6669,7 +6726,7 @@ function psbOutputsHtml(m){
      on.map(d=>{const kind=d.foreign?"foreign":(d.module?"module":(d.exemplar?"exemplar":"item"));
        const key=d.foreign?d.centralDevice.id:(d.module?modules.indexOf(d.module):(d.exemplar?d.exemplar:(d.i+":"+d.j)));
        const isAmp=(d.it&&hasPwmAmp(d.it))||(d.foreign&&/wzmacniacz pwm/i.test(d.centralDevice.foreignType||d.centralDevice.name||""));
-       return `<div class="moddev ${isAmp?"ampdev":"busdev"}">${isAmp?'<span class="ampbadge">WZMACNIACZ PWM</span> ':""}<b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span> <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;}).join("")+
+       return `<div class="moddev busdev"><b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span>${isAmp?' <span class="ampnote">wzmacniacz PWM</span>':""} <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;}).join("")+
      `</div>`;}).join("");
 }
 function v55AutoForeign(){
@@ -6694,20 +6751,21 @@ function v55AutoForeign(){
   }));
 }
 function v55AutoRelay(){
+  // v58: przypisania automatyczne przebudowujemy od zera w kolejności
+  // obwodów, omijając wyjścia zajęte ręcznie/inaczej — bez dubli Q1/Q1.
   const relays=sortedModules().filter(m=>m.type==="Relay Extension");
   const used=new Set();
   rooms.forEach(r=>r.items.forEach(it=>{
-    if(it.modAutoRelay&&(it.dim==="tak"||it.type!=="lampa")){it.mod="";it.modOut="";delete it.modAutoRelay;}
+    if(it.modAutoRelay){it.mod="";it.modOut="";delete it.modAutoRelay;}
   }));
   rooms.forEach(r=>r.items.forEach(it=>{
-    if(it.mod&&it.modOut&&relays.some(m=>m.id===it.mod)&&!it.modAutoRelay)
-      used.add(it.mod+"|"+String(it.modOut).toUpperCase());
+    if(it.mod&&it.modOut&&relays.some(m=>m.id===it.mod))
+      String(it.modOut).toUpperCase().split("/").forEach(o=>used.add(it.mod+"|"+o.trim()));
   }));
   const free=[];
   relays.forEach(m=>{for(let q=1;q<=14;q++)if(!used.has(m.id+"|Q"+q))free.push({mod:m.id,out:"Q"+q});});
   rooms.forEach(r=>r.items.forEach(it=>{
     if(it.type!=="lampa"||(it.volt||"230V")!=="230V"||it.dim==="tak"||it.modManual)return;
-    if(it.modAutoRelay&&it.mod&&it.modOut)return; // już przypisane automatycznie
     if(it.mod&&it.mod!=="brak")return; // przypisane inaczej (stary projekt) — nie ruszamy
     const f=free.shift();if(!f)return;
     it.mod=f.mod;it.modOut=f.out;it.modAutoRelay=true;
@@ -6770,7 +6828,14 @@ function v57AutoDimmer(){
     let chosen=null,channels=null;
     for(const m of dimmers){
       const free=["R","G","B","W"].filter(c=>!(used[m.id]&&used[m.id].has(c)));
-      if(free.length>=want){chosen=m;channels=free.slice(0,want);break;}
+      if(free.length<want)continue;
+      chosen=m;
+      if(want===2){ // WW: najpierw pary R+G / B+W, potem pozostałe
+        const pair=[["R","G"],["B","W"],["R","B"],["R","W"],["G","B"],["G","W"]]
+          .find(p=>p.every(c=>free.indexOf(c)>=0));
+        channels=pair||free.slice(0,2);
+      }else channels=free.slice(0,1);
+      break;
     }
     if(!chosen){ // wszystkie kanały zajęte — dokładamy kolejny dimmer
       const psu=psuModules()[0], rail=psu?Math.max(1,+psu.rail||1):(dimmers[0].rail||1);
