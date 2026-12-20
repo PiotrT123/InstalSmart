@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v59</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v60</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v59</h1>
+<header><h1>Program do rozdzielnicy – v60</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1569,7 +1569,7 @@ function incompleteReasons(c){
   if(prot==="nieprzypisane"||/nieprzypisane|nieprzypisana/.test(prot))out.push("zabezpieczenie");
   if(!noRcd(it)&&rcdOf(it)==="")out.push("różnicówka");
   if(phaseConflict(prot,rcdOf(it)))out.push("fazy 3P/1-fazowa");
-  if(!it.centralEntry&&!isAir(it)&&!isRack(it)){
+  if(!it.centralEntry&&!isAir(it)&&!isRack(it)&&!isGd(it)){
     if(!it.mod)out.push("moduł");
     else if(/uzupełnij wyjście|wybierz wyjście/.test(ctrlLabel(it)))out.push("wyjście");
   }
@@ -1916,6 +1916,7 @@ function psuOutputLoad(mid,out){
 function isSocket(it){return it.type==="gniazdo"||it.type==="gniazdo_sterowane";}
 function isForceSocket(it){return isSocket(it)&&it.volt==="400V";} // gniazdo siłowe (GD i GDs)
 function isGds(it){return isSocket(it)&&(it.type==="gniazdo_sterowane"||it.controlled==="tak");}
+function isGd(it){return isSocket(it)&&!isGds(it);} // GD niesterowane: bez modułu (Piotrek 22:09)
 function socketLoadAmps(it){return isForceSocket(it)?((+it.power||0)/(400*1.732)):0;} // wpisane obciążenie siły
 function socketMaxProt(it){const a=socketLoadAmps(it);return a<=16?16:([20,25,32,40,50,63].find(x=>x>=a)||63);}
 const SOCKET_AMPS=16;
@@ -2171,6 +2172,7 @@ function ctrlLabel(it){
   if(isAirCable(it))return "Air (komunikacja bezprzewodowa) · zasilanie kablem "+(isAir230(it)?"230V":"24V")+
     (isAir24(it)&&it.psuMod?(" · zasilanie: "+it.psuMod+" "+((it.psuOut||"").trim()||"(wybierz wyjście)")):"");
   if(isRack(it))return "Rack 1";
+  if(isGd(it))return "— brak / niesterowane";
   if(!it.mod)return "nieprzypisane";
   if(it.mod==="brak")return "— brak / niesterowane";
   if(isNanoId(it.mod)){
@@ -2789,6 +2791,13 @@ function defaultSourceOf(i,j,n){
   if(isAirWireless(it))return "Air — bez kabla";
   if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // Touch/Cob Tree itd.
   if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
+  if(it.gdGroup&&n===1){ // wypust do następnego pomieszczenia: źródło z poprzedniego GD/GDs
+    const tags=computeTags();let src=null;
+    rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{
+      if(x.gdGroup!==it.gdGroup||ri>i||(ri===i&&jj>=j))return;
+      src=tags.get(ri+":"+jj)+"/"+(+x.count||1);}));
+    if(src)return src;
+  }
   // v49: Olox (Tree i PWM) ma źródło RG1 — magistrala Tree to komunikacja,
   // nie źródło zasilania/kabla. Cob DI i Air kablem też z RG1.
   return n===1?"RG1":tag+"/"+(n-1);
@@ -3460,7 +3469,7 @@ function assignBulkMod(){
     const [i,j]=key.split(":").map(Number);
     const it=rooms[i]&&rooms[i].items[j];
     if(!it)return;
-    if(isAir(it)){skipped++;return;} // Air bez modułu i kabla
+    if(isAir(it)||isGd(it)){skipped++;return;} // Air i GD bez modułu
     if(bulkMod==="__none"){it.mod="";it.modOut="";it.modManual=true;delete it.modAutoRelay;done++;return;}
     if(bulkMod==="brak"){it.mod="brak";it.modOut="";it.modManual=true;delete it.modAutoRelay;done++;return;}
     if(isRgbwId(bulkMod)){
@@ -3679,7 +3688,7 @@ function calc(){
           (rid&&rid!=="brak"?` <label>Z<input type="number" value="${it.zManual?it.z:""}" placeholder="auto" onchange="setZ(${c.i},${c.j},this.value)"></label><div class="small"><b>${esc(rcdLabel(c.i,c.j))}</b></div>`:"");
       const modCell=!first?esc(ctrlLabel(it)):it.centralEntry?(esc(ctrlLabel(it))+(it.centralCustom?` <button class="del" title="Usuń urządzenie centralne" onclick="delCentralDevice('${esc(it.centralId)}')">usuń</button>`:"")):isAir(it)?(isAir24(it)
         ?esc(ctrlLabel(it))+psuCtlHtml(it.psuMod||"",it.psuOut||"",`setPsuAssign(${c.i},${c.j},this.value)`,`setPsuOut(${c.i},${c.j},this.value)`)
-        :esc(ctrlLabel(it))):isRack(it)?"— Rack 1":(()=>{
+        :esc(ctrlLabel(it))):isRack(it)?"— Rack 1":isGd(it)?"— brak / niesterowane":(()=>{
         const compat=compatibleModules(it);
         const curNano=isNanoId(it.mod);
         const curRgbw=isRgbwId(it.mod);
@@ -3968,6 +3977,7 @@ function draftOutlet(d){
 // (Nano 2, Nano 3… / RGBW 2…) z tą samą magistralą i zasilaniem.
 function circuitCopy(it,taken){
   const c=JSON.parse(JSON.stringify(it));
+  delete c.gdGroup; // kopia obwodu = osobny obwód, własne zabezpieczenie
   if(isNanoId(c.mod)){
     let n=1;while(taken.nano.has(n))n++;taken.nano.add(n);c.mod=nanoId(n);
   }else if(isRgbwId(c.mod)){
@@ -4031,13 +4041,24 @@ function saveModal(){
   closeModal();
   renderAll();
   if(jumpRoom!=null&&rooms[jumpRoom]){
-    // Wypust do kolejnego pomieszczenia: ten sam GD/GDs jako nowy obwód
-    // w wskazanym pomieszczeniu i od razu otwarte jego okno (zwiększysz
-    // tam ilość wypustów; obciążenia/zabezpieczenia sumują się automatem).
+    // Wypust do kolejnego pomieszczenia: GD w wskazanym pomieszczeniu na
+    // TYM SAMYM zabezpieczeniu co obwód źródłowy (Piotrek 22:05), nie osobne
+    // B16. Powiązanie gdGroup — automat przypisuje grupę jednym B16.
+    // Od razu otwarte okno nowego pomieszczenia (zwiększysz tam wypusty).
+    if(!isForceSocket(it)&&!it.gdGroup)
+      it.gdGroup="gd"+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
     const clone=JSON.parse(JSON.stringify(it));
     clone.count=1;
-    delete clone.prot;delete clone.protCustom;delete clone.rcd;delete clone.z;
-    delete clone.zManual;delete clone.zAuto;delete clone.protManual;delete clone.rcdManual;
+    if(isGd(clone)){delete clone.mod;delete clone.modOut;delete clone.modManual;delete clone.modAutoRelay;}
+    if(it.gdGroup&&(it.protManual||it.rcdManual||(it.zManual&&!it.zAuto))){
+      // ręczne zabezpieczenie źródła: wypust dziedziczy je wprost
+      clone.prot=it.prot;clone.rcd=it.rcd;clone.z=it.z;
+      clone.protManual=it.protManual;clone.rcdManual=it.rcdManual;
+      clone.zManual=it.zManual;delete clone.zAuto;delete clone.protCustom;
+    }else{
+      delete clone.prot;delete clone.protCustom;delete clone.rcd;delete clone.z;
+      delete clone.zManual;delete clone.zAuto;delete clone.protManual;delete clone.rcdManual;
+    }
     delete clone.planRoute;delete clone.planRoutes;
     const rc=rooms[jumpRoom].planRect;
     if(rc){clone.planPositions=[{x:rc.x+rc.w/2,y:rc.y+rc.h/2}];clone.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};}
@@ -4120,7 +4141,7 @@ function renderModal(){
       ?"Gniazdo <b>siłowe 400V</b> — osobne zabezpieczenie <b>B16 3P</b> pod różnicówką trójfazową, kabel min. <b>YDYp 5x2,5mm²</b>. Wpisz większe obciążenie, a program dobierze większe zabezpieczenie i grubszy kabel (np. 5x4mm²)."
       :isGds(it)
       ?"Gniazda <b>sterowane GDs</b> — kabel min. <b>YDYp 3x2,5mm²</b>, zabezpieczenie <b>B16</b>: do <b>5 szt.</b> na jedno, szóste dokłada drugie i rozbija po 3. Różnicówki te same co oświetlenie, równo na fazy."
-      :"Gniazdo <b>GD</b> — kabel min. <b>YDYp 3x2,5mm²</b>, każde pomieszczenie min. jedno <b>B16</b>, każdy obwód osobne B16. Różnicówki te same co oświetlenie, równo na fazy."}</div>`;
+      :"Gniazdo <b>GD</b> — kabel min. <b>YDYp 3x2,5mm²</b>, każde pomieszczenie min. jedno <b>B16</b>, każdy obwód osobne B16. Wypust do kolejnego pomieszczenia idzie na <b>tym samym zabezpieczeniu</b> co obwód źródłowy. Różnicówki te same co oświetlenie, równo na fazy."}</div>`;
   }else if(t.kind==="power"||t.kind==="motor"||t.kind==="lvpower"){
     params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","400V","24V","12V"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>`;
     if(t.kind==="power")
@@ -4771,7 +4792,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v59</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v60</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6686,6 +6707,7 @@ function autoSchemeV54(){
   v54AutoOlCable();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();
 }
 function v59AutoSockets(){
+  rooms.forEach(r=>r.items.forEach(it=>{if(isGd(it)){delete it.mod;delete it.modOut;delete it.modManual;delete it.modAutoRelay;}})); // GD bez modułu
   // v59 (Piotrek 21:55 i 21:58): GD każdy obwód osobne B16 (pomieszczenie
   // min. jedno), GDs do 5 szt. na jedno B16, szóste dokłada drugie i rozbija
   // po 3 (jak oświetlenie); siła osobne B16 3P / większe przy obciążeniu.
@@ -6761,7 +6783,12 @@ function v59AutoSockets(){
     group.forEach(x=>{x.it.prot=prot;delete x.it.protCustom;x.it.rcd=r.id;
       x.it.z=zNext[r.id];x.it.zAuto=true;x.it.zManual=true;});
   };
-  gd.forEach(x=>assignPhase([x],"B16")); // każdy obwód GD osobne B16
+  // każdy obwód GD osobne B16, ale wypust do kolejnego pomieszczenia
+  // (gdGroup) dzieli zabezpieczenie z obwodem źródłowym
+  const gdGroups=new Map();
+  gd.forEach(x=>{const k=x.it.gdGroup||("solo"+x.i+":"+x.j);
+    if(!gdGroups.has(k))gdGroups.set(k,[]);gdGroups.get(k).push(x);});
+  gdGroups.forEach(g=>assignPhase(g,"B16"));
   if(gds.length){
     const total=gds.reduce((a,x)=>a+(+x.it.count||1),0);
     const groups=Math.max(1,Math.ceil(total/5));
