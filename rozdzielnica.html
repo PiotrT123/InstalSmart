@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v56</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v57</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -91,6 +91,8 @@ td select{padding:4px;font-size:13px}td input[type=number]{width:56px;padding:4p
 .moddev{font-size:13px;border-top:1px dashed #cfe3c5;padding:5px 0}
 .moddev b.out{background:#eef6ee;border:1px solid #9dbf8a;border-radius:6px;padding:1px 6px;white-space:nowrap}
 .moddev.busdev{margin-left:14px;border-top:1px dotted #d8ead0}
+.moddev.ampdev{margin-left:14px;background:#fff3cd;border:2px solid #e0a800;border-radius:8px;padding:6px 8px}
+.ampbadge{background:#e0a800;color:#fff;font-weight:bold;border-radius:6px;padding:1px 7px;white-space:nowrap}
 .modedit{border:1px solid #d8e8cf;border-radius:10px;padding:8px;margin:7px 0;background:#f7fbf5}
 .itemline{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .itemline .meta{font-size:13px;color:#33512e}
@@ -242,7 +244,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v56</h1>
+<header><h1>Program do rozdzielnicy – v57</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -2219,7 +2221,7 @@ function moduleLoadWarnings(){
       ensureRgbwFields(it);
       const lim=ledDimmerLimit(it);
       if(totalPower(it)>lim&&!hasPwmAmp(it))
-        add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W "+ledDimmerWhat(it)+" (RGBW 24V Dimmer Tree). Jeśli obwód idzie przez wzmacniacz sygnału PWM, zaznacz „wzmacniacz PWM” w oknie urządzenia.");
+        add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W "+ledDimmerWhat(it)+" (RGBW 24V Dimmer Tree). Wzmacniacz PWM dolicza się sam po przekroczeniu limitu — tu wyłączony ręcznie w oknie urządzenia.");
       const host=moduleById(it.rgbwHost);
       if(!it.rgbwHost)add(i,j,rgbwLabel(it.mod)+" nie ma wybranej magistrali Tree — wybierz ją w tabeli (dimmer liczy się do magistrali).");
       else if(!host)add(i,j,"Magistrala Tree "+rgbwBusLabel(it)+" dla "+rgbwLabel(it.mod)+" nie istnieje (moduł "+it.rgbwHost+" usunięty?) — wybierz inną w tabeli.");
@@ -2288,7 +2290,7 @@ function moduleLoadWarnings(){
       else if(!isWwLed(it)&&!/^[RGBW]$/.test(out.toUpperCase()))
         add(i,j,(isOloxPwm(it)?"Lampa PWM":"Jednokolorowe LED")+" zajmuje jeden kanał dimmera "+m.id+" — wybierz kanał R/G/B/W w tabeli.");
       else if(totalPower(it)>lim&&!hasPwmAmp(it))
-        add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W "+ledDimmerWhat(it)+" RGBW Dimmera (2,1A na kanał). Jeśli obwód idzie przez wzmacniacz sygnału PWM, zaznacz „wzmacniacz PWM” w oknie urządzenia.");
+        add(i,j,"Moc "+totalPower(it)+" W przekracza "+lim+"W "+ledDimmerWhat(it)+" RGBW Dimmera (2,1A na kanał). Wzmacniacz PWM dolicza się sam po przekroczeniu limitu — tu wyłączony ręcznie w oknie urządzenia.");
     }
     if(m.type==="Power Supply & Backup"&&out&&!it.psuMod){
       psuOut[m.id+" "+out]=(psuOut[m.id+" "+out]||0)+amps;
@@ -3924,6 +3926,7 @@ function setDraft(k,v){
     if(!it.cableManual)delete it.cable;
     }
   if(k==="oloxModel")applyOloxModel(it,v); // moc max / 24V / ściemniane z katalogu
+  if(k==="pwmAmp"){it.pwmAmpManual=true;delete it.pwmAmpAuto;} // ręczny wybór wzmacniacza zostaje
   if(k==="count"&&isPureTree(it))it.count=1;
   if((k==="volt"||k==="ledType")&&!it.cableManual)delete it.cable;
   // Uwaga: edycja w oknie NIE rusza przypisań z dolnej tabeli (moduł/wyjście, zabezpieczenie, różnicówka)
@@ -4065,8 +4068,8 @@ function renderModal(){
     <label>Ściemniane <select disabled><option selected>tak</option></select></label>
     ${isOloxPwm(it)?`<label>Wzmacniacz PWM <select onchange="setDraft('pwmAmp',this.value)"><option value="nie" ${it.pwmAmp!=="tak"?"selected":""}>nie</option><option value="tak" ${it.pwmAmp==="tak"?"selected":""}>tak — przez wzmacniacz sygnału PWM</option></select></label>
     <div class="small">${totalPower(it)>ledDimmerLimit(it)
-      ?"Moc grupy <b>"+fmtA(totalPower(it))+" W</b> przekracza limit <b>"+ledDimmerLimit(it)+" W</b> "+(m.ch===4?"całego dimmera":"kanału dimmera")+" — wybierz wzmacniacz PWM albo zmniejsz liczbę lamp. Przy wzmacniaczu pola zasilanie/wyjście (zasilanie wzmacniacza) pojawią się w dolnej tabeli."
-      :"Moc grupy <b>"+fmtA(totalPower(it))+" W</b> mieści się w limicie <b>"+ledDimmerLimit(it)+" W</b> "+(m.ch===4?"całego dimmera":"kanału dimmera")+". Wzmacniacz PWM wybierz, gdy obwód faktycznie idzie przez wzmacniacz."}</div>`:""}`;
+      ?"Moc grupy <b>"+fmtA(totalPower(it))+" W</b> przekracza limit <b>"+ledDimmerLimit(it)+" W</b> "+(m.ch===4?"całego dimmera":"kanału dimmera")+" — <b>wzmacniacz PWM dolicza się sam</b> (zasilanie wzmacniacza z PS&B, wyjście 6, do zmiany w dolnej tabeli)."
+      :"Moc grupy <b>"+fmtA(totalPower(it))+" W</b> mieści się w limicie <b>"+ledDimmerLimit(it)+" W</b> "+(m.ch===4?"całego dimmera":"kanału dimmera")+". Po przekroczeniu limitu wzmacniacz PWM doliczy się sam."}</div>`:""}`;
   }else if(t.kind==="lamp"){
     params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","48V","24V","12V","DALI"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>
     <label>Ściemniane <select onchange="setDraft('dim',this.value)"><option value="tak" ${it.dim==="tak"?"selected":""}>tak</option><option value="nie" ${it.dim==="nie"?"selected":""}>nie</option></select></label>`;
@@ -4078,7 +4081,7 @@ function renderModal(){
         :isWwLed(it)
         ?"WW zajmuje <b>dwa kanały</b> modułu RGBW Dimmera na szynie — w dolnej tabeli wybierzesz parę kanałów (np. R+G albo B+W), dwa kanały zostają wolne; limit to <b>"+ledDimmerLimit(it)+"W</b> (2 kanały)."
         :"Jednokolorowe LED zajmuje <b>jeden kanał</b> modułu RGBW Dimmera na szynie; limit to <b>"+ledDimmerLimit(it)+"W</b> na kanał."}
-      Jeśli obwód jest mocniejszy i idzie przez wzmacniacz sygnału PWM, zaznacz „tak” — program oznaczy urządzenie „wzmacniacz PWM” i pokaże tylko informację zamiast ostrzeżenia o limicie. Kabel nadal dobierasz pod obciążenie.</div>`;
+      Po przekroczeniu limitu kanału/pary/modułu <b>wzmacniacz PWM dolicza się sam</b> — program oznaczy urządzenie „wzmacniacz PWM” i pokaże tylko informację zamiast ostrzeżenia o limicie. Kabel nadal dobierasz pod obciążenie.</div>`;
     }
   }else if(isSocket(it)){
     params+=it.type==="gniazdo"
@@ -4116,7 +4119,8 @@ function renderModal(){
       ?"Czujnik obecności pod <b>wejście cyfrowe</b> — w dolnej tabeli wybierzesz DI Extension / Miniserver / Compact / Dimmer i konkretne wejście I; nie liczy się do magistrali Tree."
       :"Czujnik obecności na <b>magistrali Tree</b> — magistralę wybierzesz w dolnej tabeli. Jeśli ten egzemplarz idzie pod wejście cyfrowe, zmień podłączenie powyżej."}</div>`;
   if(it.type==="laser"||it.type==="kurtynowy")params+=`<div class="small">Wejście cyfrowe czujnika przypiszesz w dolnej tabeli (DI Extension / Miniserver / Compact / Dimmer, konkretne wejście I).</div>`;
-  if((t.kind==="lamp"||t.kind==="power"||t.kind==="motor"||t.kind==="lvpower")&&!isSocket(it)){
+  if((t.kind==="lamp"||t.kind==="power"||t.kind==="motor"||t.kind==="lvpower")&&!isSocket(it)&&it.type!=="led"){
+    // v57: taśma LED bez pola „moc / szt.” — moc tylko z W/m x metry trasy.
     params+=`<label>Moc ${isOlox(it)?"/ lampa (max)":t.kind==="lamp"?"/ szt.":""} [W] <input type="number" step="0.1" value="${it.power||0}" onchange="setDraft('power',+this.value)"></label>
     <label>Pobór prądu razem [A] <input type="number" step="0.01" value="${draftAmps(it).toFixed(2)}" onchange="setDraftAmps(this.value)"></label>
     <div class="small">Razem grupa: <b>${fmtA(totalPower(it))} W</b>, ok. <b>${fmtA(draftAmps(it))} A</b>. Wpisanie prądu przelicza moc.</div>`;
@@ -4735,7 +4739,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v56</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v57</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6664,7 +6668,8 @@ function psbOutputsHtml(m){
     return `<div class="moddev"><b class="out">wyjście ${n}</b> <span class="small">bezpiecznik ${psuFuseAmps("wyjście "+n)}A · obciążenie ok. ${load.toFixed(1)} A${on.length?"":" · wolne"}</span>`+
      on.map(d=>{const kind=d.foreign?"foreign":(d.module?"module":(d.exemplar?"exemplar":"item"));
        const key=d.foreign?d.centralDevice.id:(d.module?modules.indexOf(d.module):(d.exemplar?d.exemplar:(d.i+":"+d.j)));
-       return `<div class="moddev busdev"><b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span> <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;}).join("")+
+       const isAmp=(d.it&&hasPwmAmp(d.it))||(d.foreign&&/wzmacniacz pwm/i.test(d.centralDevice.foreignType||d.centralDevice.name||""));
+       return `<div class="moddev ${isAmp?"ampdev":"busdev"}">${isAmp?'<span class="ampbadge">WZMACNIACZ PWM</span> ':""}<b>${esc(d.tag)}</b> ${esc(psuDevName(d))} <span class="small">(${esc(d.room)})</span> <label>wyjście <select onchange="setPsbDeviceOut('${kind}','${key}',this.value)">${[1,2,3,4,5,6,7].map(x=>`<option value="${x}" ${x===n?"selected":""}>${x}</option>`).join("")}</select></label></div>`;}).join("")+
      `</div>`;}).join("");
 }
 function v55AutoForeign(){
@@ -6708,7 +6713,97 @@ function v55AutoRelay(){
     it.mod=f.mod;it.modOut=f.out;it.modAutoRelay=true;
   }));
 }
-function autoSchemeV55(){autoSchemeV54();v55AutoForeign();v55AutoRelay();}
+// ===== v57: dimmer i wzmacniacz PWM z automatu (Piotrek 20:51–20:57) =====
+function v57DimmerModules(){return sortedModules().filter(m=>m.type==="RGBW 24V Dimmer Tree");}
+function v57EnsureDimmer(){
+  const d=v57DimmerModules(); if(d.length)return d[0];
+  // Brak dimmera na szynie, a jest lampa PWM/taśma — dokładamy dimmer sami,
+  // żeby obwód miał się pod co przyporządkować (nie pod Tree Extension).
+  const psu=psuModules()[0], rail=psu?Math.max(1,+psu.rail||1):1;
+  const m={id:nextModuleId(),type:"RGBW 24V Dimmer Tree",rail:rail,
+    pos:nextPosOnRail(rail),autoAdded:true};
+  modules.push(m); return m;
+}
+function v57AutoDimmer(){
+  // Spot WW PWM, lampy PWM i taśmy LED same pod dimmer RGBW i kanał:
+  // jednobarwne/Spot WW = 1 kanał, WW = para kanałów, RGBW/RGB i lampy
+  // PWM RGBW = cały moduł (egzemplarz RGBW 1, 2…). Ręczne przypisanie
+  // (modManual) zostaje, chyba że wskazuje moduł niepasujący (np. Tree
+  // Extension przy lampie PWM) — wtedy automat poprawia.
+  const needs=[];
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(!(isLedLv(it)||isOloxPwm(it)))return;
+    const whole=isRgbLed(it)||isOloxPwm4(it);
+    if(whole){
+      if(isRgbwId(it.mod))return;
+      if(it.modManual&&it.mod&&it.mod!=="brak")return;
+      needs.push({it:it,whole:true}); return;
+    }
+    const cur=it.mod&&it.mod!=="brak"&&!isRgbwId(it.mod)&&!isNanoId(it.mod)?moduleById(it.mod):null;
+    const okMod=cur&&moduleCompatible(it,cur);
+    const out=(it.modOut||"").trim().toUpperCase();
+    const okOut=isWwLed(it)?/^[RGBW]\+[RGBW]$/.test(out):/^[RGBW]$/.test(out);
+    if(okMod&&okOut)return;
+    if(it.modManual&&okMod&&out)return; // ręcznie wybrany moduł i wyjście
+    needs.push({it:it,whole:false});
+  }));
+  if(!needs.length)return;
+  // zajęte kanały dimmerów na szynie (ręczne i już przypisane)
+  const used={};
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(!(isLedLv(it)||isOloxPwm(it))||isRgbLed(it)||isOloxPwm4(it))return;
+    const m=it.mod&&moduleById(it.mod);
+    if(!m||m.type!=="RGBW 24V Dimmer Tree")return;
+    used[m.id]=used[m.id]||new Set();
+    (it.modOut||"").toUpperCase().split("+").forEach(c=>{if(/^[RGBW]$/.test(c))used[m.id].add(c);});
+  }));
+  needs.forEach(n=>{
+    const it=n.it;
+    if(n.whole){
+      let no=1;while(usedRgbwNos().indexOf(no)>=0)no++;
+      it.mod=rgbwId(no);it.modOut="";ensureRgbwFields(it);
+      delete it.modManual; return;
+    }
+    let dimmers=v57DimmerModules();
+    if(!dimmers.length)dimmers=[v57EnsureDimmer()];
+    const want=isWwLed(it)?2:1;
+    let chosen=null,channels=null;
+    for(const m of dimmers){
+      const free=["R","G","B","W"].filter(c=>!(used[m.id]&&used[m.id].has(c)));
+      if(free.length>=want){chosen=m;channels=free.slice(0,want);break;}
+    }
+    if(!chosen){ // wszystkie kanały zajęte — dokładamy kolejny dimmer
+      const psu=psuModules()[0], rail=psu?Math.max(1,+psu.rail||1):(dimmers[0].rail||1);
+      chosen={id:nextModuleId(),type:"RGBW 24V Dimmer Tree",rail:rail,
+        pos:nextPosOnRail(rail),autoAdded:true};
+      modules.push(chosen); channels=["R","G","B","W"].slice(0,want);
+    }
+    it.mod=chosen.id; it.modOut=channels.join("+");
+    used[chosen.id]=used[chosen.id]||new Set();
+    channels.forEach(c=>used[chosen.id].add(c));
+    delete it.modManual;
+  });
+}
+function v57AutoPwmAmp(){
+  // Wzmacniacz PWM sam dolicza się po przekroczeniu limitu: 50 W na kanał,
+  // 100 W WW, 200 W RGBW (spoty i taśma), bez ręcznego zaznaczania.
+  // Ręczny wybór w oknie urządzenia (pwmAmpManual) zostaje.
+  const psu=psuModules()[0];
+  rooms.forEach(r=>r.items.forEach(it=>{
+    if(!(isLedLv(it)||isOloxPwm(it))||it.pwmAmpManual)return;
+    if(totalPower(it)>ledDimmerLimit(it)){
+      it.pwmAmp="tak"; it.pwmAmpAuto=true;
+      if(psu&&!it.psuManual){it.psuMod=psu.id;it.psuOut="wyjście 6";}
+    }else if(it.pwmAmpAuto){
+      it.pwmAmp="nie"; delete it.pwmAmpAuto;
+    }
+  }));
+}
+function autoSchemeV55(){
+  rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
+  v57AutoDimmer();
+  autoSchemeV54();v57AutoPwmAmp();v55AutoForeign();v55AutoRelay();
+}
 
 function renderAll(){autoSchemeV55();normalizeProtectionValues();normalizeExemplarPsu();normalizeRgbwRailPsu();renderModules();renderBoardDevices();renderBoardViz();renderRcds();renderFloorPlan();calc();renderSchematic();autosave();}
 initProjects();
