@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v58</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v59</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -243,7 +243,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v58</h1>
+<header><h1>Program do rozdzielnicy – v59</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1914,12 +1914,16 @@ function psuOutputLoad(mid,out){
 // Gniazda GD/GDs: bez mocy obciążenia (nie wiadomo, co będzie wpięte) — liczy się
 // tylko przepustowość gniazda 16A: zabezpieczenie max B16, kabel min. pod 16A (2,5 mm² wg A2).
 function isSocket(it){return it.type==="gniazdo"||it.type==="gniazdo_sterowane";}
-function isForceSocket(it){return it.type==="gniazdo"&&it.volt==="400V";} // gniazdo siłowe
+function isForceSocket(it){return isSocket(it)&&it.volt==="400V";} // gniazdo siłowe (GD i GDs)
+function isGds(it){return isSocket(it)&&(it.type==="gniazdo_sterowane"||it.controlled==="tak");}
+function socketLoadAmps(it){return isForceSocket(it)?((+it.power||0)/(400*1.732)):0;} // wpisane obciążenie siły
+function socketMaxProt(it){const a=socketLoadAmps(it);return a<=16?16:([20,25,32,40,50,63].find(x=>x>=a)||63);}
 const SOCKET_AMPS=16;
 function socketProtOk(prot,it){
   const p=String(prot||"").trim().toUpperCase();
-  // gniazdo siłowe 400V: zabezpieczenie 3P max 16A; zwykłe 230V: B max 16A
-  if(it&&isForceSocket(it))return /^[BC](6|10|13|16) 3P$/.test(p);
+  // gniazdo siłowe 400V: B16 3P, przy większym wpisanym obciążeniu większe 3P;
+  // zwykłe 230V: B max 16A
+  if(it&&isForceSocket(it)){const m=p.match(/^[BC](\d+) 3P$/);return !!m&&+m[1]<=socketMaxProt(it);}
   return /^B(6|10|13|16)$/.test(p);
 }
 function socketProtWarning(it){
@@ -1928,7 +1932,7 @@ function socketProtWarning(it){
   if(p==="nieprzypisane"||p==="brak")return "";
   if(socketProtOk(p,it))return "";
   return isForceSocket(it)
-    ?"Gniazdo siłowe 400V/16A: zabezpieczenie "+p+" nie pasuje — ma być 3P max 16A (np. B16 3P). Zmień w dolnej tabeli."
+    ?"Gniazdo siłowe 400V: zabezpieczenie "+p+" nie pasuje — ma być 3P max "+socketMaxProt(it)+"A (B16 3P, przy większym obciążeniu większe). Zmień w dolnej tabeli."
     :"Gniazdo 16A: zabezpieczenie "+p+" jest za duże — max B16. Zmień w dolnej tabeli.";
 }
 // Taśma LED Ol: długość kreski trasy ze skali rzutu x W/m wpisane przez
@@ -1941,7 +1945,8 @@ function ledRoutePower(it){
   return Math.round(len*ledWPerM(it)*10)/10;
 }
 function totalPower(it){
-  if(isSocket(it)||isAir(it))return 0; // Air bez kabla i bez obciążenia obwodu
+  if(isSocket(it))return isForceSocket(it)?(+it.power||0):0; // siła: wpisane obciążenie; GD/GDs 230V bez mocy
+  if(isAir(it))return 0; // Air bez kabla i bez obciążenia obwodu
   const rp=ledRoutePower(it);
   if(rp!=null)return rp; // cała taśma z kreski, nie moc/szt. x wypusty
   return (+it.power||0)*(+it.count||1);
@@ -1955,7 +1960,7 @@ function suggestedProtection(it){
   if(isLedLv(it))return psuProtectionOf(it); // LED: bezpiecznik wyjścia PS&B
   if(isFlood12(it))return psuProtectionOf(it);
   if(isCentral(it))return psuEligible(it)?psuProtectionOf(it):"Funkcje centralne";
-  if(isSocket(it))return isForceSocket(it)?"B16 3P":"B16"; // gniazdo 16A (siłowe: 3P), bez mocy obciążenia
+  if(isSocket(it))return isForceSocket(it)?("B"+socketMaxProt(it)+" 3P"):"B16"; // GD/GDs B16; siła B16 3P, większe obciążenie = większe
   if(isOlox(it))return psuProtectionOf(it); // bezpiecznik wyjścia PS&B
   if(it.type==="led"||(it.type==="lampa"&&v!=="230V"&&v!=="DALI"))return "Bezpiecznik DC";
   if(v==="DALI")return "B10";
@@ -2198,14 +2203,14 @@ function ctrlKeys(it){
 }
 // Obciążenie obwodu w A wg jego napięcia (400V trójfazowo, 24/12/48V DC, reszta 230V)
 function itemAmps(it){
-  if(isSocket(it))return 0; // obciążenie gniazda nieznane — nie liczy się do sum obciążenia
+  if(isSocket(it))return socketLoadAmps(it); // GD/GDs 230V: obciążenie nieznane; siła: wpisane
   const p=totalPower(it), v=it.volt||"230V";
   if(v==="400V")return p/(400*1.732);
   const n=parseFloat(v);
   return p/(n>0&&n<100?n:230);
 }
 // Prąd projektowy do kontroli wyjścia modułu: gniazdo może pobrać 16A, choć obciążenia nie znamy
-function designAmps(it){return isSocket(it)?SOCKET_AMPS:itemAmps(it);}
+function designAmps(it){return isSocket(it)?Math.max(SOCKET_AMPS,socketLoadAmps(it)):itemAmps(it);}
 function loadLblNano(it,design){return isSocket(it)?"Gniazdo 16A":("Obciążenie ok. "+design.toFixed(1)+" A");}
 // Ostrzeżenia o nieprawidłowym wyjściu i obciążeniu wg prawdziwych parametrów modułu
 function moduleLoadWarnings(){
@@ -2841,7 +2846,7 @@ function suggestedCable(it){
     if(it.ledType==="WW")return "OWY 3x1,5mm²";
     return "OWY 2x1,5mm²";
   }
-  if(isSocket(it))return isForceSocket(it)?"YDYp 5x2,5mm²":"YDYp 3x2,5mm²"; // gniazdo 16A: min. 2,5 mm² wg A2, siłowe 5-żyłowe
+  if(isSocket(it))return isForceSocket(it)?(socketMaxProt(it)<=16?"YDYp 5x2,5mm²":(socketMaxProt(it)<=25?"YDYp 5x4mm²":"YDYp 5x6mm²")):"YDYp 3x2,5mm²"; // GD/GDs min. 3x2,5; siła min. 5x2,5, większe obciążenie = grubszy
   if(it.type==="olox")return "OWY 2x1,5mm²"; // kabel zasilania 24V
   return TYPES[it.type].cable;
 }
@@ -2868,7 +2873,7 @@ function cableCheck(it){
   if(isAirWireless(it))return {ok:true,exempt:true,unknown:false,cable:"— Air (bez kabla)",
     amps:0,protAmps:0,needAmps:0,section:null,iz:null,minSection:null,msg:""};
   const name=isOlox(it)?cablePowerOf(it):cableOf(it);
-  const amps=itemAmps(it), prot=protAmps(it), need=isSocket(it)?Math.max(SOCKET_AMPS,prot):Math.max(amps,prot);
+  const amps=itemAmps(it), prot=protAmps(it), need=isSocket(it)?Math.max(SOCKET_AMPS,prot,amps):Math.max(amps,prot);
   const res={ok:true,exempt:false,unknown:false,cable:name,amps:amps,protAmps:prot,needAmps:need,
              section:parseCableSection(name),iz:null,minSection:minSectionForAmps(need),msg:""};
   if(isSocket(it)&&(isExemptCable(name)||res.section==null||cableIz(res.section)==null)){
@@ -2925,7 +2930,7 @@ function ensureChoices(it){
     if(it.cablePower===undefined)it.cablePower="OWY 2x1,5mm²";
     it.volt="24V";it.dim="tak";
   }
-  if(isSocket(it)){delete it.power;if(it.type!=="gniazdo"||it.volt!=="400V")it.volt="230V";if(it.controlled===undefined)it.controlled=it.type==="gniazdo_sterowane"?"tak":"nie";if(isForceSocket(it))it.controlled="nie";} // gniazdo 16A bez mocy; GD może być siłowe 400V
+  if(isSocket(it)){if(it.volt!=="400V"){it.volt="230V";delete it.power;}if(it.controlled===undefined)it.controlled=it.type==="gniazdo_sterowane"?"tak":"nie";if(isForceSocket(it)&&it.type==="gniazdo")it.controlled="nie";if(it.type==="gniazdo_sterowane")it.controlled="tak";} // GD/GDs 230V bez mocy; siła 400V z wpisanym obciążeniem
   if(it.type==="drzwi"&&!it.snVolt)it.snVolt="beznapięciowy"; // 12V / 24V / sygnał beznapięciowy
   if(isRack(it)){it.mod="brak";it.modOut="";it.rcd="brak";} // Int/Kam: źródło Rack 1
   if(it.cable===undefined)it.cable=suggestedCable(it);
@@ -3659,7 +3664,7 @@ function calc(){
       const groupRow=(!incompleteFirst&&!erroneousFirst&&first&&grp.idx!==lastG)?`<tr class="grouprow"><td colspan="14">${esc(grp.label)}</td></tr>`:"";
       if(first)lastG=grp.idx;
       const sugP=suggestedProtection(it), rid=rcdOf(it);
-      const protOpts=isForceSocket(it)?["B10 3P","B13 3P","B16 3P","C16 3P"]:isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // gniazdo max B16 (siłowe 3P)
+      const protOpts=isForceSocket(it)?["B10 3P","B13 3P","B16 3P","C16 3P","B20 3P","C20 3P","B25 3P","C25 3P","B32 3P"]:isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // GD/GDs max B16; siła B16 3P, większe przy obciążeniu
       if(it.prot&&it.prot!=="__custom"&&protOpts.indexOf(it.prot)<0)protOpts.push(it.prot); // stare za duże — pokaż z ostrzeżeniem
       const sockWarn=socketProtWarning(it);
       const protCell=!first?esc(protOf(it)):(it.centralEntry&&!it.centralPsu)?esc(protOf(it)==="nieprzypisane"?"zasilanie PS&B nieprzypisane":protOf(it)):(isAirWireless(it)||isAir24(it))?esc(protOf(it)):isRack(it)?"— bez zabezpieczenia (Rack 1)":(isCentral(it)||isLedLv(it)||psbProt(it))?esc(protOf(it))
@@ -3667,7 +3672,7 @@ function calc(){
           (it.prot==="__custom"?`<br><input value="${esc(it.protCustom||"")}" size="8" placeholder="np. B16" onchange="setProtCustom(${c.i},${c.j},this.value)">`:"")+
           (protOf(it)!==sugP?`<div class="small">propozycja: ${esc(sugP)}</div>`:"")+
           (protGroupByDevice[c.i+":"+c.j]?`<div class="small">jedno zabezp.: <b>${esc(protGroupByDevice[c.i+":"+c.j].label)}</b> · urz.: <b>${protGroupByDevice[c.i+":"+c.j].devices.length}</b></div>`:"")+
-          (isSocket(it)?`<div class="small">${isForceSocket(it)?"siłowe 400V · max B16 3P · kabel 5x2,5 mm²":"max B16 · kabel min. 2,5 mm²"}</div>`:"")+
+          (isSocket(it)?`<div class="small">${isForceSocket(it)?"siłowe 400V · B16 3P (większe przy obciążeniu) · kabel min. 5x2,5 mm²":"B16 · kabel min. 3x2,5 mm²"}</div>`:"")+
           (sockWarn?`<div class="warn">⚠ ${esc(sockWarn)}</div>`:"");
       const rcdCell=!first?esc(rcdLabel(c.i,c.j)):noRcd(it)?"— nie dotyczy":
         `<select onchange="setRcdAssign(${c.i},${c.j},this.value)"><option value="" ${rid===""?"selected":""}>nieprzypisana</option><option value="brak" ${rid==="brak"?"selected":""}>brak</option>${rcds.map(r=>{const ph=phaseConflict(protOf(it),r.id);return `<option value="${r.id}" ${rid===r.id?"selected":""} ${ph?"disabled":""}>${r.id}${ph?" ⚠ 1-fazowa, zabezpieczenie 3P":""}</option>`;}).join("")}</select>`+
@@ -3916,7 +3921,7 @@ function setDraft(k,v){
     if(v==="led"&&!it.ledWPerM)it.ledWPerM=8;
     if(v==="gniazdo_sterowane")it.controlled="tak";
     if(v==="gniazdo"&&it.controlled===undefined)it.controlled="nie";
-    if(v==="gniazdo"||v==="gniazdo_sterowane"){delete it.power;if(v!=="gniazdo"||it.volt!=="400V")it.volt="230V";} // gniazdo 16A bez mocy; GD może zostać siłowe
+    if(v==="gniazdo"||v==="gniazdo_sterowane"){if(it.volt!=="400V"){it.volt="230V";delete it.power;}} // GD/GDs 230V bez mocy; siła zostaje
     else if(TYPES[v].kind==="power"&&!it.power)it.power=500;
     else if(TYPES[v].kind==="lamp"&&!it.power)it.power=v==="led"?36:20;
     else if(TYPES[v].kind==="motor"&&!it.power)it.power=200;
@@ -3939,7 +3944,7 @@ function setDraftChoice(k,v){
 }
 function setDraftAmps(v){
   const it=editing.draft;
-  if(isSocket(it))return; // gniazdo bez mocy/prądu obciążenia
+  if(isSocket(it)&&!isForceSocket(it))return; // GD/GDs 230V bez mocy; siła ma obciążenie
   const a=parseFloat(String(v).replace(",","."));
   if(a>0)it.power=Math.round(a*voltNum(it)/(+it.count||1));
   renderModal();
@@ -4022,9 +4027,33 @@ function saveModal(){
     rooms[target].items.push(it);
     clones.forEach(function(c){rooms[target].items.push(c);});
   }
+  const jumpRoom=(editing.jumpRoom!=null&&isSocket(it))?editing.jumpRoom:null;
   closeModal();
   renderAll();
+  if(jumpRoom!=null&&rooms[jumpRoom]){
+    // Wypust do kolejnego pomieszczenia: ten sam GD/GDs jako nowy obwód
+    // w wskazanym pomieszczeniu i od razu otwarte jego okno (zwiększysz
+    // tam ilość wypustów; obciążenia/zabezpieczenia sumują się automatem).
+    const clone=JSON.parse(JSON.stringify(it));
+    clone.count=1;
+    delete clone.prot;delete clone.protCustom;delete clone.rcd;delete clone.z;
+    delete clone.zManual;delete clone.zAuto;delete clone.protManual;delete clone.rcdManual;
+    delete clone.planRoute;delete clone.planRoutes;
+    const rc=rooms[jumpRoom].planRect;
+    if(rc){clone.planPositions=[{x:rc.x+rc.w/2,y:rc.y+rc.h/2}];clone.planPos={x:rc.x+rc.w/2,y:rc.y+rc.h/2};}
+    else{delete clone.planPositions;delete clone.planPos;}
+    rooms[jumpRoom].items.push(clone);
+    renderAll();
+    openEdit(jumpRoom,rooms[jumpRoom].items.length-1);
+  }
   return true;
+}
+function addOutletNextRoom(){
+  if(!editing)return;
+  const sel=document.getElementById("nextRoomSel");
+  if(!sel)return;
+  editing.jumpRoom=+sel.value;
+  saveModal();
 }
 function cableOptionHtml(c,current,suffix){
   return `<option value="${esc(c)}" ${current===c?"selected":""}>${esc(c)}${suffix||""}</option>`;
@@ -4083,13 +4112,15 @@ function renderModal(){
       Po przekroczeniu limitu kanału/pary/modułu <b>wzmacniacz PWM dolicza się sam</b> — program oznaczy urządzenie „wzmacniacz PWM” i pokaże tylko informację zamiast ostrzeżenia o limicie. Kabel nadal dobierasz pod obciążenie.</div>`;
     }
   }else if(isSocket(it)){
-    params+=it.type==="gniazdo"
-      ?`<label>Napięcie <select onchange="setDraft('volt',this.value)"><option value="230V" ${it.volt!=="400V"?"selected":""}>230V</option><option value="400V" ${it.volt==="400V"?"selected":""}>400V siłowe</option></select></label>`
-      :`<label>Napięcie <select disabled><option selected>230V</option></select></label>`;
-    params+=`<label>Sterowane <select onchange="setDraft('controlled',this.value)" ${isForceSocket(it)?"disabled":""}><option value="tak" ${it.controlled==="tak"?"selected":""}>tak</option><option value="nie" ${it.controlled==="nie"?"selected":""}>nie</option></select></label>
-    <div class="small">${isForceSocket(it)
-      ?"Gniazdo <b>siłowe 400V/16A</b> — bez pola mocy. Zabezpieczenie <b>3P max 16A</b> (propozycja B16 3P), kabel <b>5-żyłowy min. 2,5 mm²</b> (np. YDYp 5x2,5mm²); inny kabel blokuje zapis."
-      :"Gniazdo <b>16A</b> — bez pola mocy, bo nie wiadomo, co będzie wpięte. Zabezpieczenie max <b>B16</b>, kabel min. <b>2,5 mm²</b> (Iz 18,5 A wg A2); cieńszy kabel świeci na czerwono i blokuje zapis."}</div>`;
+    params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)"><option value="230V" ${it.volt!=="400V"?"selected":""}>230V</option><option value="400V" ${it.volt==="400V"?"selected":""}>400V siłowe</option></select></label>`;
+    params+=`<label>Sterowane <select onchange="setDraft('controlled',this.value)" ${isForceSocket(it)&&it.type==="gniazdo"?"disabled":""}><option value="tak" ${it.controlled==="tak"?"selected":""}>tak</option><option value="nie" ${it.controlled==="nie"?"selected":""}>nie</option></select></label>`;
+    if(isForceSocket(it))
+      params+=`<label>Obciążenie siły [W] (0 = zwykłe 16A) <input type="number" step="100" min="0" value="${it.power||0}" onchange="setDraft('power',+this.value)"></label>`;
+    params+=`<div class="small">${isForceSocket(it)
+      ?"Gniazdo <b>siłowe 400V</b> — osobne zabezpieczenie <b>B16 3P</b> pod różnicówką trójfazową, kabel min. <b>YDYp 5x2,5mm²</b>. Wpisz większe obciążenie, a program dobierze większe zabezpieczenie i grubszy kabel (np. 5x4mm²)."
+      :isGds(it)
+      ?"Gniazda <b>sterowane GDs</b> — kabel min. <b>YDYp 3x2,5mm²</b>, zabezpieczenie <b>B16</b>: do <b>5 szt.</b> na jedno, szóste dokłada drugie i rozbija po 3. Różnicówki te same co oświetlenie, równo na fazy."
+      :"Gniazdo <b>GD</b> — kabel min. <b>YDYp 3x2,5mm²</b>, każde pomieszczenie min. jedno <b>B16</b>, każdy obwód osobne B16. Różnicówki te same co oświetlenie, równo na fazy."}</div>`;
   }else if(t.kind==="power"||t.kind==="motor"||t.kind==="lvpower"){
     params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","400V","24V","12V"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>`;
     if(t.kind==="power")
@@ -4148,7 +4179,9 @@ function renderModal(){
     ${editing.clones?`<button class="ghost" onclick="draftOutlet(-1)">− cofnij dodatkową</button>`:""}</div>`
       : `<label>${isOlox(it)?"Liczba lamp":"Liczba wypustów (grupa = jeden obwód)"} <input type="number" min="1" value="${count}" onchange="setDraft('count',Math.max(1,+this.value||1))"></label>
     <div><button class="ghost" onclick="draftOutlet(1)">+ taka sama / ${isOlox(it)?"kolejna lampa":"kolejny wypust"} (${count})</button>
-    ${count>1?`<button class="ghost" onclick="draftOutlet(-1)">− ${isOlox(it)?"lampa":"wypust"}</button>`:""}</div>`}
+    ${count>1?`<button class="ghost" onclick="draftOutlet(-1)">− ${isOlox(it)?"lampa":"wypust"}</button>`:""}</div>
+    ${isSocket(it)&&rooms.length>1?`<div><label>Wypust do kolejnego pomieszczenia <select id="nextRoomSel">${rooms.map((r,k)=>k===editing.room?"":`<option value="${k}">${esc(r.name)} ${roomNumber(k)}</option>`).join("")}</select></label>
+    <button type="button" class="ghost" onclick="addOutletNextRoom()">Dodaj wypust tam i przejdź</button></div>`:""}`}
   </div></div>
   ${params?`<div class="fsec"><h3>Parametry</h3><div class="fgrid">${params}</div></div>`:""}
   <div class="fsec"><h3>${isAirWireless(it)?"Kabel — brak (Air)":isOlox(it)?"Kable":"Kabel"}</h3><div class="fgrid">
@@ -4738,7 +4771,7 @@ function buildSchematicSvg(){
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<rect x="0" y="0" width="${W}" height="__H__" fill="#fff"/>`);
   out.push(`<text x="${MAR}" y="34" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v58</text>`);
+  out.push(`<text x="${MAR}" y="56" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v59</text>`);
   y=72;
   // Szyna zasilająca
   out.push(`<line x1="${MAR}" y1="${y}" x2="${W-MAR}" y2="${y}" stroke="#17301b" stroke-width="3"/>`);
@@ -6650,8 +6683,107 @@ function v54AutoOlCable(){
 function autoSchemeV54(){
   rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
   v58AutoCentralAndForce();
-  v54AutoOlCable();v54AutoPsu();v54AutoTree();v54AutoOs();
+  v54AutoOlCable();v54AutoPsu();v54AutoTree();v54AutoOs();v59AutoSockets();
 }
+function v59AutoSockets(){
+  // v59 (Piotrek 21:55 i 21:58): GD każdy obwód osobne B16 (pomieszczenie
+  // min. jedno), GDs do 5 szt. na jedno B16, szóste dokłada drugie i rozbija
+  // po 3 (jak oświetlenie); siła osobne B16 3P / większe przy obciążeniu.
+  // Różnicówki te same co oświetlenie (fazy L1/L2/L3), rozłożone równo
+  // wg sum zabezpieczeń; siła pod trójfazową. Ręczne wybory zostają.
+  v54EnsureRcds();
+  const manual=x=>x.it.protManual||x.it.rcdManual||(x.it.zManual&&!x.it.zAuto);
+  // GDs z liczbą wypustów ponad granicę grupy dzielimy na dwa obwody, żeby
+  // podział po 3/3 dało się wykonać także przy jednym wpisie z 6 wypustami.
+  let guard=0;
+  while(guard++<50){
+    const pool=[];
+    rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+      if(isGds(it)&&!isForceSocket(it)&&!manual({it}))pool.push({i,j,it});
+    }));
+    const total=pool.reduce((a,x)=>a+(+x.it.count||1),0);
+    if(total<=5)break;
+    const groups=Math.ceil(total/5);
+    const sizes=[];for(let k=0;k<groups;k++)sizes.push(Math.floor(total/groups)+(k<total%groups?1:0));
+    let acc=0,splitDone=false;
+    for(const x of pool){
+      const cnt=+x.it.count||1;
+      const roomInGroup=sizes[0]-acc;
+      if(cnt>roomInGroup&&acc>0||cnt>sizes[0]&&acc===0){
+        const keep=Math.max(1,Math.min(cnt-1,acc>0?roomInGroup:sizes[0]));
+        const rest=cnt-keep;
+        const clone=JSON.parse(JSON.stringify(x.it));
+        x.it.count=keep;clone.count=rest;
+        delete clone.prot;delete clone.protCustom;delete clone.rcd;delete clone.z;
+        delete clone.zManual;delete clone.zAuto;
+        if(Array.isArray(x.it.planPositions)&&x.it.planPositions.length>=cnt){
+          clone.planPositions=x.it.planPositions.slice(keep);
+          x.it.planPositions=x.it.planPositions.slice(0,keep);
+        }else{delete clone.planPositions;delete clone.planPos;}
+        rooms[x.i].items.splice(x.j+1,0,clone);
+        splitDone=true;break;
+      }
+      acc+=cnt;
+      if(acc>=sizes[0]){sizes.shift();acc=0;if(!sizes.length)break;}
+    }
+    if(!splitDone)break;
+  }
+  const gd=[],gds=[],force=[];
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    if(!isSocket(it)||manual({it}))return;
+    if(!it.cableManual)it.cable=suggestedCable(it);
+    if(isForceSocket(it))force.push({i,j,it});
+    else if(isGds(it))gds.push({i,j,it});
+    else gd.push({i,j,it});
+  }));
+  if(!gd.length&&!gds.length&&!force.length)return;
+  const exclude=new Set(gd.concat(gds,force).map(x=>x.i+":"+x.j));
+  const sums=v54RcdSums(exclude);
+  const zNext={};
+  rooms.forEach((r,i)=>r.items.forEach((it,j)=>{
+    if(exclude.has(i+":"+j))return;
+    const rid=rcdOf(it);if(rid&&it.zManual)zNext[rid]=Math.max(zNext[rid]||0,+it.z||0);
+  }));
+  centralEntries().forEach(e=>{
+    const rid=rcdOf(e.it);if(rid&&e.it.z!=null)zNext[rid]=Math.max(zNext[rid]||0,+e.it.z||0);
+  });
+  const assignPhase=(group,prot)=>{
+    // faza o najmniejszej sumie zabezpieczeń (równo), z regułą 25A RCD > 100A
+    const phases=["L1","L2","L3"].map(ph=>{
+      const cands=rcds.filter(r=>r.phase===ph);
+      const sum=cands.length?Math.min.apply(null,cands.map(r=>sums[r.id]||0)):0;
+      return {ph:ph,sum:sum};
+    }).sort((a,b)=>a.sum-b.sum);
+    const amps=protAmpsOf(prot);
+    const r=v54PhaseRcd(phases[0].ph,sums,amps);
+    sums[r.id]=(sums[r.id]||0)+amps;
+    zNext[r.id]=(zNext[r.id]||0)+1;
+    group.forEach(x=>{x.it.prot=prot;delete x.it.protCustom;x.it.rcd=r.id;
+      x.it.z=zNext[r.id];x.it.zAuto=true;x.it.zManual=true;});
+  };
+  gd.forEach(x=>assignPhase([x],"B16")); // każdy obwód GD osobne B16
+  if(gds.length){
+    const total=gds.reduce((a,x)=>a+(+x.it.count||1),0);
+    const groups=Math.max(1,Math.ceil(total/5));
+    const sizes=[];for(let k=0;k<groups;k++)sizes.push(Math.floor(total/groups)+(k<total%groups?1:0));
+    let idx=0;
+    sizes.forEach(size=>{
+      const group=[];let acc=0;
+      while(idx<gds.length&&acc<size){group.push(gds[idx]);acc+=(+gds[idx].it.count||1);idx++;}
+      if(group.length)assignPhase(group,"B16");
+    });
+    while(idx<gds.length)assignPhase([gds[idx++]],"B16");
+  }
+  const three=v58ThreePhaseRcd();
+  force.forEach(x=>{
+    const prot="B"+socketMaxProt(x.it)+" 3P";
+    x.it.prot=prot;delete x.it.protCustom;
+    if(three){x.it.rcd=three.id;zNext[three.id]=(zNext[three.id]||0)+1;
+      x.it.z=zNext[three.id];x.it.zAuto=true;x.it.zManual=true;
+      sums[three.id]=(sums[three.id]||0)+protAmpsOf(prot);}
+  });
+}
+
 function setPsbDeviceOut(kind,key,v){
   const out="wyjście "+v;
   if(kind==="foreign"){const d=centralDeviceById(key);if(d){d.psuOut=out;d.psuManual=true;
