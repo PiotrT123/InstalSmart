@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v74</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v75</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -175,23 +175,23 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 #floorPlan .planStage{margin-top:8px}
 .planHint{margin:6px 2px 0;font-size:13px;color:#5b7a52}
 #planMsg{margin:8px 0 0;padding:8px 10px}
-.planTools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
-.planGroup{border:1px solid #d8e8cf;border-radius:12px;padding:10px;background:#fbfdf9;min-width:0}
+.planTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px} /* v75: 4 grupy w jednym rzędzie */
+.planGroup{border:1px solid #d8e8cf;border-radius:12px;padding:8px;background:#fbfdf9;min-width:0}
 .planGroup.wide{grid-column:1/-1}
 .planGroup h3{margin:0 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:#2f5d23}
 .planRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .planRow:first-of-type{margin-top:0}
-.planGroup button,.planGroup select,.planGroup input{min-height:42px;margin:0;font-size:14px}
-.planGroup select,.planGroup input[type=text]{flex:1 1 120px;min-width:0}
-.planGroup input[type=number]{width:76px}
-.planGroup .grow{flex:1 1 140px}
+.planGroup button,.planGroup select,.planGroup input{min-height:34px;margin:0;font-size:12.5px;padding:4px 6px;min-width:0;white-space:normal}
+.planGroup select,.planGroup input[type=text]{flex:1 1 64px;min-width:0}
+.planGroup input[type=number]{width:52px}
+.planGroup .grow{flex:1 1 64px}
 .planGroup .full{flex:1 1 100%}
 .planGroup .half{flex:1 1 44%}
-.planGroup button.delBig,.planGroup button.planZoomBtn{padding:8px 12px;font-size:14px}
+.planGroup button.delBig,.planGroup button.planZoomBtn{padding:4px 6px;font-size:12.5px}
 .planGroup .status{font-size:13px;color:#5b7a52;margin:2px 0 6px}
 .planPalette{display:flex;flex-wrap:wrap;gap:6px}
 .planPalette button.planType{flex:1 1 150px;text-align:left}
-@media(max-width:900px){.planTools{grid-template-columns:1fr 1fr}.planGroup.wide{grid-column:1/-1}}
+@media(max-width:1100px){.planTools{grid-template-columns:1fr 1fr}.planGroup.wide{grid-column:1/-1}}
 @media(max-width:640px){.planTools{grid-template-columns:1fr}.planPalette button.planType{flex:1 1 44%}}
 
 /* v45: kafelek Urządzenie nad rzutem — rozwijana lista typów i warstw */
@@ -253,7 +253,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v74</h1>
+<header><h1>Program do rozdzielnicy – v75</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -5135,7 +5135,7 @@ function buildSchematicSvg(withList){
   const out=[];
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<text x="${MAR}" y="32" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v74</text>`);
+  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v75</text>`);
   // Aparaty zasilania: rozłącznik główny / SPD / pozostałe
   const board=sortedBoardDevices();
   const mainSw=board.find(d=>/Rozłącznik główny/.test(d.type));
@@ -5268,21 +5268,49 @@ function buildSchematicSvg(withList){
   if(groups.length){
     out.push(`<text x="${MAR}" y="${y+16}" font-size="15" font-weight="bold" fill="#17301b">Tabela obwodów</text>`);
     y+=26;
-    const cols=[["Numer obwodu",150],["Różnicówka",110],["Zabezpieczenie",130],["Opis",430],["Moc [W]",90],["Przewód",260]];
+    // v75: tabela jak drzewo — L1/L2/L3 -> różnicówki -> zabezpieczenia
+    // -> obwody samym oznaczeniem (np. GD 1.1.3) i przewodem, bez opisów.
+    const cols=[["Faza / różnicówka / zabezpieczenie / obwód",760],["Przewód",410]];
     let tx=MAR;
     cols.forEach(c=>{out.push(`<rect x="${tx}" y="${y}" width="${c[1]}" height="24" fill="#eef6ee" stroke="#9dbf8a"/>`);
       out.push(`<text x="${tx+7}" y="${y+16}" font-size="11.5" font-weight="bold" fill="#17301b">${c[0]}</text>`);tx+=c[1];});
     y+=24;
-    groups.forEach(g=>{
-      const desc=g.devices.map(d=>d.tag+" "+descShort(d.it)+" ("+d.room+")").join(", ");
-      const pw=g.devices.reduce((a2,d)=>a2+totalPower(d.it),0);
-      const cable=g.devices[0]?cableOf(g.devices[0].it):"";
-      const vals=["Z"+g.z,g.rcd.indexOf("R")===0?g.rcd+" ("+schPhaseOf(rcds.find(r=>r.id===g.rcd))+")":g.rcd,
-        g.prot,schTrunc(desc,72),pw?Math.round(pw):"—",schTrunc(cable,38)];
-      tx=MAR;
-      vals.forEach((v,vi)=>{out.push(`<rect x="${tx}" y="${y}" width="${cols[vi][1]}" height="22" fill="#fff" stroke="#d8e8cf"/>`);
-        out.push(`<text x="${tx+7}" y="${y+15}" font-size="11" fill="#111">${schEsc(v)}</text>`);tx+=cols[vi][1];});
-      y+=22;});
+    const treeRow=(indent,text,cable,opts)=>{
+      opts=opts||{};
+      const fill=opts.fill||"#fff";
+      out.push(`<rect x="${MAR}" y="${y}" width="${cols[0][1]}" height="22" fill="${fill}" stroke="#d8e8cf"/>`);
+      out.push(`<rect x="${MAR+cols[0][1]}" y="${y}" width="${cols[1][1]}" height="22" fill="${fill}" stroke="#d8e8cf"/>`);
+      const branch=indent?"└─ ":"";
+      out.push(`<text x="${MAR+7+indent*26}" y="${y+15}" font-size="${opts.size||11.5}" ${opts.bold?'font-weight="bold"':""} fill="${opts.color||"#111"}">${schEsc(branch+text)}</text>`);
+      if(cable)out.push(`<text x="${MAR+cols[0][1]+7}" y="${y+15}" font-size="11.5" fill="#111">${schEsc(schTrunc(cable,52))}</text>`);
+      y+=22;};
+    const phaseKey=r=>{const ph=schPhaseOf(r);
+      if(ph==="L1+L2+L3")return "L1+L2+L3";
+      return ph.slice(0,2)||"—";};
+    const phaseOrder=["L1","L2","L3","L1+L2+L3"];
+    const phaseCol={L1:"#b71c1c",L2:"#111",L3:"#6a1b9a","L1+L2+L3":"#37474f"};
+    phaseOrder.forEach(ph=>{
+      const prcds=rcds.filter(r=>phaseKey(r)===ph);
+      if(!prcds.length)return;
+      treeRow(0,ph,"",{fill:"#eef6ee",bold:true,size:13,color:phaseCol[ph]});
+      prcds.forEach(r=>{
+        const amps=rcdAmps(r.id);
+        treeRow(1,r.id+(amps?" · "+amps+"A":"")+" · "+rcdType(r.id),"",{fill:"#f7faf5",bold:true});
+        const rgs=groups.filter(g=>g.rcd===r.id);
+        if(!rgs.length)treeRow(2,"brak zabezpieczeń","");
+        rgs.forEach(g=>{
+          treeRow(2,"Z"+g.z+" · "+g.prot,"",{bold:true});
+          g.devices.forEach(d=>treeRow(3,d.tag,cableOf(d.it)));
+        });
+      });
+    });
+    extraGroups.forEach(gr=>{
+      treeRow(0,"Różnicówka "+gr.label,"",{fill:"#eef6ee",bold:true,size:13,color:"#555"});
+      gr.gs.forEach(g=>{
+        treeRow(1,"Z"+g.z+" · "+g.prot,"",{bold:true});
+        g.devices.forEach(d=>treeRow(2,d.tag,cableOf(d.it)));
+      });
+    });
     y+=10;
   }
   if(withList&&groups.length){
@@ -5373,14 +5401,15 @@ function cableTotalsHtml(){
 // wybór kondygnacji (góra parter, dół piętro itd.), jeden rzut naraz.
 let routeLayerTypes=null; // null = jeszcze nie zainicjowane (wszystkie)
 let routePlanId=null;
-function routeLayers(){if(!routeLayerTypes)routeLayerTypes=new Set(PLAN_LAYER_TYPES);return routeLayerTypes;}
+function routeLayerList(){return PLAN_LAYER_TYPES.concat(["kom_rozdzielnic"]);} // v75: + komunikacja RP<->RG1
+function routeLayers(){if(!routeLayerTypes)routeLayerTypes=new Set(routeLayerList());return routeLayerTypes;}
 function routeLayerVisible(t){const set=routeLayers();
   return set.has(t)||(set.has("czujnik_nn")&&LV_SENSOR_TYPES.indexOf(t)>=0);}
 function toggleRouteLayer(t){const set=routeLayers();
-  if(set.size>=PLAN_LAYER_TYPES.length)routeLayerTypes=new Set([t]);
+  if(set.size>=routeLayerList().length)routeLayerTypes=new Set([t]);
   else if(set.has(t))set.delete(t);else set.add(t);
   renderRoutePlan();}
-function setAllRouteLayers(){routeLayerTypes=new Set(PLAN_LAYER_TYPES);renderRoutePlan();}
+function setAllRouteLayers(){routeLayerTypes=new Set(routeLayerList());renderRoutePlan();}
 function switchRoutePlan(id){routePlanId=id;renderRoutePlan();}
 function renderRoutePlan(){
   const el=document.getElementById("routePlan");if(!el)return;
@@ -5396,9 +5425,10 @@ function renderRoutePlan(){
       return '<button type="button" class="planTab'+(rpl&&pl.id===rpl.id?" on":"")+
         '" onclick="switchRoutePlan(\''+pl.id+'\')">'+esc(planLabel(pl))+' ('+n+')</button>';
     }).join("")+'</div>';
-  h+='<div class="planLayerChecks">'+PLAN_LAYER_TYPES.map(t=>
+  h+='<div class="planLayerChecks">'+routeLayerList().map(t=>
     '<label><input type="checkbox" '+(rset.has(t)?'checked ':'')+
-    'onchange="toggleRouteLayer(\''+t+'\')"> '+esc(planTypeLabel(t))+'</label>').join("")+
+    'onchange="toggleRouteLayer(\''+t+'\')"> '+
+    esc(t==="kom_rozdzielnic"?"Komunikacja między rozdzielnicami":planTypeLabel(t))+'</label>').join("")+
     '<button type="button" class="ghost" onclick="setAllRouteLayers()">Wszystkie warstwy</button></div>';
   [rpl].filter(Boolean).forEach(pl=>{
     const ratio=pl.ratio>0?pl.ratio:1.5,H=Math.round(1000/ratio);
@@ -5429,10 +5459,9 @@ function renderRoutePlan(){
               '" fill="none" stroke="'+kc+'" stroke-width="3.5" stroke-dasharray="9 5" opacity="0.9"/>';
           [a,b].forEach(function(x,ei){if(!here(x))return;
             const oy=kuTileOffset(i,j,e[ei])*28;
-            svg+='<g><rect x="'+(X(x.pos)-4)+'" y="'+(Y(x.pos)+14+oy)+'" width="'+(kuTag.length*9+16)+
-              '" height="24" rx="12" fill="#fff" stroke="#b71c1c" stroke-width="2"/>'+
-              '<text x="'+(X(x.pos)+4)+'" y="'+(Y(x.pos)+31+oy)+'" font-size="15" font-weight="bold" fill="#b71c1c">'+
-              esc(kuTag)+'</text></g>';});
+            // v75: samo przezroczyste oznaczenie jak GD/MOD, bez pigułki
+            svg+='<text class="kuRouteLabel" x="'+(X(x.pos)+12)+'" y="'+(Y(x.pos)+31+oy)+
+              '" font-size="16" font-weight="bold" fill="#17301b">'+esc(kuTag)+'</text>';});
           return;}
         if(r.planId!==pl.id)return;
         if(!routeLayerVisible(it.type)||isAirWireless(it))return;
@@ -5456,6 +5485,7 @@ function renderRoutePlan(){
             esc(tags.get(i+":"+j))+'</text>';
         });});});
     auxBoards.forEach(function(b){ // v74: kreska komunikacji RP<->RG1
+      if(!routeLayerVisible("kom_rozdzielnic"))return; // v75: własna warstwa
       if(b.planId!==pl.id||!b.pos||!pl.rg1||!(b.links||[]).length)return;
       svg+='<polyline points="'+X(b.pos)+","+Y(b.pos)+" "+X(pl.rg1)+","+Y(b.pos)+" "+X(pl.rg1)+","+Y(pl.rg1)+
         '" fill="none" stroke="#6a1b9a" stroke-width="4" stroke-dasharray="12 6" opacity="0.9"/>'+
