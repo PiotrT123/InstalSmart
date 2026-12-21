@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v72</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v73</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -252,7 +252,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v72</h1>
+<header><h1>Program do rozdzielnicy – v73</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -5023,7 +5023,7 @@ function buildSchematicSvg(withList){
   const out=[];
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<text x="${MAR}" y="32" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v72</text>`);
+  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v73</text>`);
   // Aparaty zasilania: rozłącznik główny / SPD / pozostałe
   const board=sortedBoardDevices();
   const mainSw=board.find(d=>/Rozłącznik główny/.test(d.type));
@@ -5256,17 +5256,38 @@ function cableTotalsHtml(){
     `<p class="small">Liczone trasą od źródła (RG1 / poprzednie urządzenie) do markera na rzucie, ze skali, +15% i zapas na końce.`+
     (missing?` Bez długości (brak skali, RG1 albo markera): ${missing} wypustów.`:"")+`</p>`;
 }
+// v73: sekcja 6 niezależna od rzutu na górze — własne warstwy i własny
+// wybór kondygnacji (góra parter, dół piętro itd.), jeden rzut naraz.
+let routeLayerTypes=null; // null = jeszcze nie zainicjowane (wszystkie)
+let routePlanId=null;
+function routeLayers(){if(!routeLayerTypes)routeLayerTypes=new Set(PLAN_LAYER_TYPES);return routeLayerTypes;}
+function routeLayerVisible(t){const set=routeLayers();
+  return set.has(t)||(set.has("czujnik_nn")&&LV_SENSOR_TYPES.indexOf(t)>=0);}
+function toggleRouteLayer(t){const set=routeLayers();
+  if(set.size>=PLAN_LAYER_TYPES.length)routeLayerTypes=new Set([t]);
+  else if(set.has(t))set.delete(t);else set.add(t);
+  renderRoutePlan();}
+function setAllRouteLayers(){routeLayerTypes=new Set(PLAN_LAYER_TYPES);renderRoutePlan();}
+function switchRoutePlan(id){routePlanId=id;renderRoutePlan();}
 function renderRoutePlan(){
   const el=document.getElementById("routePlan");if(!el)return;
   const tags=computeTags();
   const colors={led:"#e65100",lampa:"#f9a825",gniazdo:"#1565c0",gniazdo_sterowane:"#6a1b9a",
     touch:"#2e7d32",olox:"#00838f",zaluzja:"#5d4037",internet:"#4527a0",zu:"#b71c1c"};
   const colOf=t=>colors[t]||"#555";
-  let h='<div class="planLayerChecks">'+PLAN_LAYER_TYPES.map(t=>
-    '<label><input type="checkbox" '+(planLayerTypes.has(t)?'checked ':'')+
-    'onchange="togglePlanLayer(\''+t+'\')"> '+esc(planTypeLabel(t))+'</label>').join("")+
-    '<button type="button" class="ghost" onclick="setAllPlanLayers()">Wszystkie warstwy</button></div>';
-  floorPlans.forEach(pl=>{
+  const rset=routeLayers();
+  const rpl=floorPlans.find(pl=>pl.id===routePlanId)||floorPlans[0];
+  if(rpl)routePlanId=rpl.id;
+  let h='<div class="planTabs">'+floorPlans.map(pl=>{
+      const n=rooms.filter(r=>r.planId===pl.id).length;
+      return '<button type="button" class="planTab'+(rpl&&pl.id===rpl.id?" on":"")+
+        '" onclick="switchRoutePlan(\''+pl.id+'\')">'+esc(planLabel(pl))+' ('+n+')</button>';
+    }).join("")+'</div>';
+  h+='<div class="planLayerChecks">'+PLAN_LAYER_TYPES.map(t=>
+    '<label><input type="checkbox" '+(rset.has(t)?'checked ':'')+
+    'onchange="toggleRouteLayer(\''+t+'\')"> '+esc(planTypeLabel(t))+'</label>').join("")+
+    '<button type="button" class="ghost" onclick="setAllRouteLayers()">Wszystkie warstwy</button></div>';
+  [rpl].filter(Boolean).forEach(pl=>{
     const ratio=pl.ratio>0?pl.ratio:1.5,H=Math.round(1000/ratio);
     const X=p=>Math.round(p.x*10),Y=p=>Math.round(p.y/100*H);
     // punkty źródeł: RG1 tego rzutu + markery urządzeń
@@ -5286,7 +5307,7 @@ function renderRoutePlan(){
     rooms.forEach((r,i)=>{
       r.items.forEach((it,j)=>{
         if(isKu(it)){ // v72: kreska między ZU + kafelek KU przy obu końcach
-          if(!planLayerVisible("ku"))return;
+          if(!routeLayerVisible("ku"))return;
           const e=kuEnds(it),a=e[0]?findTagItem(e[0]):null,b=e[1]?findTagItem(e[1]):null;
           const here=x=>x&&x.plan&&x.plan.id===pl.id&&x.pos;
           const kuTag=tags.get(i+":"+j),kc="#00838f";
@@ -5301,7 +5322,7 @@ function renderRoutePlan(){
               esc(kuTag)+'</text></g>';});
           return;}
         if(r.planId!==pl.id)return;
-        if(!planLayerVisible(it.type)||isAirWireless(it))return;
+        if(!routeLayerVisible(it.type)||isAirWireless(it))return;
         const pts=normalizePlanPositions(it),c=colOf(it.type);
         pts.forEach((pos,k)=>{
           let src=null;const srcName=sourceOf(i,j,k+1);
@@ -5669,12 +5690,12 @@ function togglePlanLayer(t){
   else if(planLayerTypes.has(t))planLayerTypes.delete(t);
   else planLayerTypes.add(t);
   planMsg="Warstwy rzutu: "+planLayerSummary()+".";
-  renderFloorPlan();renderRoutePlan();
+  renderFloorPlan();
 }
 function setAllPlanLayers(){
   planLayerTypes=new Set(PLAN_LAYER_TYPES);
   planMsg="Warstwy rzutu: Wszystkie.";
-  renderFloorPlan();renderRoutePlan();
+  renderFloorPlan();
 }
 function togglePlanLayerDrop(){
   planLayerDropOpen=!planLayerDropOpen;
