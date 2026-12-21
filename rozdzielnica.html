@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v71</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v72</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -252,7 +252,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v71</h1>
+<header><h1>Program do rozdzielnicy – v72</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -1363,6 +1363,35 @@ function isOlox(it){return !!it&&it.type==="olox";}
 function isPureTree(it){return !!it&&TYPES[it.type].kind==="tree";} // touch/obecnosc/rozdzielacz_lox/rozdzielacz
 function isRack(it){return !!it&&it.type==="internet";} // v65: kamera = internet (Int), Kam usunięte
 function isKu(it){return !!it&&it.type==="ku";}
+// v72: KU = kabel komunikacyjny między DWOMA urządzeniami ZU (też między
+// piętrami). Końce zapisane samym oznaczeniem ZU (kuZuA/kuZuB), kreska
+// trasy rysuje się między markerami ZU, kafelek KU stoi przy obu ZU.
+function kuZuTag(v){const m=String(v||"").match(/^ZU [0-9]+\.[0-9]+\.[0-9]+/);return m?m[0]:String(v||"").trim();}
+function kuEnds(it){if(!isKu(it))return ["",""];
+  return [kuZuTag(it.kuZuA||it.kuZu||""),kuZuTag(it.kuZuB||"")];}
+function zuList(){const tags=computeTags(),out=[];
+  rooms.forEach(function(r,i){r.items.forEach(function(x,j){
+    if(x.type==="zu")out.push({tag:tags.get(i+":"+j),i:i,j:j,it:x,
+      label:tags.get(i+":"+j)+" "+(x.name||"")+" ("+r.name+" "+roomNumber(i)+")"});});});
+  return out;}
+function findTagItem(tag){const tags=computeTags();let found=null;
+  rooms.forEach(function(r,i){r.items.forEach(function(x,j){
+    if(tags.get(i+":"+j)===tag)found={i:i,j:j,it:x,room:r,
+      pos:normalizePlanPositions(x)[0]||null,plan:planOfRoom(i)};});});
+  return found;}
+function kuTileOffset(i,j,tag){let n=0; // kolejne KU przy tym samym ZU niżej
+  rooms.forEach(function(r,ri){r.items.forEach(function(x,jj){
+    if((ri<i||(ri===i&&jj<j))&&isKu(x)&&kuEnds(x).indexOf(tag)>=0)n++;});});
+  return n;}
+function kuRouteLenM(it){ // długość kabla KU między markerami ZU, ze skali
+  const e=kuEnds(it);if(!e[0]||!e[1])return null;
+  const a=findTagItem(e[0]),b=findTagItem(e[1]);
+  if(!a||!b||!a.pos||!b.pos)return null;
+  const size=planRealSize(a.plan);if(!size)return null;
+  let len=Math.abs(a.pos.x-b.pos.x)/100*size.w+Math.abs(a.pos.y-b.pos.y)/100*size.h;
+  const fa=parseInt(a.plan.floor,10),fb=parseInt(b.plan.floor,10);
+  if(!isNaN(fa)&&!isNaN(fb))len+=Math.abs(fa-fb)*3; // inna kondygnacja +3 m
+  return len*1.15+1.5;}
 function isZuLv(it){return !!it&&it.type==="zu"&&["12V","24V","48V"].indexOf(it.volt)>=0;} // ZU niskonapięciowe
 function isSn(it){return !!it&&it.type==="drzwi";}
 function isMod(it){return !!it&&it.type==="mod";}
@@ -2910,7 +2939,7 @@ function defaultSourceOf(i,j,n){
     return "RG1";
   }
   if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // pozostałe Tree
-  if(isKu(it))return it.kuZu||"RG1";
+  if(isKu(it))return kuEnds(it)[0]||"RG1"; // v72: źródło = pierwsze ZU
   if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
   if(it.gdGroup&&n===1){ // wypust do następnego pomieszczenia: źródło z poprzedniego GD/GDs
     // Kolejność łańcucha = kolejność dodawania (gdSeq), NIE numery
@@ -3092,7 +3121,12 @@ function ensureChoices(it){
   }
   if(isSocket(it)){if(it.volt!=="400V"){it.volt="230V";delete it.power;}if(it.controlled===undefined)it.controlled=it.type==="gniazdo_sterowane"?"tak":"nie";if(isForceSocket(it)&&it.type==="gniazdo")it.controlled="nie";if(it.type==="gniazdo_sterowane")it.controlled="tak";} // GD/GDs 230V bez mocy; siła 400V z wpisanym obciążeniem
   if(it.type==="drzwi"&&!it.snVolt)it.snVolt="beznapięciowy"; // 12V / 24V / sygnał beznapięciowy
-  if(isRack(it)||isKu(it)){it.mod="brak";it.modOut="";it.rcd="brak";delete it.prot;delete it.protCustom;} // Int: Rack 1; KU: kabel do ZU
+  if(isRack(it)||isKu(it)){it.mod="brak";it.modOut="";it.rcd="brak";delete it.prot;delete it.protCustom;} // Int: Rack 1; KU: kabel między ZU
+  if(isKu(it)){it.count=1; // v72: stare kuZu ("ZU 1.1.1 nazwa") -> kuZuA samym oznaczeniem
+    if(it.kuZu&&!it.kuZuA)it.kuZuA=kuZuTag(it.kuZu);
+    if(it.kuZuA)it.kuZuA=kuZuTag(it.kuZuA);
+    if(it.kuZuB)it.kuZuB=kuZuTag(it.kuZuB);
+    delete it.kuZu;}
   if(it.cable===undefined)it.cable=suggestedCable(it);
   if(it.mod===undefined)it.mod=""; // nowe urządzenie startuje nieprzypisane; moduł wybierasz w dolnej tabeli
   if(isTreeDevice(it)&&!it.treeBus)it.treeBus=1;
@@ -3145,6 +3179,8 @@ function descOf(it){
     bits.push(isCobDi(it)?"wejście cyfrowe DI":"Tree");
   }else if(it.type==="drzwi"){
     bits.push(it.snVolt==="beznapięciowy"||!it.snVolt?"sygnał beznapięciowy":("sterowanie "+it.snVolt));
+  }else if(isKu(it)){
+    const e=kuEnds(it);bits.push("kabel "+(e[0]||"?")+" ↔ "+(e[1]||"?"));
   }else if(isAud(it)){
     bits.push("Tree Turbo");bits.push(audSeparate(it)?"osobne zasilanie Audzas":"zasilanie razem z kablem");
   }else if(it.type==="wlasne"){
@@ -3176,6 +3212,7 @@ function descShort(it){ // krótki opis do dolnej tabeli (pełny w title)
   else if(it.type==="zalania"){const fc=floodCentral(it);bits.push(fc?("12V · "+fc.name):isFlood12(it)?"12V · przetwornica DC/DC 24→12V":"24V");}
   else if(it.type==="obecnosc"){bits.push(isCobDi(it)?"wejście DI":"Tree");}
   else if(it.type==="drzwi"){bits.push(it.snVolt==="beznapięciowy"||!it.snVolt?"beznapięciowy":it.snVolt);}
+  else if(isKu(it)){const e=kuEnds(it);bits.push((e[0]||"?")+" ↔ "+(e[1]||"?"));}
   else if(t.kind==="lamp"){bits.push(it.volt||"230V");const rp=ledRoutePower(it);if(rp!=null)bits.push(fmtA(ledRouteLengthM(it))+"m×"+fmtA(ledWPerM(it))+"W/m="+fmtA(rp)+"W");else if(it.power)bits.push(it.power+"W");bits.push(it.dim==="tak"?"ściemn.":"nieściemn.");if((it.volt==="24V"||it.volt==="12V")&&it.ledType)bits.push(it.ledType);if(hasPwmAmp(it))bits.push("wzmacniacz PWM");}
   else if(isSocket(it)){bits.push(isForceSocket(it)?"400V siłowe·16A":"230V·16A");if(it.controlled==="tak")bits.push("sterowane");}
   else if(t.kind==="power"||t.kind==="motor"||t.kind==="lvpower"){if(it.volt)bits.push(it.volt);if(it.power)bits.push(it.power+"W");if(it.controlled==="tak")bits.push("sterowane");}
@@ -4362,8 +4399,10 @@ function renderModal(){
     <div class="small">Urządzenie własne: zaznacz zasilanie, wybierz kabel — zasilanie dociąga się z <b>RG1/PS&B wyjście 2</b> (peryferia). Bez zabezpieczenia, różnicówki i sterowania.</div>`;
   if(isMod(it))params+=`<div class="small">MOD to magistrala łańcuchowa do <b>Modbus Extension</b> (przypisuje się sama). Wypustem do kolejnego pomieszczenia pokażesz przejście magistrali — pierwsze urządzenie z <b>RG1</b>, kolejne z poprzedniego. Bez zabezpieczenia i różnicówki.</div>`;
   if(isRack(it))params+=`<div class="small">Źródło: <b>Rack 1</b> — tylko kabel A→B, bez zasilania, modułu, zabezpieczenia i różnicówki. Kamera to też Int.</div>`;
-  if(isKu(it))params+=`<label>Urządzenie ZU <select onchange="setDraft('kuZu',this.value)"><option value="" ${!it.kuZu?"selected":""}>— wybierz ZU —</option>${(()=>{const tags=computeTags();const out=[];rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{if(x.type==="zu")out.push(tags.get(ri+":"+jj)+" "+(x.name||"")); }));return out.map(v=>`<option value="${esc(v)}" ${it.kuZu===v?"selected":""}>${esc(v)}</option>`).join("");})()}</select></label>
-    <div class="small">Komunikacja urządzenia: tylko kabel do wybranego <b>ZU</b> — bez zabezpieczeń, zasilania i odnóg.</div>`;
+  if(isKu(it)){const ends=kuEnds(it),zus=zuList();
+    const kuSel=(field,val,lab)=>`<label>${lab} <select onchange="setDraft('${field}',this.value)"><option value="" ${!val?"selected":""}>— wybierz ZU —</option>${zus.map(z=>`<option value="${esc(z.tag)}" ${val===z.tag?"selected":""}>${esc(z.label)}</option>`).join("")}</select></label>`;
+    params+=kuSel("kuZuA",ends[0],"Z urządzenia ZU")+kuSel("kuZuB",ends[1],"Do urządzenia ZU")+
+    `<div class="small">Komunikacja urządzenia: kabel między dwoma <b>ZU</b> (może być między piętrami) — kreska trasy narysuje się sama między nimi, a oznaczenie <b>KU</b> pokaże się przy obu urządzeniach. Bez zabezpieczeń i zasilania.${zus.length<2?" <b>Najpierw dodaj co najmniej dwa urządzenia ZU.</b>":""}</div>`;}
   if(isAir(it))params+=`<label>Urządzenie Air Loxone <select onchange="setDraft('airDevice',this.value)">${AIR_DEVICE_GROUPS.map(g=>`<optgroup label="${esc(g.label)}">${g.devices.map(d=>`<option value="${d[0]}" ${it.airDevice===d[0]?"selected":""}>${esc(d[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
     <label>Zasilanie <select onchange="setDraft('airPower',this.value)"><option value="bateria" ${it.airPower!=="kabel"?"selected":""}>bateria / bez kabla</option><option value="kabel" ${it.airPower==="kabel"?"selected":""}>kablem</option></select></label>
     ${isAirCable(it)?`<label>Napięcie zasilania kabla <select onchange="setDraft('airVolt',this.value)"><option value="24V" ${it.airVolt!=="230V"?"selected":""}>24V z PS&B</option><option value="230V" ${it.airVolt==="230V"?"selected":""}>230V</option></select></label>`:""}
@@ -4984,7 +5023,7 @@ function buildSchematicSvg(withList){
   const out=[];
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<text x="${MAR}" y="32" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v71</text>`);
+  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v72</text>`);
   // Aparaty zasilania: rozłącznik główny / SPD / pozostałe
   const board=sortedBoardDevices();
   const mainSw=board.find(d=>/Rozłącznik główny/.test(d.type));
@@ -5176,6 +5215,9 @@ function cableTotalsHtml(){
     const size=planRealSize(planOfRoom(i));if(size)anyScale=true;
     r.items.forEach((it,j)=>{
       if(isAirWireless(it))return;
+      if(isKu(it)){const kl=kuRouteLenM(it); // v72: kabel KU między ZU do sumy
+        if(kl==null)missing++;else add(cableOf(it).replace(/^Tree: /,""),kl);
+        return;}
       const pts=normalizePlanPositions(it), n=Math.max(1,planOutletCount(it));
       for(let k=1;k<=n;k++){
         const pos=pts[k-1];
@@ -5241,8 +5283,24 @@ function renderRoutePlan(){
         '" fill="none" stroke="#9dbf8a" stroke-width="2"/>';
       svg+='<text x="'+(X({x:rc.x})+6)+'" y="'+(Y({y:rc.y})+18)+'" font-size="17" font-weight="bold" fill="#2f5d23">'+
         esc(r.name+" "+roomNumber(i))+'</text>';});
-    rooms.forEach((r,i)=>{if(r.planId!==pl.id)return;
+    rooms.forEach((r,i)=>{
       r.items.forEach((it,j)=>{
+        if(isKu(it)){ // v72: kreska między ZU + kafelek KU przy obu końcach
+          if(!planLayerVisible("ku"))return;
+          const e=kuEnds(it),a=e[0]?findTagItem(e[0]):null,b=e[1]?findTagItem(e[1]):null;
+          const here=x=>x&&x.plan&&x.plan.id===pl.id&&x.pos;
+          const kuTag=tags.get(i+":"+j),kc="#00838f";
+          if(here(a)&&here(b))
+            svg+='<polyline points="'+X(a.pos)+","+Y(a.pos)+" "+X(b.pos)+","+Y(a.pos)+" "+X(b.pos)+","+Y(b.pos)+
+              '" fill="none" stroke="'+kc+'" stroke-width="3.5" stroke-dasharray="9 5" opacity="0.9"/>';
+          [a,b].forEach(function(x,ei){if(!here(x))return;
+            const oy=kuTileOffset(i,j,e[ei])*28;
+            svg+='<g><rect x="'+(X(x.pos)-4)+'" y="'+(Y(x.pos)+14+oy)+'" width="'+(kuTag.length*9+16)+
+              '" height="24" rx="12" fill="#fff" stroke="#b71c1c" stroke-width="2"/>'+
+              '<text x="'+(X(x.pos)+4)+'" y="'+(Y(x.pos)+31+oy)+'" font-size="15" font-weight="bold" fill="#b71c1c">'+
+              esc(kuTag)+'</text></g>';});
+          return;}
+        if(r.planId!==pl.id)return;
         if(!planLayerVisible(it.type)||isAirWireless(it))return;
         const pts=normalizePlanPositions(it),c=colOf(it.type);
         pts.forEach((pos,k)=>{
@@ -6140,6 +6198,9 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
   planLayerTypes.add(wantType==="czujnik_nn"?"czujnik_nn":it.type); // dodane urządzenie ma być widoczne na całym rzucie
   rooms[i].items.push(it);
   const tag=computeTags().get(i+":"+(rooms[i].items.length-1));
+  if(it.type==="ku"){ // v72: pierwsze ZU z tego pomieszczenia jako początek kabla
+    const tags0=computeTags();
+    rooms[i].items.forEach(function(x,jj){if(x.type==="zu"&&!it.kuZuA)it.kuZuA=tags0.get(i+":"+jj);});}
   if(it.type==="led"&&planZoom!=null){
     planRouteMode={i:i,j:rooms[i].items.length-1,k:0,
       points:[{x:it.planPositions[0].x,y:it.planPositions[0].y}]};
@@ -6150,7 +6211,7 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
       ". Kliknij dalej albo przeciągnij marker w dokładne miejsce.";
   }
   renderAll();
-  if(wantType==="czujnik_nn")openEdit(i,rooms[i].items.length-1); // od razu wybór typu czujnika
+  if(wantType==="czujnik_nn"||it.type==="ku")openEdit(i,rooms[i].items.length-1); // od razu edycja: typ czujnika / końce KU
   return tag;
 }
 function deletePlanDevice(i,j){
@@ -6686,6 +6747,14 @@ function renderFloorPlan(){
     if(r.planId!==activePlanId)return;
     const ac=roomAccents[i%roomAccents.length];
     r.items.forEach(function(it,j){
+      if(isKu(it)){ // v72: kafelek KU przy obu ZU na tym rzucie + kreska między nimi
+        if(!planLayerVisible("ku"))return;
+        const e=kuEnds(it),a=e[0]?findTagItem(e[0]):null,b=e[1]?findTagItem(e[1]):null;
+        const here=function(x){return x&&x.plan&&x.plan.id===activePlanId&&x.pos;};
+        if(here(a)&&here(b))routes.push({points:[a.pos,{x:b.pos.x,y:a.pos.y},b.pos],color:"#00838f",draft:false});
+        [a,b].forEach(function(x,ei){if(here(x))
+          markers+=planMarkerHtml(i,j,0,{x:x.pos.x,y:Math.min(98,x.pos.y+3.2+kuTileOffset(i,j,e[ei])*3.2)},tags.get(i+":"+j),"#b71c1c",it);});
+        return;}
       if(!planLayerVisible(it.type))return;
       if(it.type==="led"){
         normalizePlanRoutes(it).forEach(function(route,k){
@@ -6734,6 +6803,17 @@ function renderFloorPlan(){
       if(r.planId!==activePlanId)return;
       const ac2=roomAccents[i%roomAccents.length];
       r.items.forEach(function(it,j){
+        if(isKu(it)){ // v72: kafelek KU przy ZU widocznym w powiększeniu
+          if(planType!=="ku"&&planType!=="zu")return;
+          const e=kuEnds(it),ka=e[0]?findTagItem(e[0]):null,kb=e[1]?findTagItem(e[1]):null;
+          if(ka&&kb&&ka.pos&&kb.pos&&ka.plan.id===activePlanId&&kb.plan.id===activePlanId)
+            zroutes.push({color:"#00838f",draft:false,points:[ka.pos,{x:kb.pos.x,y:ka.pos.y},kb.pos].map(function(pt){return planToZoomPt(pt,view);})});
+          [e[0],e[1]].forEach(function(tg){const x=tg?findTagItem(tg):null;
+            if(!x||!x.pos||!x.plan||x.plan.id!==activePlanId)return;
+            const zp=planToZoomPt({x:x.pos.x,y:Math.min(98,x.pos.y+3.2+kuTileOffset(i,j,tg)*3.2)},view);
+            if(zp.x<-5||zp.x>105||zp.y<-5||zp.y>105)return;
+            zmarkers+=planMarkerHtml(i,j,0,zp,tags.get(i+":"+j),"#b71c1c",it);});
+          return;}
         if(!planLayerMatch(it.type))return; // czysta warstwa wybranego typu
         if(it.type==="led"){
           normalizePlanRoutes(it).forEach(function(route,k){
