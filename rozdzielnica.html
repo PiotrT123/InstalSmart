@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Program do rozdzielnicy v73</title><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Program do rozdzielnicy v74</title><meta name="robots" content="noindex,nofollow,noarchive">
 <style>
 body{font-family:system-ui,Arial,sans-serif;margin:0;background:#eef6ee;color:#17301b}
 header{background:#5a9e3d;color:#fff;padding:18px}main{max-width:1500px;margin:auto;padding:10px}
@@ -143,7 +143,8 @@ button.planTab.on{background:#17301b;color:#fff;font-weight:700}
 .planScaleLbl{position:absolute;transform:translate(-50%,-140%);z-index:5;background:#17301b;color:#fff;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .planMarker{position:absolute;transform:translate(-50%,-50%);z-index:5;background:#fff;border:2.5px solid;border-radius:999px;padding:2px 7px 2px 8px;font-size:11.5px;font-weight:700;white-space:nowrap;cursor:grab;box-shadow:0 2px 6px #0004;touch-action:none}
 .planMarker:active{cursor:grabbing}
-.planRg1{position:absolute;transform:translate(-50%,-50%);z-index:6;background:#17301b;color:#fff;border:2.5px solid #ffd54f;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px #0006;pointer-events:none}
+.planRg1{position:absolute;transform:translate(-50%,-50%);z-index:6;background:#17301b;color:#fff;border:2.5px solid #ffd54f;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px #0006;cursor:grab;touch-action:none}
+.planRg1:active{cursor:grabbing}
 .schProt{cursor:pointer}.schProt:hover rect{stroke-width:3}
 .protPopOverlay{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px}
 .protPop{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:16px 18px;box-shadow:0 8px 30px #0007}
@@ -252,7 +253,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><h1>Program do rozdzielnicy – v73</h1>
+<header><h1>Program do rozdzielnicy – v74</h1>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
 </header>
 <main>
@@ -2912,6 +2913,110 @@ function rcdLabel(i,j){
 // z projektu (np. komunikacja jednostka wewnętrzna <-> zewnętrzna pompy
 // ciepła — kabel między dwoma jednostkami, nie z rozdzielnicy głównej).
 // Wybór zapisuje się per wypust: it.sourceByOutlet = {"1":"ZU 1.6.1", ...}.
+
+// v74: rozdzielnice pomocnicze RP1, RP2… (RG1 jedna, główna) + szafka Rack.
+// Urządzenie (oprócz KU i Int) ma wybór rozdzielnicy it.board, domyślnie RG1.
+// Int zawsze z szafki Rack. Pozycje: RG1/Rack per rzut (pl.rg1/pl.rack),
+// RP: auxBoards [{id,planId,pos,links:[{cable,count}]}] — links = kable
+// komunikacji RP<->RG1, w tabeli okablowania, trasach i sumach kabli.
+let auxBoards=[];
+function boardIds(){return ["RG1"].concat(auxBoards.map(function(b){return b.id;}));}
+function itemBoard(it){return it&&it.board&&boardIds().indexOf(it.board)>=0?it.board:"RG1";}
+function boardPoint(name,roomIdx){
+  if(name==="Rack 1"||name==="Rack"){
+    const pl=roomIdx!=null?planOfRoom(roomIdx):null;
+    if(pl&&pl.rack)return {pos:pl.rack,plan:pl};
+    const q=floorPlans.find(function(x){return x.rack;});
+    return q?{pos:q.rack,plan:q}:null;
+  }
+  if(/^RP\d+$/.test(name||"")){
+    const b=auxBoards.find(function(x){return x.id===name;});
+    if(!b||!b.pos)return null;
+    const pl=floorPlans.find(function(x){return x.id===b.planId;})||floorPlan;
+    return {pos:b.pos,plan:pl};
+  }
+  const pl=roomIdx!=null?planOfRoom(roomIdx):null;
+  if(pl&&pl.rg1)return {pos:pl.rg1,plan:pl};
+  const q=floorPlans.find(function(x){return x.rg1;});
+  return q?{pos:q.rg1,plan:q}:null;
+}
+function boardLenM(a,b){
+  const A=typeof a==="string"?boardPoint(a):a, B=typeof b==="string"?boardPoint(b):b;
+  if(!A||!B)return null;
+  const size=planRealSize(A.plan)||planRealSize(B.plan);
+  if(!size)return null;
+  let len=Math.abs(A.pos.x-B.pos.x)/100*size.w+Math.abs(A.pos.y-B.pos.y)/100*size.h;
+  const fa=parseInt(A.plan.floor,10),fb=parseInt(B.plan.floor,10);
+  if(!isNaN(fa)&&!isNaN(fb))len+=Math.abs(fa-fb)*3;
+  return len*1.15+1.5;
+}
+function addAuxBoard(){
+  let n=1;while(auxBoards.some(function(b){return b.id==="RP"+n;}))n++;
+  const b={id:"RP"+n,planId:activePlanId,pos:null,links:[{cable:"Skrętka Cat.6",count:1}]};
+  auxBoards.push(b);
+  planMode="place:"+b.id;
+  planMsg="Dodano rozdzielnicę pomocniczą "+b.id+" — dotknij na rzucie miejsca, w którym jest, albo przeciągnij jej znacznik.";
+  renderAll();
+}
+function removeAuxBoard(id){
+  auxBoards=auxBoards.filter(function(b){return b.id!==id;});
+  rooms.forEach(function(r){r.items.forEach(function(it){if(it.board===id)delete it.board;});});
+  planMsg="Usunięto "+id+" — urządzenia wróciły do RG1.";
+  renderAll();
+}
+function startPlaceBoard(name){
+  planMode="place:"+name;
+  planMsg="Dotknij na rzucie miejsca: "+(name==="Rack"?"szafka Rack":name==="RG1"?"rozdzielnica RG1":"rozdzielnica pomocnicza "+name)+". Znacznik możesz potem przeciągać palcem.";
+  renderFloorPlan();
+  const stage=document.getElementById("planStage");
+  if(stage&&stage.scrollIntoView)stage.scrollIntoView({block:"nearest"});
+}
+function setBoardPos(name,pos){
+  const pt={x:Math.round(planClamp(pos.x)*10)/10,y:Math.round(planClamp(pos.y)*10)/10};
+  if(name==="RG1")floorPlan.rg1=pt;
+  else if(name==="Rack")floorPlan.rack=pt;
+  else{const b=auxBoards.find(function(x){return x.id===name;});
+    if(b){b.pos=pt;b.planId=activePlanId;}}
+}
+function removeBoardPos(name){
+  if(name==="RG1")floorPlan.rg1=null;
+  else if(name==="Rack")floorPlan.rack=null;
+  else{const b=auxBoards.find(function(x){return x.id===name;});if(b)b.pos=null;}
+  planMode="device";renderAll();
+}
+function addRpLink(id){
+  const b=auxBoards.find(function(x){return x.id===id;});if(!b)return;
+  if(!Array.isArray(b.links))b.links=[];
+  b.links.push({cable:"Skrętka Cat.6",count:1});renderAll();
+}
+function setRpLink(id,k,field,v){
+  const b=auxBoards.find(function(x){return x.id===id;});
+  if(!b||!b.links||!b.links[k])return;
+  if(field==="count")b.links[k].count=Math.max(1,parseInt(v,10)||1);
+  else b.links[k][field]=v;
+  renderAll();
+}
+function removeRpLink(id,k){
+  const b=auxBoards.find(function(x){return x.id===id;});
+  if(!b||!b.links)return;
+  b.links.splice(k,1);renderAll();
+}
+function rpLinkRowsHtml(){
+  // Wiersze komunikacji RP<->RG1 do tabeli okablowania.
+  if(!auxBoards.length)return "";
+  let h='<tr class="grouprow"><td colspan="14">Komunikacja rozdzielnic pomocniczych z RG1</td></tr>';
+  auxBoards.forEach(function(b){
+    (b.links||[]).forEach(function(l,k){
+      const len=boardLenM(b.id,"RG1");
+      h+='<tr><td></td><td><input type="checkbox"></td><td><input type="checkbox"></td>'+
+        '<td>Komunikacja '+esc(b.id)+' ↔ RG1</td><td>—</td><td>'+esc(b.id)+'</td>'+
+        '<td><b>'+esc(b.id)+'↔RG1</b></td><td>'+esc(l.cable||"")+
+        (len!=null?' <span class="small">ok. '+Math.round(len)+' m</span>':' <span class="small">brak pozycji/skali</span>')+'</td>'+
+        '<td>— nie dotyczy</td><td>—</td><td>— nie dotyczy</td><td>Komunikacja</td><td>RP↔RG1</td><td>'+(+l.count||1)+'</td></tr>';
+    });
+  });
+  return h;
+}
 function defaultSourceOf(i,j,n){
   const it=rooms[i].items[j], tag=computeTags().get(i+":"+j);
   const treeSrc=it.mod&&it.mod!=="brak"?(it.mod+" magistrala "+treeBusOf(it))
@@ -2928,7 +3033,7 @@ function defaultSourceOf(i,j,n){
         if(!best||x.treeSeq>best.seq)best={seq:x.treeSeq,tag:tags.get(ri+":"+jj)};}));
       if(best)return best.tag;
     }
-    return "RG1";
+    return itemBoard(it);
   }
   if(isMod(it)&&it.modGroup&&it.modSeq!=null){
     const tags=computeTags();let best=null;
@@ -2936,11 +3041,11 @@ function defaultSourceOf(i,j,n){
       if(x.modGroup!==it.modGroup||x.modSeq==null||x.modSeq>=it.modSeq)return;
       if(!best||x.modSeq>best.seq)best={seq:x.modSeq,tag:tags.get(ri+":"+jj)};}));
     if(best)return best.tag;
-    return "RG1";
+    return itemBoard(it);
   }
   if(isTreeDevice(it)&&isPureTree(it))return treeSrc; // pozostałe Tree
   if(isKu(it))return kuEnds(it)[0]||"RG1"; // v72: źródło = pierwsze ZU
-  if(isRack(it))return n===1?"Rack 1":tag+"/"+(n-1);
+  if(isRack(it))return "Rack 1"; // v74: każdy Int zawsze z szafki Rack
   if(it.gdGroup&&n===1){ // wypust do następnego pomieszczenia: źródło z poprzedniego GD/GDs
     // Kolejność łańcucha = kolejność dodawania (gdSeq), NIE numery
     // pomieszczeń: pierwsze gniazdo z RG1, kolejne z poprzednich.
@@ -2951,28 +3056,30 @@ function defaultSourceOf(i,j,n){
         if(x.gdGroup!==it.gdGroup||x.gdSeq==null||x.gdSeq>=it.gdSeq)return;
         if(!best||x.gdSeq>best.seq)best={seq:x.gdSeq,tag:tags.get(ri+":"+jj),cnt:+x.count||1};}));
       if(best)return best.tag+"/"+best.cnt;
-      return "RG1"; // pierwsze w łańcuchu
+      return itemBoard(it); // pierwsze w łańcuchu
     }
     rooms.forEach((r,ri)=>r.items.forEach((x,jj)=>{
       if(x.gdGroup!==it.gdGroup||ri>i||(ri===i&&jj>=j))return;
       src=tags.get(ri+":"+jj)+"/"+(+x.count||1);}));
     if(src)return src;
+    return itemBoard(it);
   }
   // v49: Olox (Tree i PWM) ma źródło RG1 — magistrala Tree to komunikacja,
   // nie źródło zasilania/kabla. Cob DI i Air kablem też z RG1.
-  return n===1?"RG1":tag+"/"+(n-1);
+  return n===1?itemBoard(it):tag+"/"+(n-1);
 }
 function sourceOf(i,j,n){
   if(i<0){const e=centralEntries()[j];if(!e)return "RG1";
     return e.it.centralPsu?"RG1":(e.it.psuMod?(e.it.psuMod+" "+((e.it.psuOut||"").trim()||"wyjście ?")):"PS&B nieprzypisane");}
   const it=rooms[i].items[j];
+  if(isRack(it))return "Rack 1"; // v74: Int zawsze z szafki Rack
   const ov=it.sourceByOutlet&&it.sourceByOutlet[n];
   return ov?String(ov):defaultSourceOf(i,j,n);
 }
 function sourceOptions(i,j,n){
   const tags=computeTags(), vals=[], seen=new Set();
   const add=v=>{v=String(v||"").trim();if(v&&!seen.has(v)){seen.add(v);vals.push(v);}};
-  add(defaultSourceOf(i,j,n));add("RG1");add("Rack 1");
+  add(defaultSourceOf(i,j,n));boardIds().forEach(add);add("Rack 1");
   rooms.forEach((r,ri)=>r.items.forEach((it,jj)=>{
     if(isAirWireless(it))return; // Air bez kabla nie jest źródłem kabla
     const tag=tags.get(ri+":"+jj);add(tag);
@@ -4006,7 +4113,7 @@ function calc(){
       const inc=incompleteFirst&&first?incompleteReasons(c):[];
       const err=(first&&(erroneousFirst||errorHighlightKey===c.i+":"+c.j))?erroneousReasons(c,allWarns):[];
       return groupRow+`<tr ${first?`id="wiring-row-${c.i}-${c.j}"`:""} class="${errorHighlightKey===c.i+":"+c.j?"errorFlash":""}" style="background:${(err.length||inc.length)?"#fdecea":roomBgs[Math.max(0,c.i)%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first&&!it.centralEntry?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${err.length?`<span class="warn">⚠ błąd: ${esc(err.join(" · "))}</span><br>`:""}${inc.length?`<span class="warn">⚠ uzupełnij: ${esc(inc.join(", "))}</span><br>`:""}${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${sourceCell}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(it.centralEntry?"Centralne":TYPES[it.type].central)}</td><td>${esc(it.centralEntry?it.name:TYPES[it.type].label)}</td><td>1</td></tr>`;
-    }).join("");})()+
+    }).join("")+rpLinkRowsHtml();})()+
     "</table>";
   const sizes=[60,100,150,240,480], need=total24*1.2, psu=sizes.find(s=>s>=need);
   // Grupowanie obwodów pod różnicówkami
@@ -4341,6 +4448,7 @@ function renderModal(){
   const saveBtn=document.getElementById('saveBtn');
   if(saveBtn){saveBtn.disabled=!cc.ok;saveBtn.title=cc.ok?"":cc.msg;}
   let params="";
+  if(!isKu(it)&&!isRack(it))params+=`<label>Rozdzielnica <select onchange="setDraft('board',this.value)">${boardIds().map(b=>`<option value="${b}" ${itemBoard(it)===b?"selected":""}>${b}${b==="RG1"?" (główna)":" (pomocnicza)"}</option>`).join("")}</select></label>`;
   if(isOlox(it)){
     const m=oloxModel(it);
     params+=`<label>Lampa Loxone (katalog) <select onchange="setDraft('oloxModel',this.value)">${OLOX_CATALOG.map(x=>`<option value="${x.id}" ${m.id===x.id?"selected":""}>${esc(x.label)}${x.art?" ("+esc(x.art)+")":""} — max ${fmtA(x.power)} W</option>`).join("")}</select></label>
@@ -4509,7 +4617,7 @@ let projectStore=null, suppressAutosave=false, lastSavedAt="";
 function cloneState(o){return JSON.parse(JSON.stringify(o));}
 function snapshotState(){
   return {modules:cloneState(modules),rcds:cloneState(rcds),rooms:cloneState(rooms),boardDevices:cloneState(boardDevices),centralDevices:cloneState(centralDevices),
-          floorPlans:cloneState(floorPlans),activePlanId:activePlanId,floorPlan:cloneState(floorPlan),
+          floorPlans:cloneState(floorPlans),activePlanId:activePlanId,floorPlan:cloneState(floorPlan),auxBoards:cloneState(auxBoards),
           protLayout:cloneState(protLayout),customCables:cloneState(customCables)};
 }
 function validState(st){
@@ -4518,6 +4626,9 @@ function validState(st){
 function applyState(st){
   modules=cloneState(st.modules);rcds=cloneState(st.rcds);rooms=cloneState(st.rooms);
   boardDevices=Array.isArray(st.boardDevices)?cloneState(st.boardDevices):[];
+  auxBoards=Array.isArray(st.auxBoards)?cloneState(st.auxBoards).filter(function(b){return b&&/^RP\d+$/.test(b.id);}).map(function(b){
+    return {id:b.id,planId:b.planId||null,pos:validPlanPoint(b.pos)?roundPlanPoint(b.pos):null,
+      links:Array.isArray(b.links)?b.links.map(function(l){return {cable:String((l&&l.cable)||"Skrętka Cat.6"),count:Math.max(1,parseInt(l&&l.count,10)||1)};}):[]};}):[];
   centralDevices=Array.isArray(st.centralDevices)?cloneState(st.centralDevices):[];
   const norm=normalizePlans(st);
   floorPlans=norm.plans;activePlanId=norm.activeId;floorPlan=activePlan();
@@ -4538,7 +4649,7 @@ function applyState(st){
 }
 function emptyState(){
   return {modules:[],rcds:[{id:"R1",type:"2P 25A 30mA typ A"},{id:"R2",type:"2P 40A 30mA typ A"},{id:"R3",type:"4P 40A 30mA typ A"}],
-          rooms:[],boardDevices:[],centralDevices:[],
+          rooms:[],boardDevices:[],centralDevices:[],auxBoards:[],
           floorPlans:[{id:"plan-parter",floor:"1",image:"",name:"",ratio:1.5,scale:null}],
           activePlanId:"plan-parter",floorPlan:{image:"",name:"",ratio:1.5},
           protLayout:{},customCables:cloneState(customCables)};
@@ -4770,12 +4881,13 @@ function importProject(input){
 // Budowane z zapisanego stanu projektu tymi samymi funkcjami co tabela
 // programu; zakładka „Dane” (pełny stan do wczytania) dokłada synchronizacja.
 function buildSheetTables(p){
-  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout,boardDevices:boardDevices,centralDevices:centralDevices,floorPlan:floorPlan,floorPlans:floorPlans,activePlanId:activePlanId};
+  const keep={modules:modules,rcds:rcds,rooms:rooms,protLayout:protLayout,boardDevices:boardDevices,centralDevices:centralDevices,floorPlan:floorPlan,floorPlans:floorPlans,activePlanId:activePlanId,auxBoards:auxBoards};
   try{
     modules=cloneState(p.state.modules);rcds=cloneState(p.state.rcds);
     rooms=cloneState(p.state.rooms);
     boardDevices=Array.isArray(p.state.boardDevices)?cloneState(p.state.boardDevices):[];
     centralDevices=Array.isArray(p.state.centralDevices)?cloneState(p.state.centralDevices):[];
+    auxBoards=Array.isArray(p.state.auxBoards)?cloneState(p.state.auxBoards):[];
     protLayout=(p.state.protLayout&&typeof p.state.protLayout==="object")?cloneState(p.state.protLayout):{};
     rooms.forEach(r=>r.items.forEach(it=>ensureChoices(it)));
     normalizeProtectionValues();normalizeExemplarPsu();
@@ -4844,7 +4956,7 @@ function buildSheetTables(p){
       const rowCount=isPureTree(it)?1:c.count;
       for(let n=1;n<=rowCount;n++){
         const src=it.centralEntry?"RG1":sourceOf(c.i,c.j,n);
-        const visible=it.centralEntry||isAirWireless(it)||isRack(it)||src==="RG1";
+        const visible=it.centralEntry||isAirWireless(it)||isRack(it)||boardIds().indexOf(src)>=0;
         if(visible)closeBranch();else if(branchStart==null)branchStart=devices.length;
         deviceRowColors.push(roomBgs[Math.max(0,c.i)%roomBgs.length]);
         const mark=audSeparate(it)&&n===1?c.tag:(isPureTree(it)||isAir(it))?c.tag:(c.tag+"/"+n);
@@ -4957,7 +5069,7 @@ function buildSheetTables(p){
           startRow:summaryHeaderRow,endRow:summaryGroupsEnd,
           endCol:3,headers:summary[summaryHeaderRow]}}};
   }finally{
-    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;boardDevices=keep.boardDevices;centralDevices=keep.centralDevices;floorPlan=keep.floorPlan;floorPlans=keep.floorPlans;activePlanId=keep.activePlanId;
+    modules=keep.modules;rcds=keep.rcds;rooms=keep.rooms;protLayout=keep.protLayout;boardDevices=keep.boardDevices;centralDevices=keep.centralDevices;floorPlan=keep.floorPlan;floorPlans=keep.floorPlans;activePlanId=keep.activePlanId;auxBoards=keep.auxBoards;
   }
 }
 
@@ -5023,7 +5135,7 @@ function buildSchematicSvg(withList){
   const out=[];
   const proj=(typeof currentProject==="function"&&currentProject())?currentProject().name:"";
   out.push(`<text x="${MAR}" y="32" font-size="21" font-weight="bold" fill="#17301b">Schemat jednokreskowy rozdzielnicy${proj?" — "+schEsc(proj):""}</text>`);
-  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v73</text>`);
+  out.push(`<text x="${MAR}" y="52" font-size="12" fill="#555">Wygenerowano ${schEsc(new Date().toLocaleString("pl-PL"))} · zasilanie rozdzielnicy RG1 · program do rozdzielnicy v74</text>`);
   // Aparaty zasilania: rozłącznik główny / SPD / pozostałe
   const board=sortedBoardDevices();
   const mainSw=board.find(d=>/Rozłącznik główny/.test(d.type));
@@ -5223,11 +5335,9 @@ function cableTotalsHtml(){
         const pos=pts[k-1];
         const src=sourceOf(i,j,k);
         let sp=null,sfloor=null;
-        if(src==="RG1"||src==="Rack 1"||/magistrala/.test(src)){
-          const pl=planOfRoom(i);
-          if(pl&&pl.rg1){sp=pl.rg1;sfloor=parseInt(pl.floor,10);}
-          else{const withRg1=floorPlans.find(p=>p.rg1);
-            if(withRg1){sp=withRg1.rg1;sfloor=parseInt(withRg1.floor,10);}}
+        if(src==="RG1"||src==="Rack 1"||/^RP\d+$/.test(src)||/magistrala/.test(src)){
+          const bp=boardPoint(src==="Rack 1"?"Rack":/magistrala/.test(src)?itemBoard(it):src,i);
+          if(bp){sp=bp.pos;sfloor=parseInt(bp.plan.floor,10);}
         }else if(byTag[src]&&byTag[src].pts.length){
           sp=byTag[src].pts[0];
           const spl=planOfRoom(byTag[src].i);sfloor=spl?parseInt(spl.floor,10):null;
@@ -5248,13 +5358,16 @@ function cableTotalsHtml(){
       }
     });
   });
+  auxBoards.forEach(function(b){(b.links||[]).forEach(function(l){ // v74: komunikacja RP<->RG1
+    const len=boardLenM(b.id,"RG1");
+    if(len==null)missing++;else add(l.cable,len*(+l.count||1));});});
   const keys=Object.keys(totals).sort((a,b)=>totals[b]-totals[a]);
   if(!keys.length)
     return `<p><b>Kable do kupienia (orientacyjnie):</b> brak danych — ustaw skalę rzutu, wstaw rozdzielnicę RG1 (przycisk w grupie Skala) i markery urządzeń.</p>`;
   const rows=keys.map(c=>`<li><b>${esc(c)}</b>: ok. ${Math.round(totals[c])} m → do kupienia ok. <b>${Math.ceil(totals[c]/5)*5} m</b></li>`).join("");
   return `<p><b>Kable do kupienia (orientacyjnie, rząd wielkości):</b></p><ul>${rows}</ul>`+
-    `<p class="small">Liczone trasą od źródła (RG1 / poprzednie urządzenie) do markera na rzucie, ze skali, +15% i zapas na końce.`+
-    (missing?` Bez długości (brak skali, RG1 albo markera): ${missing} wypustów.`:"")+`</p>`;
+    `<p class="small">Liczone trasą od źródła (RG1 / RP / Rack / poprzednie urządzenie) do markera na rzucie, ze skali, +15% i zapas na końce.`+
+    (missing?` Bez długości (brak skali, pozycji RG1/RP/Rack albo markera): ${missing} wypustów.`:"")+`</p>`;
 }
 // v73: sekcja 6 niezależna od rzutu na górze — własne warstwy i własny
 // wybór kondygnacji (góra parter, dół piętro itd.), jeden rzut naraz.
@@ -5326,7 +5439,10 @@ function renderRoutePlan(){
         const pts=normalizePlanPositions(it),c=colOf(it.type);
         pts.forEach((pos,k)=>{
           let src=null;const srcName=sourceOf(i,j,k+1);
-          if(srcName==="RG1"||srcName==="Rack 1"||/magistrala/.test(srcName))src=pl.rg1;
+          if(srcName==="RG1"||srcName==="Rack 1"||/^RP\d+$/.test(srcName)||/magistrala/.test(srcName)){
+            const bp=boardPoint(srcName==="Rack 1"?"Rack":/magistrala/.test(srcName)?itemBoard(it):srcName,i);
+            if(bp&&bp.plan.id===pl.id)src=bp.pos;
+          }
           else src=byTag[srcName]||byTag[srcName.split("/")[0]];
           if(it.type==="led"){const routes=normalizePlanRoutes(it);
             if(routes[k]&&routes[k].length>=2){
@@ -5339,8 +5455,19 @@ function renderRoutePlan(){
           svg+='<text x="'+(X(pos)+12)+'" y="'+(Y(pos)+5)+'" font-size="16" font-weight="bold" fill="#17301b">'+
             esc(tags.get(i+":"+j))+'</text>';
         });});});
-    if(pl.rg1)svg+='<rect x="'+(X(pl.rg1)-34)+'" y="'+(Y(pl.rg1)-16)+'" width="68" height="32" rx="6" fill="#5a9e3d"/>'+
-      '<text x="'+X(pl.rg1)+'" y="'+(Y(pl.rg1)+6)+'" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">RG1</text>';
+    auxBoards.forEach(function(b){ // v74: kreska komunikacji RP<->RG1
+      if(b.planId!==pl.id||!b.pos||!pl.rg1||!(b.links||[]).length)return;
+      svg+='<polyline points="'+X(b.pos)+","+Y(b.pos)+" "+X(pl.rg1)+","+Y(b.pos)+" "+X(pl.rg1)+","+Y(pl.rg1)+
+        '" fill="none" stroke="#6a1b9a" stroke-width="4" stroke-dasharray="12 6" opacity="0.9"/>'+
+        '<text x="'+((X(b.pos)+X(pl.rg1))/2)+'" y="'+(Y(b.pos)-8)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="#6a1b9a">'+
+        esc(b.id+"↔RG1 "+(b.links||[]).map(function(l){return l.cable+" ×"+(+l.count||1);}).join(", "))+'</text>';});
+    const boardSvg=function(pos,label,fill){
+      if(!pos)return "";
+      const w=Math.max(68,label.length*13+22);
+      return '<rect x="'+(X(pos)-w/2)+'" y="'+(Y(pos)-16)+'" width="'+w+'" height="32" rx="6" fill="'+fill+'"/>'+
+        '<text x="'+X(pos)+'" y="'+(Y(pos)+6)+'" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff">'+esc(label)+'</text>';};
+    svg+=boardSvg(pl.rg1,"RG1","#5a9e3d")+boardSvg(pl.rack,"Rack","#4527a0");
+    auxBoards.forEach(function(b){if(b.planId===pl.id)svg+=boardSvg(b.pos,b.id,"#6a1b9a");});
     svg+='</svg>';
     h+='<h3>'+esc(planLabel(pl))+'</h3><div class="routePlanWrap">'+svg+'</div>';
   });
@@ -5411,7 +5538,8 @@ function sanitizePlan(pl,fallbackFloor){
     name:(pl&&typeof pl.name==="string")?pl.name:"",
     ratio:(pl&&+pl.ratio>0)?+pl.ratio:1.5,
     scale:(pl&&planScaleValid(pl.scale))?cloneState(pl.scale):null,
-    rg1:(pl&&validPlanPoint(pl.rg1))?roundPlanPoint(pl.rg1):null};
+    rg1:(pl&&validPlanPoint(pl.rg1))?roundPlanPoint(pl.rg1):null,
+    rack:(pl&&validPlanPoint(pl.rack))?roundPlanPoint(pl.rack):null};
 }
 function normalizePlans(st){
   if(st&&Array.isArray(st.floorPlans)&&st.floorPlans.length){
@@ -6177,7 +6305,43 @@ function applyPlanScale(metersArg){
   renderAll();
   const cur=currentProject();if(cur)planIdbSave(cur.id);
 }
-function startPlaceRg1(){
+
+function planBoardMarkersHtml(){
+  let h="";
+  const mk=function(name,pos,color,label){
+    if(pos)h+='<div class="planRg1" data-board="'+name+'" style="left:'+pos.x+'%;top:'+pos.y+
+      '%;background:'+color+'" title="'+label+' — przeciągnij palcem">'+label+'</div>';};
+  mk("RG1",floorPlan.rg1,"#17301b","⚡ RG1");
+  mk("Rack",floorPlan.rack,"#4527a0","🗄 Rack");
+  auxBoards.forEach(function(b){if(b.planId===activePlanId)mk(b.id,b.pos,"#6a1b9a","⚡ "+b.id);});
+  return h;
+}
+function boardsToolsHtml(){
+  let h='<section class="planGroup"><h3>Rozdzielnice i Rack</h3>';
+  const row=function(name,label,pos){
+    return '<div class="planRow"><button type="button" class="planMode grow'+(planMode==="place:"+name?" on":"")+
+      '" onclick="startPlaceBoard(\''+name+'\')">'+(pos?"Przesuń ":"Wstaw ")+label+'</button>'+
+      (pos?'<button type="button" class="ghost" onclick="removeBoardPos(\''+name+'\')">Usuń</button>':"")+'</div>';};
+  h+=row("RG1","rozdzielnicę RG1",floorPlan.rg1);
+  h+=row("Rack","szafkę Rack",floorPlan.rack);
+  h+='<p class="status">Wszystkie Int idą z szafki Rack. Znaczniki przeciągasz palcem po rzucie.</p>';
+  h+='<div class="planRow"><button type="button" class="grow" onclick="addAuxBoard()">+ Dodaj rozdzielnicę pomocniczą RP</button></div>';
+  auxBoards.forEach(function(b){
+    h+='<p class="status"><b>'+esc(b.id)+'</b>'+(b.pos?" — na rzucie "+esc(planLabel(floorPlans.find(function(p){return p.id===b.planId;})||floorPlan)):" — brak pozycji")+'</p>';
+    h+=row(b.id,"rozdzielnicę "+b.id,b.pos&&b.planId===activePlanId?b.pos:null);
+    h+='<div class="planRow"><button type="button" class="delBig grow" onclick="removeAuxBoard(\''+b.id+'\')">🗑 Usuń '+esc(b.id)+'</button></div>';
+    h+='<p class="status">Komunikacja '+esc(b.id)+' ↔ RG1:</p>';
+    (b.links||[]).forEach(function(l,k){
+      h+='<div class="planRow"><select aria-label="Kabel komunikacji '+esc(b.id)+'" onchange="setRpLink(\''+b.id+'\','+k+',\'cable\',this.value)">'+
+        allCables().map(function(c){return '<option value="'+esc(c)+'" '+(c===l.cable?"selected":"")+'>'+esc(c)+'</option>';}).join("")+'</select>'+
+        '<input type="number" min="1" style="width:56px" value="'+(+l.count||1)+'" aria-label="Ilość kabli" onchange="setRpLink(\''+b.id+'\','+k+',\'count\',this.value)"><span class="small">szt.</span>'+
+        '<button type="button" class="ghost" onclick="removeRpLink(\''+b.id+'\','+k+')">×</button></div>';
+    });
+    h+='<div class="planRow"><button type="button" class="ghost grow" onclick="addRpLink(\''+b.id+'\')">+ Kabel komunikacji '+esc(b.id)+'↔RG1</button></div>';
+  });
+  return h+'</section>';
+}
+function startPlaceRg1(){startPlaceBoard("RG1");return;
   planMode="rg1";
   planMsg="Dotknij na rzucie miejsca, w którym jest rozdzielnica RG1.";
   renderFloorPlan();
@@ -6574,8 +6738,15 @@ function planPointerDown(e,stageId){
     // i NIE przebudowujemy planu w trakcie dotknięcia — na iOS usunięcie
     // dotkniętego elementu z DOM potrafi zgubić resztę gestu.
     planDrag={kind:"scaleTap",x0:p.x,y0:p.y,pointerType:e.pointerType||""};
+  }else if(closest(".planRg1")){
+    const el=closest(".planRg1");
+    planDrag={kind:"board",name:el.dataset.board,el:el,x0:p.x,y0:p.y,moved:false};
+  }else if(planMode.indexOf("place:")===0){
+    planDrag={kind:"board",name:planMode.slice(6),el:null,x0:p.x,y0:p.y,moved:true};
+    setBoardPos(planDrag.name,p);
   }else if(planMode==="rg1"){
-    planDrag={kind:"rg1Tap",x0:p.x,y0:p.y};
+    planDrag={kind:"board",name:"RG1",el:null,x0:p.x,y0:p.y,moved:true};
+    setBoardPos("RG1",p);
   }else if(planRouteMode&&stage.id==="planZoomStage"){
     planDrag={kind:"routeTap",x0:p.x,y0:p.y};
   }else if(closest(".planRectName")){
@@ -6605,7 +6776,20 @@ function planPointerMove(e,stageId){
   if(!planDrag)return;
   const stage=document.getElementById(stageId||"planStage");if(!stage)return;
   const p=planCoords(e,stage);
-  if(planDrag.kind==="marker"){
+  if(planDrag.kind==="board"){
+    if(Math.abs(p.x-planDrag.x0)+Math.abs(p.y-planDrag.y0)>0.3)planDrag.moved=true;
+    if(planDrag.moved){
+      setBoardPos(planDrag.name,p); // v74: znacznik idzie płynnie za palcem
+      if(!planDrag.el){
+        planDrag.el=document.createElement("div");
+        planDrag.el.className="planRg1";planDrag.el.dataset.board=planDrag.name;
+        planDrag.el.textContent=planDrag.name==="Rack"?"🗄 Rack":"⚡ "+planDrag.name;
+        stage.appendChild(planDrag.el);
+      }
+      const dp=planDisplayPt(p,stage);
+      planDrag.el.style.left=dp.x+"%";planDrag.el.style.top=dp.y+"%";
+    }
+  }else if(planDrag.kind==="marker"){
     const thr=stage.id==="planZoomStage"?0.15:0.6; // w powiększeniu precyzyjniej
     if(Math.abs(p.x-planDrag.x0)+Math.abs(p.y-planDrag.y0)>thr)planDrag.moved=true;
     if(planDrag.moved){
@@ -6629,10 +6813,11 @@ function planPointerUp(e,stageId){
   const stage=document.getElementById(stageId||"planStage");
   const p=stage?planCoords(e,stage):{x:planDrag.x0,y:planDrag.y0};
   const d=planDrag;planDrag=null;
-  if(d.kind==="rg1Tap"){
-    floorPlan.rg1={x:Math.round(p.x*10)/10,y:Math.round(p.y*10)/10};
+  if(d.kind==="board"){
+    if(d.moved||planMode.indexOf("place:")===0)setBoardPos(d.name,p);
     planMode="device";
-    planMsg="Rozdzielnica RG1 zaznaczona na rzucie "+planLabel(floorPlan)+". Długości kabli w podsumowaniu liczą się od tego miejsca.";
+    planMsg=(d.name==="Rack"?"Szafka Rack":d.name==="RG1"?"Rozdzielnica RG1":"Rozdzielnica pomocnicza "+d.name)+
+      " zaznaczona na rzucie "+planLabel(floorPlan)+". Długości kabli liczą się od tego miejsca.";
     renderAll();
   }else if(d.kind==="scaleTap"){
     if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=3)registerScalePoint(p,d.pointerType);
@@ -6772,7 +6957,7 @@ function renderFloorPlan(){
         if(!planLayerVisible("ku"))return;
         const e=kuEnds(it),a=e[0]?findTagItem(e[0]):null,b=e[1]?findTagItem(e[1]):null;
         const here=function(x){return x&&x.plan&&x.plan.id===activePlanId&&x.pos;};
-        if(here(a)&&here(b))routes.push({points:[a.pos,{x:b.pos.x,y:a.pos.y},b.pos],color:"#00838f",draft:false});
+        // v74: kreska KU tylko w sekcji 6, nie na rzucie na górze
         [a,b].forEach(function(x,ei){if(here(x))
           markers+=planMarkerHtml(i,j,0,{x:x.pos.x,y:Math.min(98,x.pos.y+3.2+kuTileOffset(i,j,e[ei])*3.2)},tags.get(i+":"+j),"#b71c1c",it);});
         return;}
@@ -6781,7 +6966,7 @@ function renderFloorPlan(){
         normalizePlanRoutes(it).forEach(function(route,k){
           const draft=planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j&&planRouteMode.k===k;
           const pts=draft?planRouteMode.points:route;
-          if(pts.length>=2)routes.push({points:pts,color:ac,draft:!!draft});
+          if(draft&&pts.length>=2)routes.push({points:pts,color:ac,draft:true}); // v74: zapisane trasy tylko w sekcji 6
         });
       }
       normalizePlanPositions(it).forEach(function(pos,k){
@@ -6827,8 +7012,7 @@ function renderFloorPlan(){
         if(isKu(it)){ // v72: kafelek KU przy ZU widocznym w powiększeniu
           if(planType!=="ku"&&planType!=="zu")return;
           const e=kuEnds(it),ka=e[0]?findTagItem(e[0]):null,kb=e[1]?findTagItem(e[1]):null;
-          if(ka&&kb&&ka.pos&&kb.pos&&ka.plan.id===activePlanId&&kb.plan.id===activePlanId)
-            zroutes.push({color:"#00838f",draft:false,points:[ka.pos,{x:kb.pos.x,y:ka.pos.y},kb.pos].map(function(pt){return planToZoomPt(pt,view);})});
+          // v74: kreska KU tylko w sekcji 6, nie w powiększeniu
           [e[0],e[1]].forEach(function(tg){const x=tg?findTagItem(tg):null;
             if(!x||!x.pos||!x.plan||x.plan.id!==activePlanId)return;
             const zp=planToZoomPt({x:x.pos.x,y:Math.min(98,x.pos.y+3.2+kuTileOffset(i,j,tg)*3.2)},view);
@@ -6840,7 +7024,7 @@ function renderFloorPlan(){
           normalizePlanRoutes(it).forEach(function(route,k){
             const draft=planRouteMode&&planRouteMode.i===i&&planRouteMode.j===j&&planRouteMode.k===k;
             const pts=draft?planRouteMode.points:route;
-            if(pts.length>=2)zroutes.push({color:ac2,draft:!!draft,
+            if(draft&&pts.length>=2)zroutes.push({color:ac2,draft:true,
               points:pts.map(function(pt){return planToZoomPt(pt,view);})});
           });
         }
@@ -6928,7 +7112,7 @@ function renderFloorPlan(){
       '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
      :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
    rects+scaleSvg+planRouteSvg(routes)+markers+
-   (floorPlan.rg1?'<div class="planRg1" style="left:'+floorPlan.rg1.x+'%;top:'+floorPlan.rg1.y+'%" title="Rozdzielnica RG1">⚡ RG1</div>':"")+'</div>'+
+   planBoardMarkersHtml()+'</div>'+
    roomEditHtml(tags)+
    '<div class="planTools">'+
    // --- Grupa: Rzut ---
@@ -6983,9 +7167,7 @@ function renderFloorPlan(){
      (planMode==="scale"?'<button type="button" class="ghost half" onclick="cancelPlanScale()">Anuluj skalę</button>':"")+
      (floorPlan.scale?'<button type="button" class="ghost half" onclick="clearPlanScale()">Usuń skalę</button>':"")+
      '</div>':"")+
-   '<div class="planRow"><button type="button" class="planMode full'+(planMode==="rg1"?" on":"")+'" onclick="startPlaceRg1()">'+(floorPlan.rg1?"Przesuń rozdzielnicę RG1":"Wstaw rozdzielnicę RG1")+'</button></div>'+
-   (floorPlan.rg1?'<div class="planRow"><button type="button" class="ghost half" onclick="removeRg1()">Usuń RG1 z rzutu</button><span class="status">RG1 zaznaczona — kable liczą się od niej</span></div>':"")+
-   '</section>'+
+   '</section>'+boardsToolsHtml()+
    '</div>'+
    zoomHtml;
   attachPlanBg();
