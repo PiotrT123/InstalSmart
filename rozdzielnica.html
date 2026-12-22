@@ -261,7 +261,7 @@ function otworzPodgladRozdzielnicy(){
   var state=(typeof snapshotState==="function")?snapshotState():(cur?cur.state:null);
   localStorage.setItem("rozdzielnica-podglad-projekt",JSON.stringify({name:cur?cur.name:"Projekt",state:state,ts:Date.now()}));
  }catch(e){}
- window.open("podglad-wizualizacja.html#auto","_blank");
+ window.open("podglad-wizualizacja.html?v=20261222-2359#auto","_blank");
 }
 </script>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>
