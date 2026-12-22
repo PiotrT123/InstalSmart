@@ -5,7 +5,10 @@
 header{padding:10px 14px;background:#fff;border-bottom:2px solid #69c24a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 header b{font-size:17px}.note{font-size:13px;color:#5a6a78}
 button{padding:7px 12px;border:1px solid #b9c4ce;border-radius:8px;background:#fff;cursor:pointer;font-size:14px}
-#wrap{position:relative;height:calc(100dvh - 190px);min-height:320px;overflow:hidden;touch-action:none;cursor:grab}
+#wrap{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+#wrap *{touch-action:none}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header,#imp{flex:0 0 auto;max-height:34dvh;overflow:auto}
 #board{position:absolute;left:0;top:0;width:2450px;height:2600px;transform-origin:0 0;background:#fff;border:3px solid #8a97a3;border-radius:10px}
 .rail{position:absolute;left:70px;right:30px;height:400px;border-bottom:10px solid #c3ccd4;background:repeating-linear-gradient(90deg,transparent 0 95px,#dbe4ec 95px 96px)}
 .rail span{position:absolute;left:-58px;top:58px;font-weight:700;color:#5a6a78}
@@ -143,7 +146,8 @@ function renderDefs(defs){document.querySelectorAll('.mod').forEach(e=>e.remove(
  const poles=cls==='prot'?units:Math.max(...groups.map(g=>g[3].length));
  el.innerHTML=(cls==='prot'?`<div class="ttl">${name}<small>${sub}</small></div>`:'')+`<div class="wd">${units} mod. • ${String(units*17.5).replace('.',',')} mm</div>`+(cls==='prot'
   ?`<div class="hager"><div class="poles" style="--pw:${w/poles}px"></div><div class="brand">hager</div>${name==='R1'?'<div class="tbtn">T</div>':''}<div class="lever"></div><div class="des">${name}</div><div class="win">${sub.split(' ').slice(1).join(' ')||sub}</div></div>`
-  :`<img src="${IMGS[img||name].src}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">`);
+  :(IMGS[img||name]?`<img src="${IMGS[img||name].src}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">`
+   :`<div style="position:absolute;inset:0;border:2px dashed #e600e6;background:#fff"><div style="position:absolute;left:8px;top:44%;font-weight:700;color:#0000cc;font-size:15px">${name}</div><div style="position:absolute;left:8px;top:56%;font-size:13px">${sub}</div></div>`));
  board.appendChild(el);const m={name,el,rail,x,H,yOff};mods.push(m);
  ['top','bot'].forEach(side=>{const gs=groups.filter(g=>g[0]===side);if(!gs.length)return;
   const units=gs.reduce((a,g)=>a+Math.max(g[3].length,1.6),0);let cx=14;const avail=w-28;
@@ -156,12 +160,11 @@ function renderDefs(defs){document.querySelectorAll('.mod').forEach(e=>e.remove(
     let px=cx+(i+.5)*(seg/g[3].length),py=y;const xy=TERMXY[img||name]&&TERMXY[img||name][id];
     if(xy){px=xy[0]*w;py=xy[1]*H}
     const te=document.createElement('div');te.className='term '+(cls==='prot'?'prot ':'')+(side==='top'?'top':'bot');
-    te.innerHTML=cls==='prot'?'<span>'+lab+'</span>':'';te.style.left=px+'px';te.style.top=py+'px';te.title=name+' '+lab;
+    te.innerHTML=(cls==='prot'||!IMGS[img||name])?'<span>'+lab+'</span>':'';te.style.left=px+'px';te.style.top=py+'px';te.title=name+' '+lab;
     te.onclick=e=>{e.stopPropagation();clickTerm(name+':'+id,te)};el.appendChild(te);
     terms.push({id:name+':'+id,lab,el:te,mod:m,px,y:py})});
    cx+=seg})});
  dragMod(m)});draw()}
-renderDefs(DEFS);
 function clickTerm(id,el){
  if(!sel){sel=id;el.classList.add('sel');banner.textContent='Wybrano '+id.replace(':',' ')+' — teraz kliknij drugi zacisk (np. wyjście zabezpieczenia)';banner.style.display='block';return}
  if(sel===id){sel=null;el.classList.remove('sel');banner.style.display='none';return}
@@ -179,14 +182,14 @@ function closePop(){pop.style.display='none';pend=null}
 function saveWire(){const w={a:pend.a,b:pend.b,color:pColor.value,sec:pSec.value,type:pType.value,note:pNote.value.trim()};
  if(editIdx>=0)wires[editIdx]=w;else wires.push(w);closePop();draw()}
 function delWire(){if(editIdx>=0)wires.splice(editIdx,1);closePop();draw()}
-function pos(id){const t=terms.find(t=>t.id===id);return{x:t.mod.x+t.px,y:RAILS[t.mod.rail]+t.mod.yOff+t.y,rail:t.mod.rail,side:t.y===0?'top':'bottom'}}
+function pos(id){const t=terms.find(t=>t.id===id);if(!t)return null;return{x:t.mod.x+t.px,y:RAILS[t.mod.rail]+t.mod.yOff+t.y,rail:t.mod.rail,side:t.y===0?'top':'bottom'}}
 const gutterY=(rail,side)=>side==='top'?(rail===0?20:RAILS[rail]-26):RAILS[rail]+338;
 function route(p,q,i){const lane=((i%5)-2)*4,gp=gutterY(p.rail,p.side)+lane,gq=gutterY(q.rail,q.side)+lane;
  const pts=[[p.x,p.y],[p.x,gp]];
  if(gp!==gq){const ch=((p.x+q.x)/2<1225?42:2408)+((i%4)-1.5)*5;pts.push([ch,gp],[ch,gq])}
  pts.push([q.x,gq],[q.x,q.y]);
  return pts.filter((a,j)=>j===0||a[0]!==pts[j-1][0]||a[1]!==pts[j-1][1])}
-function draw(){svg.innerHTML=wires.map((w,i)=>{const p=pos(w.a),q=pos(w.b),c=colHex(w.color);
+function draw(){svg.innerHTML=wires.map((w,i)=>{const p=pos(w.a),q=pos(w.b);if(!p||!q)return'';const c=colHex(w.color);
  const pts=route(p,q,i),d='M'+pts.map(pt=>pt[0]+' '+pt[1]).join(' L');
  let lx=(p.x+q.x)/2,ly=(p.y+q.y)/2,best=-1;
  for(let j=1;j<pts.length;j++){const len=Math.abs(pts[j][0]-pts[j-1][0]);
@@ -207,7 +210,7 @@ function modOf(e){const el=e.target.closest&&e.target.closest('.mod');return el?
 wrap.addEventListener('pointerdown',e=>{
  if(e.target.classList&&e.target.classList.contains('term'))return;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- wrap.setPointerCapture&&wrap.setPointerCapture(e.pointerId);
+ try{wrap.setPointerCapture&&wrap.setPointerCapture(e.pointerId)}catch(_){}
  if(pointers.size===2){const[a,b]=[...pointers.values()];
   gesture={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,scale,tx,ty};return}
  const m=modOf(e);
@@ -250,6 +253,8 @@ function endPointer(e){pointers.delete(e.pointerId);
   else if(gesture.type==='pinch'){const[a]=[...pointers.values()];
    gesture={type:'pan',id:[...pointers.keys()][0],sx:a.x,sy:a.y,tx,ty}}}}
 wrap.addEventListener('pointerup',endPointer);
+wrap.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+wrap.addEventListener('gesturestart',e=>e.preventDefault());
 wrap.addEventListener('pointercancel',endPointer);
 // ===== Import projektu z programu rozdzielnica.html (v75) =====
 // Format eksportu: {format:"rozdzielnica-projekt",name,state:{modules,rcds,rooms,boardDevices,...}}
@@ -395,13 +400,13 @@ function loadLocal(){
  }catch(e){document.getElementById('impMsg').textContent='Błąd localStorage: '+e.message}
 }
 
-fit();draw();
+renderDefs(DEFS);fit();draw();
 // Auto-wczytanie projektu przekazanego przyciskiem „Podgląd rozdzielnicy” z programu
 (function(){
  try{
   var raw=localStorage.getItem('rozdzielnica-podglad-projekt');
   if(raw){var d=JSON.parse(raw);if(d&&d.state){applyProject(d);return;}}
- }catch(e){}
- try{loadLocal();}catch(e){}
+ }catch(e){document.getElementById('impMsg').textContent='Błąd auto-wczytania: '+e.message;return}
+ try{loadLocal();}catch(e){document.getElementById('impMsg').textContent='Błąd wczytania: '+e.message}
 })();
 </script></body></html>
