@@ -355,4 +355,12 @@ function loadLocal(){
 }
 
 fit();draw();
+// Auto-wczytanie projektu przekazanego przyciskiem „Podgląd rozdzielnicy” z programu
+(function(){
+ try{
+  var raw=localStorage.getItem('rozdzielnica-podglad-projekt');
+  if(raw){var d=JSON.parse(raw);if(d&&d.state){applyProject(d);return;}}
+ }catch(e){}
+ try{loadLocal();}catch(e){}
+})();
 </script></body></html>
