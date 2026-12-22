@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <title>Podgląd: wizualizacja rozdzielnicy (ePlan)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#eef1f4;color:#1c2733}
@@ -129,7 +129,7 @@ let wires=[
 const mods=[],terms=[];let sel=null,editIdx=-1,pend=null;
 const UNIT=56; // px na 1 moduł DIN 17,5 mm
 DEFS.forEach(d=>{const[name,sub,rail,x,units,cls,groups]=d;const w=units*UNIT;const el=document.createElement('div');
- const H=cls==='prot'?168:Math.round(w*IMGS[name].r),yOff=cls==='prot'?16:12;
+ const H=168,yOff=16; // wszystkie moduły tej samej wysokości; zaciski skalują się ułamkowo (TERMXY), więc overlay trzyma się grafiki
  el.className='mod '+cls+(units<=2?' narrow':'');el.style.cssText=`left:${x}px;top:${RAILS[rail]+yOff}px;width:${w}px;height:${H}px`;
  const poles=cls==='prot'?units:Math.max(...groups.map(g=>g[3].length));
  el.innerHTML=(cls==='prot'?`<div class="ttl">${name}<small>${sub}</small></div>`:'')+`<div class="wd">${units} mod. • ${String(units*17.5).replace('.',',')} mm</div>`+(cls==='prot'
