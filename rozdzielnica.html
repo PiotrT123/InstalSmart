@@ -253,15 +253,18 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><h1>Program do rozdzielnicy – v75</h1>
+<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przycisk podglądu: wersja 2026-12-23 00:05 (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
 <script>
 function otworzPodgladRozdzielnicy(){
  try{
   var cur=(typeof currentProject==="function")?currentProject():null;
-  var state=(typeof snapshotState==="function")?snapshotState():(cur?cur.state:null);
-  localStorage.setItem("rozdzielnica-podglad-projekt",JSON.stringify({name:cur?cur.name:"Projekt",state:state,ts:Date.now()}));
+  var state=null;
+  try{state=(typeof snapshotState==="function")?snapshotState():null;}catch(e){}
+  if(!state&&cur)state=cur.state;
+  if(!state){var raw=localStorage.getItem("rozdzielnica-projekty-v16");if(raw){var st=JSON.parse(raw);var pr=(st.projects||[]).find(function(x){return x.id===st.currentId})||(st.projects||[])[0];if(pr){cur=pr;state=pr.state;}}}
+  if(state)localStorage.setItem("rozdzielnica-podglad-projekt",JSON.stringify({name:cur?cur.name:"Projekt",state:state,ts:Date.now()}));
  }catch(e){}
- window.open("podglad-wizualizacja.html?v=20261223-0005#auto","_blank");
+ window.open("podglad-wizualizacja.html?v="+Date.now()+"#auto","_blank");
 }
 </script>
 <p id="currentProjectHeader" style="font-size:18px;margin:4px 0"></p>

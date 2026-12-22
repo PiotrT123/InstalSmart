@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
 <title>Podgląd: wizualizacja rozdzielnicy (ePlan)</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#eef1f4;color:#1c2733}
@@ -62,7 +62,33 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 .wd{position:absolute;left:50%;transform:translateX(-50%);bottom:-22px;background:#1c2733;color:#fff;font-size:10px;padding:1px 7px;border-radius:8px;white-space:nowrap;z-index:9}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #999;vertical-align:-2px;margin-right:6px}
 </style></head><body>
-<header><b>Wizualizacja rozdzielnicy — PODGLĄD</b>
+<div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:none;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
+ <div style="background:#fff;border-radius:16px;padding:28px;max-width:380px;width:100%;box-shadow:0 4px 24px #0003;text-align:center">
+  <h1 style="color:#24501c;font-size:22px;margin:0 0 8px">Podgląd rozdzielnicy</h1>
+  <p style="color:#555;font-size:14px;margin:0 0 18px">Strona prywatna INSTALSMART. Podaj to samo hasło co do programu rozdzielnicy.</p>
+  <input id="haslo" type="password" autocomplete="current-password" placeholder="Hasło" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #bbb;border-radius:10px;font-size:16px;margin-bottom:12px">
+  <button id="odblokuj" style="width:100%;background:#5a9e3d;color:#fff;border:0;padding:12px;border-radius:10px;font-size:16px;cursor:pointer">Odblokuj</button>
+  <p id="blad" style="color:#c0392b;font-size:14px;min-height:20px;margin:12px 0 0"></p>
+ </div>
+</div>
+<script>
+(function(){
+ var HASH="04d991d32ca5d6db1c43745c8f49c58500a5a4dbc6f8181a88cb89497046a000";
+ function odblokuj(){var b=document.getElementById("bramka");if(b)b.remove();}
+ if(localStorage.getItem("rozdzielnica-odblokowana")==="1"){odblokuj();return;}
+ document.getElementById("bramka").style.display="flex";
+ async function sprawdz(){
+   var v=document.getElementById("haslo").value.trim();
+   var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+   var hex=[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,"0")).join("");
+   if(hex===HASH){localStorage.setItem("rozdzielnica-odblokowana","1");odblokuj();}
+   else{document.getElementById("blad").textContent="Błędne hasło.";}
+ }
+ document.getElementById("odblokuj").addEventListener("click",sprawdz);
+ document.getElementById("haslo").addEventListener("keydown",function(e){if(e.key==="Enter")sprawdz();});
+})();
+</script>
+<header><b>Wizualizacja rozdzielnicy — PODGLĄD</b> <span style="background:#2e7d32;color:#fff;padding:3px 9px;border-radius:8px;font-weight:700;font-size:13px">WERSJA 2026-12-23 00:05 — poprawka błędu MODUNITS + hasło jak w programie</span>
 <button onclick="zoom(1.25)">＋</button><button onclick="zoom(.8)">－</button><button onclick="fit()">Dopasuj</button>
 <span class="note">Grafiki modułów Loxone wycięte wprost z PDF makr ePlan V7.0 Piotrka (nie generowane); PS&amp;B: bateria +36V/− po lewej, L/N/PE po prawej; zabezpieczenia Hager — rysunek techniczny ePlan jak na zdjęciu • <b>skala: 1 moduł DIN = 17,5 mm</b> (1P=1, 2P=2, 3P=3, 4P=4; siatka szyny co 1 moduł) • przesuwaj palcem planszę, uszczypnij aby powiększyć, przytrzymaj moduł aby go przeciągnąć • <b>kliknij maleńkie kółko np. Q1.1, potem inny zacisk</b> → okno konfiguracji kabla • kliknij kabel, aby go edytować/usunąć</span></header>
 <div id="imp" style="background:#fff;padding:10px 14px;border-bottom:1px solid #d5dde4;font-size:14px">
