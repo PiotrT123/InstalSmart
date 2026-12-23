@@ -90,7 +90,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 })();
 </script>
 <div id="tools"><button onclick="zoom(1.25)" aria-label="Powiększ">＋</button><button onclick="zoom(.8)" aria-label="Pomniejsz">－</button><button onclick="fit()">Dopasuj</button></div>
-<div id="ver">WERSJA 2026-12-23 13:16 — DI Extension i RGBW Dimmer z makr ePlan, plansza poszerza się do modułów</div>
+<div id="ver">WERSJA 2026-12-23 20:58 — zasilanie 24V z PS&B, nie z zabezpieczenia prądowego</div>
 <div id="imp" style="display:none"><select id="projSel"></select><span id="impMsg"></span><textarea id="pasteTxt"></textarea><div id="parsed"></div></div>
 <div id="wrap"><div id="board"><svg id="wires"></svg></div></div>
 <div id="banner"></div>
@@ -345,6 +345,33 @@ function parseProject(data){
   if(!IMGKEY[m.type])bad.push('Moduł '+m.id+' '+m.type+': brak grafiki makra w podglądzie — rysunek generyczny, kanały do weryfikacji.');
   ok.push('Moduł '+m.id+' '+m.type+' (szyna '+(rail+1)+', '+units+' mod.)');
  });
+ // --- zasilanie modułów 24V: wyjście PS&B -> +24V/GND modułu (NIGDY z RCD/zabezpieczenia Z)
+ const modType={};modsSorted.forEach(m=>modType[m.id]=m.type);
+ modsSorted.forEach(m=>{
+  if(m.type==='Power Supply & Backup')return; // PS&B: wejście AC 230V z zabezpieczenia (niżej), wyjścia 24V zasilają resztę
+  if(m.psuMod&&modIds.has(m.psuMod)&&m.psuOut){
+   const out=String(m.psuOut).match(/(\d+)/);
+   if(out){
+    newWires.push({a:m.psuMod+':'+out[1],b:m.id+':+24V',color:'czerwony',sec:'0,75',type:'LgY',note:'PS&B wyjście '+out[1]+' → zasilanie 24V '+m.id});
+    newWires.push({a:m.psuMod+':GND'+out[1],b:m.id+':'+(m.type==='Modbus Extension'?'GND2':'GND'),color:'czarny',sec:'0,75',type:'LgY',note:'PS&B GND'+out[1]+' → '+m.id+' GND'});
+    ok.push('Zasilanie 24V modułu '+m.id+': '+m.psuMod+' wyjście '+out[1]);
+   }
+  }
+ });
+ // obwód niskonapięciowy (24V/12V/48V, Tree/LV, Air 24V): zasilanie z PS&B,
+ // bez różnicówki i bez zabezpieczenia prądowego Z — nawet gdyby w tabeli
+ // zostały stare wartości rcd/prot po zmianie napięcia urządzenia.
+ const LV_TYPES=['okno','touch','obecnosc','laser','kurtynowy','zalania','przycisk','internet','ku','mod','drzwi','rozdzielacz_lox','rozdzielacz','zawor','audio'];
+ const isLv=it=>{
+  if(!it)return false;
+  if(it.volt==='230V'||it.volt==='400V')return false;
+  if(['12V','24V','48V'].includes(it.volt))return true;
+  if(it.type==='air')return !(it.airPower==='kabel'&&it.airVolt==='230V');
+  if(LV_TYPES.includes(it.type))return true;
+  if(it.type==='wlasne'&&it.ownPower==='tak')return true;
+  if(it.supplyVolt==='12V'||it.supplyVolt==='24V')return true;
+  return !!(it.psuMod&&it.psuOut);
+ };
  // --- aparaty rozdzielnicy (boardDevices): szyna 3
  (st.boardDevices||[]).forEach(d=>{
   const units=/4P|główny|SPD/.test(d.type)?4:2;
@@ -356,8 +383,12 @@ function parseProject(data){
  const items=[];
  st.rooms.forEach((r,ri)=>(r.items||[]).forEach(it=>items.push({room:r.name,it})));
  const groups=new Map();let autoZ={};
- items.forEach(({room,it})=>{
+ // wejście AC 230V PS&B ma własne zabezpieczenie/RCD (pola prot/rcd/z przy module)
+ const psbAc=modsSorted.filter(m=>m.type==='Power Supply & Backup'&&m.rcd&&m.prot)
+  .map(m=>({room:'0.0',it:{rcd:m.rcd,prot:m.prot,protCustom:m.protCustom,z:m.z},psbId:m.id}));
+ [...items,...psbAc].forEach(({room,it,psbId})=>{
   const prot=(it.prot==='__custom'?(it.protCustom||''):it.prot)||'';
+  if(!psbId&&isLv(it))return; // 24V nie wchodzi na zabezpieczenie prądowe
   if(!it.rcd||it.rcd==='brak'||!prot||prot==='brak'||prot==='nie dotyczy')return;
   let z=it.z;
   if(z===''||z==null){ // brak numeru Z w tabeli: nadaj kolejny w obrębie RCD wg wartości zabezpieczenia
@@ -367,7 +398,7 @@ function parseProject(data){
   }
   const key=it.rcd+'Z'+z;
   if(!groups.has(key))groups.set(key,{key,rcd:it.rcd,z,prot,devs:[]});
-  groups.get(key).devs.push({room,it});
+  groups.get(key).devs.push({room,it,psbId});
  });
  // RCD na szynie 3, potem Z
  st.rcds.forEach(r=>{
@@ -385,6 +416,7 @@ function parseProject(data){
   // RCD -> Z
   const rcdDef=defs.find(d=>d[0]===g.rcd);
   if(rcdDef)newWires.push({a:g.rcd+':'+(/4P/.test(rcdDef[1])?'L1↓':'L↓'),b:g.key+':L↑',color:'brązowy',sec:'6',type:'LgY',note:g.key});
+  g.devs.forEach(d=>{if(d.psbId)newWires.push({a:g.key+':L↓',b:d.psbId+':L',color:'brązowy',sec:'2,5',type:'YDYp',note:g.key+' → '+d.psbId+' wejście AC 230V (L)'});});
   ok.push('Zabezpieczenie '+g.key+' '+g.prot+' → '+g.devs.length+' urządze(ń)');
  });
  // --- urządzenia + ZUG (placeholder) na szynach 4-5, kable Z -> kanał modułu -> ZUG -> urządzenie
@@ -396,19 +428,38 @@ function parseProject(data){
   const prot=(it.prot==='__custom'?(it.protCustom||''):it.prot)||'';
   let z=it.z;
   if((z===''||z==null)&&it.rcd&&prot){const k=it.rcd+'|'+prot;z=autoZ[k]}
-  const zkey=(it.rcd&&z)?it.rcd+'Z'+z:null;
+  const lv=isLv(it);
+  const zkey=(!lv&&it.rcd&&z)?it.rcd+'Z'+z:null;
   const hasMod=it.mod&&it.mod!=='brak'&&modIds.has(it.mod);
-  if(!zkey&&!hasMod){bad.push('Niepołączone: '+room+' / '+label+' (brak zabezpieczenia i modułu w tabeli).');return}
+  const hasPsu=!!(it.psuMod&&modIds.has(it.psuMod)&&it.psuOut);
+  if(!zkey&&!hasMod&&!hasPsu){bad.push('Niepołączone: '+room+' / '+label+(lv?' (obwód 24V: brak przypisanego wyjścia PS&B w tabeli).':' (brak zabezpieczenia i modułu w tabeli).'));return}
   devN++;
   const zugId='ZUG'+devN,devId='DEV'+devN;
   const rail=devN%2?3:4;
   defs.push([zugId,'ZUG (placeholder)',rail,place(rail,1),1,'prot',
-   [['top','Wejście','#7a4a21',['L↑','N↑','PE↑']],['bot','Wyjście','#e02020',['L↓','N↓','PE↓']]]]);
+   lv?[['top','Wejście 24V','#e02020',['+24V↑','GND↑']],['bot','Wyjście 24V','#e02020',['+24V↓','GND↓']]]
+     :[['top','Wejście','#7a4a21',['L↑','N↑','PE↑']],['bot','Wyjście','#e02020',['L↓','N↓','PE↓']]]]);
   defs.push([devId,label+' — '+room,rail,place(rail,2),2,'prot',
-   [['top','Zasilanie','#7a4a21',['L↑','N↑','PE↑']],['bot','—','#999',['L↓']]]]);
+   lv?[['top','Zasilanie 24V','#e02020',['+24V↑','GND↑']],['bot','—','#999',['+24V↓']]]
+     :[['top','Zasilanie','#7a4a21',['L↑','N↑','PE↑']],['bot','—','#999',['L↓']]]]);
   const sec=((it.cable||'').match(/(\d+[,.]?\d*)\s*mm/)||[])[1]||'1,5';
   const ctype=/YDYp/.test(it.cable||'')?'YDYp':/YDY/.test(it.cable||'')?'YDY':'LgY';
-  if(hasMod&&it.modOut){
+  if(lv){
+   // 24V: PS&B -> (dimmer RGBW / wzmacniacz PWM) -> ZUG -> urządzenie. Bez RCD i bez Z.
+   const rgbw=hasMod&&/RGBW/.test(modType[it.mod]||'');
+   if(hasPsu){
+    const out=String(it.psuOut).match(/(\d+)/);
+    if(out){
+     newWires.push({a:it.psuMod+':'+out[1],b:zugId+':+24V↑',color:'czerwony',sec:'0,75',type:'LgY',note:'PS&B wyjście '+out[1]+' → '+label+' (24V)'});
+     newWires.push({a:it.psuMod+':GND'+out[1],b:zugId+':GND↑',color:'czarny',sec:'0,75',type:'LgY',note:'PS&B GND'+out[1]+' → '+label});
+    }
+   }else if(rgbw){
+    newWires.push({a:it.mod+':24V',b:zugId+':+24V↑',color:'czerwony',sec:'0,75',type:'LgY',note:it.mod+' wyjście 24V → '+label});
+   }else if(hasMod){
+    bad.push(label+' ('+room+'): obwód 24V bez przypisanego wyjścia PS&B — kabel zasilania do uzupełnienia w tabeli (nie podpinam pod zabezpieczenie).');
+   }
+   ok.push(label+' ('+room+'): zasilanie 24V z PS&B'+(rgbw?' przez '+it.mod:'')+' → ZUG → urządzenie (bez RCD/Z)');
+  }else if(hasMod&&it.modOut){
    if(zkey)newWires.push({a:zkey+':L↓',b:it.mod+':'+chanIn(it.modOut),color:'brązowy',sec,type:ctype,note:zkey+' → '+it.mod+' '+it.modOut});
    newWires.push({a:it.mod+':'+chanOut(it.modOut),b:zugId+':L↑',color:'czarny',sec,type:ctype,note:it.mod+' '+it.modOut+' → '+label});
    ok.push(label+' ('+room+'): '+(zkey||'—')+' → '+it.mod+' '+it.modOut+' → ZUG → urządzenie');
@@ -417,11 +468,11 @@ function parseProject(data){
    ok.push(label+' ('+room+'): '+zkey+' → ZUG → urządzenie'+(it.mod==='brak'?' (bez modułu)':''));
    if(it.mod&&it.mod!=='brak'&&!modIds.has(it.mod))bad.push(label+': moduł '+it.mod+' z tabeli nie istnieje na liście modułów — pominięty w łańcuchu.');
   }
-  newWires.push({a:zugId+':L↓',b:devId+':L↑',color:'brązowy',sec,type:ctype,note:'ZUG → '+label});
-  // zasilanie PS&B dla urządzeń LV
-  if(it.psuMod&&modIds.has(it.psuMod)&&it.psuOut){
-   const out=String(it.psuOut).match(/(\d+)/);
-   if(out)newWires.push({a:it.psuMod+':'+out[1],b:devId+':L↑',color:'czerwony',sec:'0,75',type:'LgY',note:'PS&B wyjście '+out[1]+' → '+label});
+  if(lv){
+   newWires.push({a:zugId+':+24V↓',b:devId+':+24V↑',color:'czerwony',sec,type:ctype,note:'ZUG → '+label+' (+24V)'});
+   newWires.push({a:zugId+':GND↓',b:devId+':GND↑',color:'czarny',sec,type:ctype,note:'ZUG → '+label+' (GND)'});
+  }else{
+   newWires.push({a:zugId+':L↓',b:devId+':L↑',color:'brązowy',sec,type:ctype,note:'ZUG → '+label});
   }
  });
  return{defs,wires:newWires,ok,bad,name:data&&data.name};
