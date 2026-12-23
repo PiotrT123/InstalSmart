@@ -12,7 +12,7 @@ header,#imp{flex:0 0 auto;max-height:34dvh;overflow:auto}
 #board{position:absolute;left:0;top:0;width:2450px;height:2600px;transform-origin:0 0;background:#fff;border:3px solid #8a97a3;border-radius:10px}
 .rail{position:absolute;left:70px;right:30px;height:400px;border-bottom:10px solid #c3ccd4;background:repeating-linear-gradient(90deg,transparent 0 95px,#dbe4ec 95px 96px)}
 .rail span{position:absolute;left:-58px;top:58px;font-weight:700;color:#5a6a78}
-svg#wires{position:absolute;inset:0;width:2450px;height:2600px;z-index:7;pointer-events:none}
+svg#wires{position:absolute;inset:0;width:2450px;height:2600px;z-index:3;pointer-events:none}
 svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 /* moduł jak makro ePlan: różowa przerywana ramka, pasek Loxone, kolorowe listwy zacisków */
 .mod{position:absolute;z-index:4;background:#fff;border:none;cursor:move;user-select:none}
@@ -28,6 +28,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 .term:after{content:'';position:absolute;left:2px;top:2px;width:3px;height:3px;border-radius:50%;background:#e600e6}
 .term span{position:absolute;left:50%;transform:translateX(-50%);font-size:10px;color:#111;white-space:nowrap;pointer-events:none}
 .term.top span{top:12px}.term.bot span{bottom:12px}
+.term:before{content:'';position:absolute;left:-16px;top:-16px;right:-16px;bottom:-16px;border-radius:50%}
 .term:hover{background:#ffe6ff}.term.sel{background:#69c24a;border-color:#2e7d1e}
 #banner{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:#1c2733;color:#fff;padding:10px 16px;border-radius:10px;display:none;font-size:14px}
 #pop{position:fixed;z-index:70;background:#fff;border:1px solid #b9c4ce;border-radius:12px;box-shadow:0 10px 30px #0004;padding:16px;display:none;width:320px}
@@ -88,7 +89,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
  document.getElementById("haslo").addEventListener("keydown",function(e){if(e.key==="Enter")sprawdz();});
 })();
 </script>
-<header><b>Wizualizacja rozdzielnicy — PODGLĄD</b> <span style="background:#2e7d32;color:#fff;padding:3px 9px;border-radius:8px;font-weight:700;font-size:13px">WERSJA 2026-12-23 00:12 — kable góra/dół + zapis kabla ręcznego</span>
+<header><b>Wizualizacja rozdzielnicy — PODGLĄD</b> <span style="background:#2e7d32;color:#fff;padding:3px 9px;border-radius:8px;font-weight:700;font-size:13px">WERSJA 2026-12-23 08:02 — naprawa dodawania przewodów (stuknij zacisk, potem drugi)</span>
 <button onclick="zoom(1.25)">＋</button><button onclick="zoom(.8)">－</button><button onclick="fit()">Dopasuj</button>
 <span class="note">Grafiki modułów Loxone wycięte wprost z PDF makr ePlan V7.0 Piotrka (nie generowane); PS&amp;B: bateria +36V/− po lewej, L/N/PE po prawej; zabezpieczenia Hager — rysunek techniczny ePlan jak na zdjęciu • <b>skala: 1 moduł DIN = 17,5 mm</b> (1P=1, 2P=2, 3P=3, 4P=4; siatka szyny co 1 moduł) • przesuwaj palcem planszę, uszczypnij aby powiększyć, przytrzymaj moduł aby go przeciągnąć • <b>kliknij maleńkie kółko np. Q1.1, potem inny zacisk</b> → okno konfiguracji kabla • kliknij kabel, aby go edytować/usunąć</span></header>
 <div id="imp" style="background:#fff;padding:10px 14px;border-bottom:1px solid #d5dde4;font-size:14px">
@@ -164,7 +165,7 @@ let wires=[
 {a:'PS1:1',b:'MS1:+24V',color:'czerwony',sec:'0,75',type:'LgY',note:''},
 {a:'A1:L1↓',b:'R1:L1↑',color:'brązowy',sec:'10',type:'LgY',note:''},
 {a:'R1:L1↓',b:'Z1:L↑',color:'brązowy',sec:'6',type:'LgY',note:''}];
-let mods=[],terms=[];let sel=null,editIdx=-1,pend=null;
+let mods=[],terms=[];let sel=null,editIdx=-1,pend=null,suppressTermClick=0;
 const MANUAL_KEY='rozdzielnica-podglad-kable-reczne-v1';
 function loadManual(){try{const a=JSON.parse(localStorage.getItem(MANUAL_KEY)||'[]');return Array.isArray(a)?a.filter(w=>w&&w.a&&w.b):[]}catch(e){return[]}}
 let manualWires=loadManual();
@@ -194,7 +195,7 @@ function renderDefs(defs){document.querySelectorAll('.mod').forEach(e=>e.remove(
     if(xy){px=xy[0]*w;py=xy[1]*H}
     const te=document.createElement('div');te.className='term '+(cls==='prot'?'prot ':'')+(side==='top'?'top':'bot');
     te.innerHTML=(cls==='prot'||!IMGS[img||name])?'<span>'+lab+'</span>':'';te.style.left=px+'px';te.style.top=py+'px';te.title=name+' '+lab;
-    te.onclick=e=>{e.stopPropagation();clickTerm(name+':'+id,te)};el.appendChild(te);
+    te.onclick=e=>{e.stopPropagation();if(Date.now()<suppressTermClick)return;clickTerm(name+':'+id,te)};el.appendChild(te);
     terms.push({id:name+':'+id,lab,el:te,mod:m,px,y:py,side:side==='top'?'top':'bottom'})});
    cx+=seg})});
  dragMod(m)});draw()}
@@ -253,13 +254,12 @@ wrap.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89,e.
 const pointers=new Map();let gesture=null;
 function modOf(e){const el=e.target.closest&&e.target.closest('.mod');return el?el._mod:null}
 wrap.addEventListener('pointerdown',e=>{
- if(e.target.classList&&e.target.classList.contains('term'))return;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:Date.now()});
  try{wrap.setPointerCapture&&wrap.setPointerCapture(e.pointerId)}catch(_){}
  if(pointers.size===2){const[a,b]=[...pointers.values()];
   gesture={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,scale,tx,ty};return}
  const m=modOf(e);
- gesture={type:'pending',id:e.pointerId,sx:e.clientX,sy:e.clientY,tx,ty,mod:m,
+ gesture={type:'pending',id:e.pointerId,sx:e.clientX,sy:e.clientY,t:Date.now(),tx,ty,mod:m,
   dragModNow:(e.pointerType==='mouse'&&m)?m:null,
   mx:m?e.clientX/scale-m.x:0,my:m?e.clientY/scale-(RAILS[m.rail]+m.yOff):0,
   timer:null};
@@ -269,7 +269,7 @@ wrap.addEventListener('pointerdown',e=>{
 });
 wrap.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const prev=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,t:prev?prev.t:Date.now()});
  if(!gesture)return;
  if(gesture.type==='pinch'&&pointers.size>=2){const[a,b]=[...pointers.values()];
   const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
@@ -292,7 +292,18 @@ wrap.addEventListener('pointermove',e=>{
   m.rail=RAILS.reduce((bb,r,i)=>Math.abs(r+m.yOff-y)<Math.abs(RAILS[bb]+m.yOff-y)?i:bb,0);
   m.el.style.left=m.x+'px';m.el.style.top=(RAILS[m.rail]+m.yOff)+'px';draw()}
 });
-function endPointer(e){pointers.delete(e.pointerId);
+function nearestTerm(clientX,clientY){const r=wrap.getBoundingClientRect();
+ const bx=(clientX-r.left-tx)/scale,by=(clientY-r.top-ty)/scale;
+ let best=null,bd=1e9;terms.forEach(t=>{const px=t.mod.x+t.px,py=RAILS[t.mod.rail]+t.mod.yOff+t.y;
+  const d=Math.hypot(px-bx,py-by);if(d<bd){bd=d;best=t}});
+ // próg w pikselach ekranu (min. 30 px), żeby dało się trafić palcem także przy oddalonej planszy
+ return bd*scale<=Math.max(30,44*scale)?best:null}
+function endPointer(e){const start=pointers.get(e.pointerId);pointers.delete(e.pointerId);
+ // stuknięcie (mały ruch, krótki czas) = wybór najbliższego zacisku; przeciągnięcie = przesuwanie planszy
+ if(pointers.size===0&&gesture&&gesture.type==='pending'
+    &&Math.hypot(e.clientX-gesture.sx,e.clientY-gesture.sy)<12&&Date.now()-(gesture.t||0)<700){
+  const t=nearestTerm(e.clientX,e.clientY);
+  if(t){suppressTermClick=Date.now()+600;clickTerm(t.id,t.el)}}
  if(gesture){clearTimeout(gesture.timer);
   if(pointers.size===0)gesture=null;
   else if(gesture.type==='pinch'){const[a]=[...pointers.values()];
