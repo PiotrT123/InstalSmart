@@ -37,29 +37,43 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 #pop .row{display:flex;gap:8px;margin-top:14px}#pop .row button{flex:1}
 #pop .save{background:#69c24a;color:#fff;border-color:#69c24a;font-weight:700}
 
-/* Zabezpieczenia: rysunek techniczny ePlan jak na zdjęciu Piotrka — biały, cienkie szare linie */
-.mod.prot{border:1.5px solid #777;border-radius:0;background:#fff;box-shadow:none}
+/* Zabezpieczenia: realistyczny front jak na zdjęciu Piotrka (Strefa Elektryki):
+   szara obudowa z cieniowaniem, zielony pasek, dźwignia, zaciski śrubowe, oznaczenie B16/B10, RCD z przyciskiem T */
+.mod.prot{border:1px solid #6f767d;border-radius:5px;background:linear-gradient(90deg,#b9bec4,#e8eaec 12%,#f4f5f6 50%,#dfe2e5 88%,#aeb4ba);box-shadow:inset 0 0 0 1px #ffffff88,inset -8px 0 14px #0002,inset 8px 0 14px #0001,0 2px 5px #0003}
 .mod.prot .bar{display:none}
-.mod.prot .ttl{color:#c80000;font-size:11px;font-weight:400;top:-18px;bottom:auto;left:2px}
-.mod.prot .ttl small{display:inline;color:#c80000;font-size:11px;margin-left:5px}
-.hager{position:absolute;inset:0;pointer-events:none;color:#555}
-.hager:before,.hager:after{content:'';position:absolute;left:0;right:0;border-top:1.5px solid #888}
-.hager:before{top:86px}.hager:after{top:172px}
-.hager .brand{position:absolute;left:50%;transform:translateX(-50%);top:56px;font-size:9px;letter-spacing:1px;color:#999}
-.hager .des{position:absolute;left:6px;bottom:48px;color:#e600e6;font-weight:800;font-size:17px}
-.hager .lever{position:absolute;left:50%;transform:translateX(-50%);top:98px;width:24px;height:64px;background:#fff;border:1.5px solid #666}
-.hager .lever:before{content:'';position:absolute;left:50%;top:-7px;width:1.5px;height:12px;background:#666;transform:rotate(24deg);transform-origin:bottom}
-.hager .lever:after{content:'';position:absolute;left:3px;right:3px;top:15px;height:9px;border:1.5px solid #666;background:#fff}
-.hager .win{position:absolute;left:50%;transform:translateX(-50%);top:196px;min-width:26px;height:11px;background:#fff;border:1.5px solid #888;font-size:8px;text-align:center;line-height:10px;color:#555;padding:0 2px}
-.hager .tbtn{position:absolute;left:8px;top:100px;width:22px;height:22px;border:1.5px solid #666;background:#fff;text-align:center;line-height:20px;color:#333}
-.hager .poles{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--pw) - 1px),#aaa calc(var(--pw) - 1px) var(--pw))}
-.term.prot{width:19px;height:19px;margin:-10px;border:1.5px solid #666;background:#fff}
-.term.prot:after,.term.prot:before{content:'';position:absolute;left:8px;top:1px;width:1.5px;height:15px;border-radius:0;background:#666}
+.mod.prot .ttl{color:#c80000;font-size:12px;font-weight:700;top:-20px;bottom:auto;left:2px;text-shadow:0 1px #fff}
+.mod.prot .ttl small{display:inline;color:#c80000;font-size:11px;font-weight:400;margin-left:5px}
+.hager{position:absolute;inset:0;border-radius:5px;overflow:hidden;pointer-events:none;color:#2b2f33;font-family:Arial,Helvetica,sans-serif}
+.hager .poleface{position:absolute;top:0;bottom:0;border-right:1px solid #9aa1a8;box-shadow:inset 1px 0 #ffffff99,inset -6px 0 10px #00000014}
+.hager .poleface:last-child{border-right:none}
+.hager .well{position:absolute;left:50%;transform:translateX(-50%);width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#5b6167 0 34%,#34393f 36% 52%,#7d848b 54% 68%,#c9ced3 70% 100%);box-shadow:inset 0 2px 5px #0009,0 1px #fff}
+.hager .well.top{top:12px}.hager .well.bot{bottom:12px}
+.hager .well:after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-5px;border-radius:50%;background:#2456c8;box-shadow:inset 0 1px 2px #0008}
+.hager .groove{position:absolute;left:5px;right:5px;height:5px;border-radius:3px;background:linear-gradient(#a7adb3,#e3e6e9);box-shadow:inset 0 1px 2px #0005}
+.hager .groove.g1{top:56px}.hager .groove.g2{bottom:56px}
+.hager .greenband{position:absolute;left:0;right:0;top:82px;height:30px;background:linear-gradient(180deg,#37b24d,#1e9e3a 55%,#178a31);box-shadow:inset 0 1px #ffffff88,inset 0 -2px 3px #0004,0 1px 2px #0003}
+.hager .brand{position:absolute;left:8px;top:64px;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#4a5057}
+.hager .rating{position:absolute;left:0;right:0;top:88px;text-align:center;font-size:19px;font-weight:800;color:#fff;text-shadow:0 1px 2px #0007;letter-spacing:.5px}
+.hager .rating small{font-size:11px;font-weight:700}
+.hager .spec{position:absolute;left:0;right:0;top:116px;text-align:center;font-size:10px;color:#3c4249;line-height:1.25}
+.hager .leverwrap{position:absolute;left:50%;transform:translateX(-50%);top:146px;width:46px;height:82px;border-radius:5px;background:linear-gradient(90deg,#8f959c,#d7dade 45%,#a9afb6);box-shadow:inset 0 2px 6px #0007,inset 0 -1px #fff}
+.hager .lever{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:30px;height:52px;border-radius:4px;background:linear-gradient(90deg,#2e3338,#565d64 45%,#22262b);box-shadow:0 3px 5px #0008,inset 0 1px #ffffff66}
+.hager .lever:after{content:'I';position:absolute;left:0;right:0;top:5px;text-align:center;color:#37d353;font-size:13px;font-weight:800}
+.hager .lever:before{content:'O OFF';position:absolute;left:0;right:0;bottom:4px;text-align:center;color:#cfd4d9;font-size:7px;font-weight:700}
+.hager .des{position:absolute;left:0;right:0;bottom:34px;text-align:center;color:#33383e;font-weight:800;font-size:15px}
+.hager .tbtn{position:absolute;left:14px;top:150px;width:34px;height:44px;border-radius:4px;background:linear-gradient(90deg,#9aa1a8,#e2e5e8 50%,#8b9299);box-shadow:inset 0 1px #fff,0 2px 4px #0006;text-align:center;line-height:44px;color:#2b2f33;font-size:19px;font-weight:800}
+.hager .win{position:absolute;left:50%;transform:translateX(-50%);top:158px;width:52px;height:26px;border-radius:3px;background:linear-gradient(#37b24d,#1e9e3a);border:2px solid #6f767d;box-shadow:inset 0 1px 3px #0006}
+.hager .ind{position:absolute;left:50%;transform:translateX(-50%);top:196px;width:34px;height:12px;border-radius:2px;background:#1e9e3a;box-shadow:inset 0 1px 3px #0007}
+.mod.prot.zugdev{background:linear-gradient(90deg,#c3c8cd,#eef0f2 50%,#b4bac0)}
+.hager .zuglab{position:absolute;left:0;right:0;top:118px;text-align:center;font-size:13px;font-weight:800;color:#3c4249;padding:0 4px}
+.term.prot{width:25px;height:25px;margin:-13px;border:2px solid #4a5057;background:radial-gradient(circle at 50% 42%,#2456c8 0 18%,#9aa1a8 20% 42%,#565d64 44% 62%,#c9ced3 64% 100%);box-shadow:0 1px 3px #0008,inset 0 1px 2px #fff9}
+.term.prot:after,.term.prot:before{content:'';position:absolute;left:11px;top:3px;width:2px;height:17px;border-radius:0;background:#22262bcc}
 .term.prot:after{transform:rotate(45deg)}
 .term.prot:before{transform:rotate(-45deg)}
-.term.prot span{font-weight:400;color:#555;font-size:9px}
-.term.prot.top span{top:20px}.term.prot.bot span{bottom:20px}
-.mod.narrow .hager .brand{display:none}.mod.narrow .hager .lever{width:16px}.mod.narrow .hager .des{font-size:14px;left:4px}.mod.narrow .bar{left:4%;font-size:10px}.mod.narrow .glab{display:none}
+.term.prot span{font-weight:700;color:#22262b;font-size:10px;text-shadow:0 1px #fff,0 -1px #fff,1px 0 #fff,-1px 0 #fff}
+.term.prot span{transform:translateX(15px)}.term.prot.top span{top:-7px}.term.prot.bot span{bottom:-7px}
+.term.prot.sel{background:radial-gradient(circle at 50% 42%,#37d353 0 30%,#1e9e3a 32% 60%,#c9ced3 62% 100%);border-color:#145c24}
+.mod.narrow .hager .brand{display:none}
 .wd{position:absolute;left:50%;transform:translateX(-50%);bottom:-22px;background:#1c2733;color:#fff;font-size:10px;padding:1px 7px;border-radius:8px;white-space:nowrap;z-index:9}
 .sw{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #999;vertical-align:-2px;margin-right:6px}
 </style></head><body>
@@ -90,7 +104,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 })();
 </script>
 <div id="tools"><button onclick="zoom(1.25)" aria-label="Powiększ">＋</button><button onclick="zoom(.8)" aria-label="Pomniejsz">－</button><button onclick="fit()">Dopasuj</button></div>
-<div id="ver">WERSJA 2026-12-23 23:25 — grafiki wszystkich modułów z PDF makr ePlan (33 strony), w tym Dimmer Extension</div>
+<div id="ver">WERSJA 2026-12-23 23:29 — realistyczne zabezpieczenia jak na zdjęciu (szary front, zielony pasek, dźwignia, RCD z T)</div>
 <div id="imp" style="display:none"><select id="projSel"></select><span id="impMsg"></span><textarea id="pasteTxt"></textarea><div id="parsed"></div></div>
 <div id="wrap"><div id="board"><svg id="wires"></svg></div></div>
 <div id="banner"></div>
@@ -166,13 +180,31 @@ function persistManual(){try{localStorage.setItem(MANUAL_KEY,JSON.stringify(manu
 function sameWire(a,b){return a.a===b.a&&a.b===b.b&&a.color===b.color&&a.sec===b.sec&&a.type===b.type&&(a.note||'')===(b.note||'')}
 function withManual(list){const out=[...list];manualWires.forEach(w=>{if(!out.some(x=>sameWire(x,w)))out.push({...w,manual:1})});return out}
 wires=withManual(wires);
+
+// Realistyczny front zabezpieczenia jak na zdjęciu: szara obudowa, zielony pasek z oznaczeniem,
+// dźwignia, gniazda zacisków śrubowych; RCD z przyciskiem T. Szerokości/zaciski/kable bez zmian.
+function protFace(name,sub,units,w){
+ const pw=w/units;
+ let poles='';for(let i=0;i<units;i++)poles+=`<div class="poleface" style="left:${i*pw}px;width:${pw}px"><div class="well top"></div><div class="well bot"></div></div>`;
+ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ let rating='',spec='',extra='';
+ if(/^RCD/.test(sub)||/RCD/.test(sub)){const a=(sub.match(/(\d+)\s*A/)||[])[1]||'40';const ma=(sub.match(/(\d+)\s*mA/)||[])[1];
+  rating=a+'A';spec='RCD'+(ma?' '+ma+'mA':'')+'<br>Typ A';extra='<div class="tbtn">T</div><div class="leverwrap" style="left:'+Math.min(w-40,Math.max(86,w*0.62))+'px"><div class="lever"></div></div>';}
+ else if(/^MCB/.test(sub)){rating=esc((sub.match(/[BC]\d+/)||['B16'])[0]);spec='6000A<br>~230/400V';extra='<div class="leverwrap"><div class="lever"></div></div>';}
+ else if(/SPD/.test(sub)){rating='SPD';spec=esc(sub.replace(/^SPD\s*/,''))+'<br>Uc 275V';extra='<div class="win"></div><div class="ind"></div>';}
+ else if(/Rozłącznik/.test(sub)){rating=esc((sub.match(/\d+A/)||['63A'])[0]);spec='Rozłącznik<br>główny';extra='<div class="leverwrap"><div class="lever"></div></div>';}
+ else if(/Stycznik/.test(sub)){rating=esc((sub.match(/\d+A/)||['25A'])[0]);spec='Stycznik<br>4P';extra='<div class="ind"></div>';}
+ else if(/ZUG/.test(sub)){return `<div class="hager">${poles}<div class="groove g1"></div><div class="groove g2"></div><div class="zuglab">ZUG</div><div class="des">${esc(name)}</div></div>`}
+ else{return `<div class="hager">${poles}<div class="groove g1"></div><div class="groove g2"></div><div class="zuglab">${esc(sub.split(' — ')[0])}</div><div class="des">${esc(name)}</div></div>`}
+ return `<div class="hager">${poles}<div class="groove g1"></div><div class="groove g2"></div><div class="brand">hager</div><div class="greenband"></div><div class="rating">${rating}</div><div class="spec">${spec}</div>${extra}<div class="des">${esc(name)}</div></div>`;
+}
 const UNIT=96; // px na 1 moduł DIN 17,5 mm
 function renderDefs(defs){setBoardW(defs.reduce((a,d)=>Math.max(a,d[3]+d[4]*96+70),2450));sel=null;addFrom=null;infoWire=null;document.querySelectorAll('.mod').forEach(e=>e.remove());mods=[];terms=[];defs.forEach(d=>{const[name,sub,rail,x,units,cls,groups,img]=d;const w=units*UNIT;const el=document.createElement('div');
  const H=280,yOff=16; // wszystkie moduły tej samej wysokości; zaciski skalują się ułamkowo (TERMXY), więc overlay trzyma się grafiki
- el.className='mod '+cls+(units<=2?' narrow':'');el.style.cssText=`left:${x}px;top:${RAILS[rail]+yOff}px;width:${w}px;height:${H}px`;
+ el.className='mod '+cls+(units<=2?' narrow':'')+(cls==='prot'&&!/^(RCD|MCB|SPD|Rozłącznik|Stycznik)/.test(sub)?' zugdev':'');el.style.cssText=`left:${x}px;top:${RAILS[rail]+yOff}px;width:${w}px;height:${H}px`;
  const poles=cls==='prot'?units:Math.max(...groups.map(g=>g[3].length));
  el.innerHTML=(cls==='prot'?`<div class="ttl">${name}<small>${sub}</small></div>`:'')+`<div class="wd">${units} mod. • ${String(units*17.5).replace('.',',')} mm</div>`+(cls==='prot'
-  ?`<div class="hager"><div class="poles" style="--pw:${w/poles}px"></div><div class="brand">hager</div>${name==='R1'?'<div class="tbtn">T</div>':''}<div class="lever"></div><div class="des">${name}</div><div class="win">${sub.split(' ').slice(1).join(' ')||sub}</div></div>`
+  ?protFace(name,sub,units,w)
   :(IMGS[img||name]?`<img src="${IMGS[img||name].src}" alt="" draggable="false" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none">`
    :`<div style="position:absolute;inset:0;border:2px dashed #e600e6;background:#fff"><div style="position:absolute;left:8px;top:44%;font-weight:700;color:#0000cc;font-size:15px">${name}</div><div style="position:absolute;left:8px;top:56%;font-size:13px">${sub}</div></div>`));
  board.appendChild(el);const m={name,el,rail,x,H,yOff};mods.push(m);
