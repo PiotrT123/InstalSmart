@@ -30,7 +30,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 .term.top span{top:12px}.term.bot span{bottom:12px}
 .term:before{content:'';position:absolute;left:-16px;top:-16px;right:-16px;bottom:-16px;border-radius:50%}
 .term:hover{background:#ffe6ff}.term.sel{background:#69c24a;border-color:#2e7d1e}
-#banner{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:#1c2733;color:#fff;padding:10px 16px;border-radius:10px;display:none;font-size:14px}
+#banner{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:#1c2733;color:#fff;padding:10px 16px;border-radius:10px;display:none;font-size:14px;max-width:min(94vw,720px);text-align:center;line-height:1.35}
 #pop{position:fixed;z-index:70;background:#fff;border:1px solid #b9c4ce;border-radius:12px;box-shadow:0 10px 30px #0004;padding:16px;display:none;width:320px}
 #pop h3{margin:0 0 10px;font-size:15px}#pop label{display:block;font-size:13px;margin:10px 0 4px;color:#5a6a78}
 #pop select,#pop input{width:100%;padding:8px;border:1px solid #b9c4ce;border-radius:8px;font-size:14px}
@@ -90,7 +90,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 })();
 </script>
 <div id="tools"><button onclick="zoom(1.25)" aria-label="Powiększ">＋</button><button onclick="zoom(.8)" aria-label="Pomniejsz">－</button><button onclick="fit()">Dopasuj</button></div>
-<div id="ver">WERSJA 2026-12-23 20:58 — zasilanie 24V z PS&B, nie z zabezpieczenia prądowego</div>
+<div id="ver">WERSJA 2026-12-23 23:15 — opisy kabli tylko po kliknięciu; dodawanie kabla prawym klikiem / długim przytrzymaniem</div>
 <div id="imp" style="display:none"><select id="projSel"></select><span id="impMsg"></span><textarea id="pasteTxt"></textarea><div id="parsed"></div></div>
 <div id="wrap"><div id="board"><svg id="wires"></svg></div></div>
 <div id="banner"></div>
@@ -158,7 +158,7 @@ let wires=[
 {a:'PS1:1',b:'MS1:+24V',color:'czerwony',sec:'0,75',type:'LgY',note:''},
 {a:'A1:L1↓',b:'R1:L1↑',color:'brązowy',sec:'10',type:'LgY',note:''},
 {a:'R1:L1↓',b:'Z1:L↑',color:'brązowy',sec:'6',type:'LgY',note:''}];
-let mods=[],terms=[];let sel=null,editIdx=-1,pend=null,suppressTermClick=0;
+let mods=[],terms=[];let sel=null,editIdx=-1,pend=null,suppressTermClick=0,addFrom=null,infoWire=null,lastAddInit=0;
 const MANUAL_KEY='rozdzielnica-podglad-kable-reczne-v1';
 function loadManual(){try{const a=JSON.parse(localStorage.getItem(MANUAL_KEY)||'[]');return Array.isArray(a)?a.filter(w=>w&&w.a&&w.b):[]}catch(e){return[]}}
 let manualWires=loadManual();
@@ -167,7 +167,7 @@ function sameWire(a,b){return a.a===b.a&&a.b===b.b&&a.color===b.color&&a.sec===b
 function withManual(list){const out=[...list];manualWires.forEach(w=>{if(!out.some(x=>sameWire(x,w)))out.push({...w,manual:1})});return out}
 wires=withManual(wires);
 const UNIT=96; // px na 1 moduł DIN 17,5 mm
-function renderDefs(defs){setBoardW(defs.reduce((a,d)=>Math.max(a,d[3]+d[4]*96+70),2450));sel=null;document.querySelectorAll('.mod').forEach(e=>e.remove());mods=[];terms=[];defs.forEach(d=>{const[name,sub,rail,x,units,cls,groups,img]=d;const w=units*UNIT;const el=document.createElement('div');
+function renderDefs(defs){setBoardW(defs.reduce((a,d)=>Math.max(a,d[3]+d[4]*96+70),2450));sel=null;addFrom=null;infoWire=null;document.querySelectorAll('.mod').forEach(e=>e.remove());mods=[];terms=[];defs.forEach(d=>{const[name,sub,rail,x,units,cls,groups,img]=d;const w=units*UNIT;const el=document.createElement('div');
  const H=280,yOff=16; // wszystkie moduły tej samej wysokości; zaciski skalują się ułamkowo (TERMXY), więc overlay trzyma się grafiki
  el.className='mod '+cls+(units<=2?' narrow':'');el.style.cssText=`left:${x}px;top:${RAILS[rail]+yOff}px;width:${w}px;height:${H}px`;
  const poles=cls==='prot'?units:Math.max(...groups.map(g=>g[3].length));
@@ -192,11 +192,36 @@ function renderDefs(defs){setBoardW(defs.reduce((a,d)=>Math.max(a,d[3]+d[4]*96+7
     terms.push({id:name+':'+id,lab,el:te,mod:m,px,y:py,side:side==='top'?'top':'bottom'})});
    cx+=seg})});
  dragMod(m)});draw()}
+function wireInfo(w){return w.a.replace(':',' ')+' \u2192 '+w.b.replace(':',' ')+' \u2022 '+w.color+' '+w.sec+'mm\u00b2 \u2022 '+w.type+(w.note?' \u2022 '+w.note:'')}
+function markSel(){document.querySelectorAll('.term.sel').forEach(t=>t.classList.remove('sel'));
+ const id=addFrom||sel;if(!id)return;const t=terms.find(t=>t.id===id);if(t)t.el.classList.add('sel')}
+// Lewy klik / stuknięcie: TYLKO informacja i pogrubienie kabla. Okno dodawania NIE wyskakuje.
+// Wyjątek: gdy dodawanie rozpoczęto prawym klikiem (addFrom), lewy klik wskazuje drugi koniec.
 function clickTerm(id,el){
- if(!sel){sel=id;el.classList.add('sel');banner.textContent='Wybrano '+id.replace(':',' ')+' — jego kabel jest pogrubiony; kliknij drugi zacisk, aby dodać kabel, albo ten sam, aby odznaczyć';banner.style.display='block';draw();return}
- if(sel===id){sel=null;el.classList.remove('sel');banner.style.display='none';draw();return}
- pend={a:sel,b:id};sel=null;document.querySelectorAll('.term.sel').forEach(t=>t.classList.remove('sel'));banner.style.display='none';draw();
- openPop(-1,pend)}
+ if(addFrom){
+  if(addFrom===id){addFrom=null;sel=null;markSel();banner.style.display='none';draw();return}
+  pend={a:addFrom,b:id};addFrom=null;sel=null;infoWire=null;markSel();banner.style.display='none';draw();
+  openPop(-1,pend);return}
+ infoWire=null;
+ if(sel===id){sel=null;markSel();banner.style.display='none';draw();return}
+ sel=id;markSel();
+ const conn=wires.filter(w=>w.a===id||w.b===id);
+ banner.textContent=id.replace(':',' ')+(conn.length?' \u2014 '+conn.map(wireInfo).join('  |  '):' \u2014 brak podpiętego kabla')+'  (dodanie kabla: prawy klik / długie przytrzymanie tego zacisku)';
+ banner.style.display='block';draw()}
+// Prawy klik myszy albo długie przytrzymanie palcem: początek dodawania kabla.
+function startAdd(id){
+ if(Date.now()-lastAddInit<500&&addFrom===id)return; // ten sam gest (timer + contextmenu) liczy się raz
+ lastAddInit=Date.now();
+ if(addFrom===id){addFrom=null;sel=null;markSel();banner.style.display='none';draw();return}
+ addFrom=id;sel=id;infoWire=null;markSel();
+ banner.textContent='Dodawanie kabla od '+id.replace(':',' ')+' \u2014 kliknij lewym przyciskiem / stuknij drugi zacisk (anulowanie: prawy klik na ten sam albo Esc)';
+ banner.style.display='block';draw()}
+function clickWire(i){ // lewy klik na kabel: tylko informacja, bez okna edycji (edycja: podwójny klik)
+ if(infoWire===i){infoWire=null;banner.style.display='none';draw();return}
+ infoWire=i;sel=null;markSel();
+ banner.textContent='Kabel: '+wireInfo(wires[i])+'  (edycja/usunięcie: podwójny klik na kabel)';
+ banner.style.display='block';draw()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){addFrom=null;sel=null;infoWire=null;markSel();banner.style.display='none';closePop();draw()}})
 const colHex=n=>(COLORS.find(c=>c[0]===n)||COLORS[0])[1];
 function openPop(idx,p){editIdx=idx;const w=idx>=0?{...wires[idx]}:{...p,color:'brązowy',sec:'1,5',type:'LgY',note:''};pend=w;
  document.getElementById('popT').textContent='Kabel: '+w.a.replace(':',' ')+' → '+w.b.replace(':',' ');
@@ -228,14 +253,15 @@ function route(p,q,i){const lane=((i%5)-2)*4,gp=gutterY(p.rail,p.side)+lane,gq=g
  if(gp!==gq){const ch=((p.x+q.x)/2<BOARD_W/2?42:BOARD_W-42)+((i%4)-1.5)*5;pts.push([ch,gp],[ch,gq])}
  pts.push([q.x,gq],[q.x,q.y]);
  return pts.filter((a,j)=>j===0||a[0]!==pts[j-1][0]||a[1]!==pts[j-1][1])}
-function draw(){svg.innerHTML=wires.map((w,i)=>{const p=pos(w.a),q=pos(w.b);if(!p||!q)return'';const c=colHex(w.color);const hi=!!sel&&(w.a===sel||w.b===sel),dim=!!sel&&!hi;
+function draw(){svg.innerHTML=wires.map((w,i)=>{const p=pos(w.a),q=pos(w.b);if(!p||!q)return'';const c=colHex(w.color);const hi=infoWire===i||(!!sel&&(w.a===sel||w.b===sel)),dim=(!!sel||infoWire!==null)&&!hi;
  const pts=route(p,q,i),d='M'+pts.map(pt=>pt[0]+' '+pt[1]).join(' L');
  let lx=(p.x+q.x)/2,ly=(p.y+q.y)/2,best=-1;
  for(let j=1;j<pts.length;j++){const len=Math.abs(pts[j][0]-pts[j-1][0]);
   if(pts[j][1]===pts[j-1][1]&&len>best){best=len;lx=(pts[j][0]+pts[j-1][0])/2;ly=pts[j][1]}}
  const lab=w.a.replace(':',' ')+' → '+w.b.replace(':',' ')+' • '+w.color+' '+w.sec+'mm²',wd=lab.length*5.4+10;
- return`<g data-i="${i}" opacity="${dim?0.18:1}">${hi?`<path d="${d}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>`:''}<path d="${d}" fill="none" stroke="${c}" stroke-width="${hi?8:1.8}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="12"/><circle cx="${p.x}" cy="${p.y}" r="${hi?7:3}" fill="${c}"/><circle cx="${q.x}" cy="${q.y}" r="${hi?7:3}" fill="${c}"/><rect x="${lx-wd/2}" y="${ly-(hi?11:8)}" width="${wd}" height="${hi?22:16}" rx="4" fill="#fff" stroke="${c}" stroke-width="${hi?3:1}"/><text x="${lx}" y="${ly+(hi?4.5:3.5)}" text-anchor="middle" font-size="${hi?12:10}" font-weight="${hi?700:400}" fill="#1c2733">${lab}</text></g>`}).join('');
- svg.querySelectorAll('g').forEach(g=>g.onclick=e=>{e.stopPropagation();openPop(+g.dataset.i)})}
+ return`<g data-i="${i}" opacity="${dim?0.18:1}">${hi?`<path d="${d}" fill="none" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>`:''}<path d="${d}" fill="none" stroke="${c}" stroke-width="${hi?8:1.8}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="transparent" stroke-width="16"/><circle cx="${p.x}" cy="${p.y}" r="${hi?7:3}" fill="${c}"/><circle cx="${q.x}" cy="${q.y}" r="${hi?7:3}" fill="${c}"/>${hi?`<rect x="${lx-wd/2}" y="${ly-11}" width="${wd}" height="22" rx="4" fill="#fff" stroke="${c}" stroke-width="3"/><text x="${lx}" y="${ly+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#1c2733">${lab}</text>`:''}</g>`}).join('');
+ svg.querySelectorAll('g').forEach(g=>{g.onclick=e=>{e.stopPropagation();if(Date.now()<suppressTermClick)return;clickWire(+g.dataset.i)};
+  g.ondblclick=e=>{e.stopPropagation();openPop(+g.dataset.i)}})}
 function dragMod(m){m.el._mod=m}
 let scale=1,tx=10,ty=10;const apply=()=>board.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;
 function zoom(f,cx=wrap.clientWidth/2,cy=wrap.clientHeight/2){const s2=Math.max(.05,Math.min(3,scale*f));
@@ -252,13 +278,17 @@ wrap.addEventListener('pointerdown',e=>{
  if(pointers.size===2){const[a,b]=[...pointers.values()];
   gesture={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,scale,tx,ty};return}
  const m=modOf(e);
- gesture={type:'pending',id:e.pointerId,sx:e.clientX,sy:e.clientY,t:Date.now(),tx,ty,mod:m,
-  dragModNow:(e.pointerType==='mouse'&&m)?m:null,
+ gesture={type:e.button===2?'right':'pending',id:e.pointerId,sx:e.clientX,sy:e.clientY,t:Date.now(),tx,ty,mod:m,
+  dragModNow:(e.pointerType==='mouse'&&e.button===0&&m)?m:null,
   mx:m?e.clientX/scale-m.x:0,my:m?e.clientY/scale-(RAILS[m.rail]+m.yOff):0,
   timer:null};
- if(e.pointerType!=='mouse'&&m){gesture.timer=setTimeout(()=>{
+ if(e.pointerType!=='mouse'){const lt=nearestTerm(e.clientX,e.clientY);
+  if(lt){gesture.timer=setTimeout(()=>{ // długie przytrzymanie zacisku = początek dodawania kabla
+    if(gesture&&gesture.type==='pending'){gesture.type='addinit';suppressTermClick=Date.now()+800;
+     if(navigator.vibrate)navigator.vibrate(20);startAdd(lt.id)}},550)}
+  else if(m){gesture.timer=setTimeout(()=>{
    if(gesture&&gesture.type==='pending'){gesture.type='moddrag';gesture.dragModNow=m;
-    if(navigator.vibrate)navigator.vibrate(15)}},350)}
+    if(navigator.vibrate)navigator.vibrate(15)}},350)}}
 });
 wrap.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;
@@ -295,13 +325,17 @@ function endPointer(e){const start=pointers.get(e.pointerId);pointers.delete(e.p
  // stuknięcie (mały ruch, krótki czas) = wybór najbliższego zacisku; przeciągnięcie = przesuwanie planszy
  if(pointers.size===0&&gesture&&gesture.type==='pending'
     &&Math.hypot(e.clientX-gesture.sx,e.clientY-gesture.sy)<12&&Date.now()-(gesture.t||0)<700){
-  const t=nearestTerm(e.clientX,e.clientY);
-  if(t){suppressTermClick=Date.now()+600;clickTerm(t.id,t.el)}}
+  const onWire=e.target&&e.target.closest&&e.target.closest('svg#wires g');
+  const t=onWire?null:nearestTerm(e.clientX,e.clientY);
+  if(t){suppressTermClick=Date.now()+600;clickTerm(t.id,t.el)}
+  else if(!onWire&&!addFrom&&(sel||infoWire!==null)){sel=null;infoWire=null;markSel();banner.style.display='none';draw()}}
  if(gesture){clearTimeout(gesture.timer);
   if(pointers.size===0)gesture=null;
   else if(gesture.type==='pinch'){const[a]=[...pointers.values()];
    gesture={type:'pan',id:[...pointers.keys()][0],sx:a.x,sy:a.y,tx,ty}}}}
 wrap.addEventListener('pointerup',endPointer);
+wrap.addEventListener('contextmenu',e=>{e.preventDefault();
+ const t=nearestTerm(e.clientX,e.clientY);if(t)startAdd(t.id)});
 wrap.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 wrap.addEventListener('gesturestart',e=>e.preventDefault());
 wrap.addEventListener('pointercancel',endPointer);
