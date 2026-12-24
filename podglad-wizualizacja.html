@@ -72,13 +72,12 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 .hager .ind{position:absolute;left:50%;transform:translateX(-50%);top:196px;width:34px;height:12px;border-radius:2px;background:#1e9e3a;box-shadow:inset 0 1px 3px #0007}
 .mod.prot.zugdev{background:linear-gradient(90deg,#dfe2e6,#fff 50%,#cfd3d8)}
 .hager .zuglab{position:absolute;left:0;right:0;top:104px;text-align:center;font-size:14px;font-weight:800;color:#5a6068;padding:0 4px}
-.term.prot{width:15px;height:15px;margin:-8px;border:2px solid #4c5259;background:radial-gradient(circle at 42% 38%,#e8eaed 0 14%,#8a9097 34%,#33383f 58%,#7d848c 76%,#d4d8dd 100%);box-shadow:0 1px 3px #0008,inset 0 1px 2px #fff9}
-.term.prot:after,.term.prot:before{content:'';position:absolute;left:6px;top:2px;width:2px;height:11px;border-radius:0;background:#171a1ecc}
-.term.prot:after{transform:rotate(45deg)}
-.term.prot:before{transform:rotate(-45deg)}
+.term.prot{width:7px;height:7px;margin:-4px;border:1.5px solid #fff;border-radius:50%;background:#e600e6;box-shadow:0 0 0 1px #e600e688}
+.term.prot:after{content:none}
+.term.prot:before{content:'';position:absolute;left:-18px;top:-18px;right:-18px;bottom:-18px;border-radius:50%;background:transparent;transform:none}
 .term.prot span{font-weight:700;color:#22262b;font-size:10px;text-shadow:0 1px #fff,0 -1px #fff,1px 0 #fff,-1px 0 #fff}
-.term.prot span{transform:translateX(10px)}.term.prot.top span{top:-7px}.term.prot.bot span{bottom:-7px}
-.term.prot.sel{background:radial-gradient(circle at 50% 42%,#37d353 0 30%,#1e9e3a 32% 60%,#d4d8dd 62% 100%);border-color:#145c24}
+.term.prot span{transform:translateX(8px)}.term.prot.top span{top:-6px}.term.prot.bot span{bottom:-6px}
+.term.prot.sel{background:#37d353;border-color:#fff;box-shadow:0 0 0 2px #1e9e3a}
 .mod.narrow .hager .logo{font-size:14px}.mod.narrow .hager .logo i{width:18px;height:8px}
 .mod.narrow .hager .model{font-size:12px}.mod.narrow .hager .model b{font-size:14px}
 .mod.narrow .hager .diagram{display:none}
@@ -112,7 +111,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 })();
 </script>
 <div id="tools"><button onclick="zoom(1.25)" aria-label="Powiększ">＋</button><button onclick="zoom(.8)" aria-label="Pomniejsz">－</button><button onclick="fit()">Dopasuj</button></div>
-<div id="ver">WERSJA 2026-12-24 13:55 — RCD 2P z przodu, punkty kabli mniejsze i centralnie na śrubach, zamazana tylko moc (logo Hager zostaje)</div>
+<div id="ver">WERSJA 2026-12-24 14:32 — bez ikon śrubek: mała różowa kropka centralnie na prawdziwej śrubie</div>
 <div id="imp" style="display:none"><select id="projSel"></select><span id="impMsg"></span><textarea id="pasteTxt"></textarea><div id="parsed"></div></div>
 <div id="wrap"><div id="board"><svg id="wires"></svg></div></div>
 <div id="banner"></div>
@@ -214,35 +213,37 @@ function protFace(name,sub,units,w){
 }
 // Punkty podpięcia kabla CENTRALNIE na śrubach ze zdjęcia: współrzędne ułamkowe
 // wewnątrz przyciętego zdjęcia; zdjęcie ma wysokość H, szerokość H*ratio, środek w slocie.
-const PROTRATIO={mcb:0.219,rcd2:0.455,rcd4:0.896,main2:0.302,main4:1.054,spd2:0.652,spd4:0.814,esc:0.427};
+const PROTRATIO={mcb:0.220,rcd2:0.454,rcd4:0.896,main2:0.304,main4:1.054,spd2:0.652,spd4:0.814,esc:0.427};
 const PROTSCREWS={
- rcd2:{xs:[0.25,0.72],top:0.08,bot:0.90},
- rcd4:{xs:[0.15,0.38,0.61,0.84],top:0.08,bot:0.88},
- main2:{xs:[0.25,0.42],top:0.094,bot:0.927},
- main4:{xs:[0.153,0.347,0.528,0.708],top:0.15,bot:0.90},
- spd2:{xs:[0.300,0.583],top:0.130,pe:[0.583,0.902]},
- spd4:{xs:[0.17,0.40,0.63,0.86],top:0.14,pe:[0.86,0.88]}
+ rcd2:{top:[[0.280,0.115],[0.725,0.115]],bot:[[0.280,0.890],[0.725,0.890]]},
+ rcd4:{top:[[0.140,0.105],[0.375,0.105],[0.610,0.105],[0.847,0.105]],bot:[[0.138,0.903],[0.373,0.903],[0.607,0.903],[0.843,0.903]]},
+ main2:{top:[[0.380,0.140],[0.640,0.140]],bot:[[0.380,0.930],[0.640,0.930]]},
+ main4:{top:[[0.211,0.142],[0.375,0.155],[0.543,0.163],[0.714,0.171]],bot:[[0.220,0.899],[0.383,0.911],[0.548,0.921],[0.718,0.932]]},
+ spd2:{top:[[0.428,0.141],[0.715,0.124]],pe:[0.704,0.892]},
+ spd4:{top:[[0.150,0.138],[0.390,0.138],[0.625,0.138],[0.862,0.138]],pe:[0.862,0.879]}
 };
 function protTermXY(sub,units,w,H,side,id){
  const key=protKey(sub,units); if(!key)return null;
  const dw=H*PROTRATIO[key];
  if(key==='mcb'){const poleW=w/units,ox=(poleW-dw)/2;
   const pole=Math.min(units-1,Math.max(0,parseInt((id.match(/L(\d)/)||[])[1]||'1')-1));
-  return [pole*poleW+ox+0.52*dw,(side==='top'?0.09:0.87)*H];}
+  return [pole*poleW+ox+0.508*dw,(side==='top'?0.112:0.887)*H];}
  const ox=(w-dw)/2;
  if(key==='esc'){
-  if(id==='A1')return [ox+0.59*dw,0.191*H];
-  if(id==='A2')return [ox+0.55*dw,0.843*H];
+  if(id==='A1')return [ox+0.768*dw,0.261*H];
+  if(id==='A2')return [ox+0.762*dw,0.886*H];
   const i=['1/','3/','5/','13/','2/','4/','6/','14/'].findIndex(t=>id.startsWith(t)); if(i<0)return null;
-  const xs=[0.18,0.36,0.55,0.73];
-  return [ox+xs[i%4]*dw,(i<4?0.067:0.955)*H];}
+  const top=[[0.143,0.133],[0.305,0.115],[0.532,0.099],[0.750,0.081]];
+  const bot=[[0.157,0.973],[0.381,0.968],[0.610,0.961],[0.823,0.947]];
+  const pt=i<4?top[i]:bot[i-4];
+  return [ox+pt[0]*dw,pt[1]*H];}
  const sc=PROTSCREWS[key]; if(!sc)return null;
  if(id.startsWith('PE')&&sc.pe)return [ox+sc.pe[0]*dw,sc.pe[1]*H];
  let i=['L1','L2','L3','N'].findIndex(t=>id.startsWith(t));
- if(i<0)i=id.startsWith('N')?sc.xs.length-1:0;
- if(i>=sc.xs.length)i=sc.xs.length-1;
- const fy=side==='top'?sc.top:(sc.bot!=null?sc.bot:sc.top);
- return [ox+sc.xs[i]*dw,fy*H];
+ const pts=side==='top'?sc.top:(sc.bot||sc.top);
+ if(i<0)i=id.startsWith('N')?pts.length-1:0;
+ if(i>=pts.length)i=pts.length-1;
+ return [ox+pts[i][0]*dw,pts[i][1]*H];
 }
 const UNIT=96; // px na 1 moduł DIN 17,5 mm
 function renderDefs(defs){setBoardW(defs.reduce((a,d)=>Math.max(a,d[3]+d[4]*96+70),2450));sel=null;addFrom=null;infoWire=null;document.querySelectorAll('.mod').forEach(e=>e.remove());mods=[];terms=[];defs.forEach(d=>{const[name,sub,rail,x,units,cls,groups,img]=d;const w=units*UNIT;const el=document.createElement('div');
