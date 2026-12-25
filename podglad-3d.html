@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex,nofollow"><title>Podgląd 3D rozdzielnicy — projekt</title>
+<meta name="robots" content="noindex,nofollow"><title>Podgląd 3D rozdzielnicy — test</title>
 <style>*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,Arial;background:#dfe6ec;color:#1c2733}
 #c{position:fixed;inset:0;touch-action:none}
 #ui{position:fixed;left:10px;top:10px;z-index:5;background:#fffffff0;border:1px solid #b9c4ce;border-radius:12px;padding:10px 12px;box-shadow:0 4px 18px #0003;max-width:92vw}
@@ -20,15 +20,15 @@ select,input[type=number]{padding:7px;border:1px solid #b9c4ce;border-radius:8px
 </head><body>
 <div id="gate"><div class="box"><b>Podgląd 3D rozdzielnicy</b><div style="color:#5a6a78;font-size:13px;margin-top:4px">To samo hasło co do programu rozdzielnicy.</div>
 <input id="haslo" type="password" autocomplete="current-password" placeholder="Hasło"><button id="wejdz">Wejdź</button><div id="blad" style="color:#c62828;font-size:13px;margin-top:8px"></div></div></div>
-<div id="ui"><b>Rozdzielnica 3D — projekt z tabeli</b><div class="sub">Te same elementy co w podglądzie 2D, aktualizowane z tabeli programu • przeciągnij = obrót • 2 palce / kółko = zoom • kliknij element</div>
+<div id="ui"><b>Rozdzielnica 3D — test</b><div class="sub">Przeciągnij, żeby obrócić • 2 palce / kółko = zoom • obróć, żeby zobaczyć głębokość, dźwignie i zaciski • kliknij element</div>
 <button id="bFront">Przód</button><button id="bIso">3D</button><button id="bTop">Z góry</button><button id="bCables" class="on">Kable</button><button id="bLabels" class="on">Opisy</button>
 <div><b style="font-size:13px">Obudowa Eaton Profi+ / xEnergy Basic:</b>
 <select id="encMode"><option value="auto">Auto: moduły + 20% zapasu</option><option value="manual">Ręcznie: wybierz model</option></select>
 <select id="encModel"></select></div>
 <div id="customEnc">Szer. <input id="cW" type="number" value="800" min="200" step="10"> Wys. <input id="cH" type="number" value="760" min="200" step="10"> Głęb. <input id="cD" type="number" value="262" min="80" step="1"> Rzędy <input id="cRows" type="number" value="4" min="1" max="12"> Mod./rząd <input id="cPer" type="number" value="35" min="4" max="60"></div>
 <div id="encInfo"></div></div>
-<div id="projInfo" style="font-size:12px;color:#24501c;font-weight:700;margin-top:6px"></div><div id="info">Wczytuję projekt z tabeli programu…</div>
-<div id="ver">2026-12-25k • 3D z projektu tabeli (jak 2D) + Eaton auto/ręcznie</div><canvas id="c"></canvas>
+<div id="info">Przykładowe moduły Loxone, zabezpieczenia Schneider, złączki Weidmüller/WAGO i blok Phoenix — w prawdziwej skali mm.</div>
+<div id="ver">2026-12-25 • test 3D: Loxone jak oryginał + Eaton</div><canvas id="c"></canvas>
 <script>
 const HASH="04d991d32ca5d6db1c43745c8f49c58500a5a4dbc6f8181a88cb89497046a000";
 function odblokuj(){document.getElementById('gate').style.display='none';window.dispatchEvent(new Event('odblokowano'));}
@@ -79,8 +79,8 @@ scene.add(sun);
 const fill=new THREE.DirectionalLight(0xffffff,.35);fill.position.set(-500,200,500);scene.add(fill);
 
 const board=new THREE.Group();scene.add(board);
-let pick=[];const cables=new THREE.Group();const labels=new THREE.Group();const dyn=new THREE.Group();
-board.add(dyn,cables,labels);
+const pick=[];const cables=new THREE.Group();const labels=new THREE.Group();
+board.add(cables,labels);
 function mat(c,r=.55,m=.05){return new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});}
 function box(w,h,d,c,x,y,z,parent=board){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),typeof c==='object'?c:mat(c));
  o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
@@ -102,14 +102,12 @@ function cadGeometry(key){
  g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();
  return meshCache[key]=g;}
 const CAD_COLOR={phoenix:0x1565c0,isw:0xaeb6bd,spd:0xaeb6bd,rcd4:0xaeb6bd,rcd2:0xaeb6bd,mcb:0xaeb6bd,ict:0xaeb6bd,aitb:0xcbbd9c,pmak:0xcbbd9c};
-function cadDevice(key,name,x,y,side,w,h){
+function cadDevice(key,name,x,y,side){
  const mk=key.startsWith('s4c')?'s4c':key;
  const o=new THREE.Mesh(cadGeometry(mk),new THREE.MeshStandardMaterial({
-  color:(key.startsWith('s4c')||side)?side:(CAD_COLOR[mk]||0xaeb6bd),roughness:.58,metalness:.04,flatShading:true}));
- if(w&&MESH[mk])o.scale.x=w/MESH[mk].size[0];
- if(h&&MESH[mk])o.scale.y=h/MESH[mk].size[1];
+  color:key.startsWith('s4c')?side:(CAD_COLOR[mk]||0xaeb6bd),roughness:.58,metalness:.04,flatShading:true}));
  o.position.set(x,y,14);o.castShadow=true;o.receiveShadow=true;o.userData.name=name;
- dyn.add(o);pick.push(o);return o;}
+ board.add(o);pick.push(o);return o;}
 // Loxone i WAGO nie mają u nas STEP — bryła stopniowana z wymiarów katalogowych:
 // korpus, wysunięty front z makrem, listwy zaciskowe góra/dół ze śrubami, diody, żebra.
 function screw(parent,x,y,z,r=2.3){
@@ -123,10 +121,8 @@ const LOXONE={
  relay:{label:'Relay Extension',top:[['#d92323',16]],bottom:[['#f28c28',1],['#f2f2f2',1],['#1555c0',1],['#f2f2f2',1],['#d92323',12]],leds:14},
  dimmer:{label:'Dimmer Extension',top:[['#69a83b',10]],bottom:[['#69a83b',4],['#1555c0',1],['#f2f2f2',1],['#d92323',16]],leds:8},
  tree:{label:'Tree Extension',top:[['#f2f2f2',1],['#35b558',1],['#f2f2f2',1],['#35b558',1]],bottom:[['#f28c28',1],['#f2f2f2',1],['#1555c0',1],['#f2f2f2',1]],leds:3},
- psb:{label:'Power Supply & Backup',top:[['#35b558',2]],bottom:[['#f28c28',7],['#555555',7],['#d92323',3]],leds:7},
  modbus:{label:'Modbus Extension',top:[['#69a83b',3]],bottom:[['#f28c28',1],['#f2f2f2',1],['#1555c0',1],['#f2f2f2',1]],leds:3}};
-function loxCfg(key,label){return LOXONE[key]||{label:label||key,top:[['#69a83b',8]],bottom:[['#f28c28',1],['#f2f2f2',1],['#1555c0',1],['#f2f2f2',1],['#d92323',8]],leds:4}}
-function loxoneFace(key,w,h,label){
+function loxoneFace(key,w,h){
  const cv=document.createElement('canvas');cv.width=Math.max(256,w*6);cv.height=384;const g=cv.getContext('2d');
  g.fillStyle='#5da23a';g.fillRect(0,0,cv.width,cv.height);
  g.fillStyle='#4c8c2f';for(let x=18;x<cv.width;x+=34)g.fillRect(x,18,5,cv.height-36);
@@ -135,7 +131,7 @@ function loxoneFace(key,w,h,label){
  g.strokeStyle='#222';g.lineWidth=5;g.stroke();
  g.fillStyle='#111';g.textBaseline='middle';
  g.font='700 '+Math.min(54,cv.width*.11)+'px Arial';g.textAlign='left';g.fillText('Loxone',lx+48,ly+lh/2);
- g.font='600 '+Math.min(42,cv.width*.085)+'px Arial';g.textAlign='right';g.fillText(loxCfg(key,label).label,lx+lw-18,ly+lh/2);
+ g.font='600 '+Math.min(42,cv.width*.085)+'px Arial';g.textAlign='right';g.fillText(LOXONE[key].label,lx+lw-18,ly+lh/2);
  g.fillStyle='#eaffdf';g.font='700 25px Arial';g.textAlign='left';g.fillText(key==='miniserver'?'LAN  •  Link  •  Tree':'24V  •  Loxone Link',28,cv.height*.78);
  const t=new THREE.CanvasTexture(cv);if(THREE.SRGBEncoding!==undefined)t.encoding=THREE.SRGBEncoding;t.anisotropy=8;return t;}
 function terminalStrip(g,segs,w,y){
@@ -148,16 +144,16 @@ function terminalStrip(g,segs,w,y){
    box(3.4,1.1,1.2,0xd8dde2,tx,y+4.4,71.8,g);}
   x+=sw;}}
 function loxoneDevice(key,name,x,y,w,h){
- const g=new THREE.Group();g.position.set(x+w/2,y,0);g.userData.name=name;dyn.add(g);pick.push(g);
+ const g=new THREE.Group();g.position.set(x+w/2,y,0);g.userData.name=name;board.add(g);pick.push(g);
  // oryginał: zielona obudowa RAL 6018, 88 mm wys., 57 mm głębokości od szyny
  box(w,h,43,0x4f9131,0,0,35.5,g);                 // korpus z zatrzaskiem DIN
  box(w-3,h-8,14,0x5da23a,0,0,64,g);               // wysunięta część frontowa
  const face=new THREE.Mesh(new THREE.PlaneGeometry(w-5,h-30),
-  new THREE.MeshStandardMaterial({map:loxoneFace(key,w,h,name),roughness:.5}));
+  new THREE.MeshStandardMaterial({map:loxoneFace(key,w,h),roughness:.5}));
  face.position.z=71.2;g.add(face);
- terminalStrip(g,loxCfg(key,name).top,w,h/2-7);
- terminalStrip(g,loxCfg(key,name).bottom,w,-h/2+7);
- const leds=loxCfg(key,name).leds;
+ terminalStrip(g,LOXONE[key].top,w,h/2-7);
+ terminalStrip(g,LOXONE[key].bottom,w,-h/2+7);
+ const leds=LOXONE[key].leds;
  for(let i=0;i<leds;i++){const led=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.6,1.8),
    new THREE.MeshStandardMaterial({color:0x123d16,emissive:i%4?0x39d353:0xffb020,emissiveIntensity:1.15}));
   led.position.set(-w/2+12+i*Math.min(13,(w-24)/Math.max(1,leds-1)),h*.27,72);g.add(led);}
@@ -167,7 +163,7 @@ function loxoneDevice(key,name,x,y,w,h){
   for(let i=0;i<8;i++)box(.8,7,1,0xd8b84a,-w/2+11+i*1.7,h/2-20,72.4,g);}
  g.traverse(o=>{o.castShadow=true;o.receiveShadow=true;});return g;}
 function wagoDevice(name,x,y,w,h){
- const g=new THREE.Group();g.position.set(x+w/2,y,0);g.userData.name=name;dyn.add(g);pick.push(g);
+ const g=new THREE.Group();g.position.set(x+w/2,y,0);g.userData.name=name;board.add(g);pick.push(g);
  box(w,h,34,0xd6d6d6,0,0,31,g);
  box(w*.92,h*.62,20,0xe4e4e4,0,h*.1,56,g);       // górny poziom
  box(w*.92,h*.4,12,0xcfcfcf,0,-h*.24,52,g);      // dolny poziom
@@ -178,7 +174,7 @@ function wagoDevice(name,x,y,w,h){
  g.traverse(o=>{o.castShadow=true;o.receiveShadow=true;});return g;}
 // element na szynie: x = lewa krawędź [mm], y = środek rzędu
 function device(key,name,x,y,w,h,d,side=0xe8ebee){
- if(MESH[key]||key.startsWith('s4c'))return cadDevice(key,name,x,y,side,w,h);
+ if(MESH[key]||key.startsWith('s4c'))return cadDevice(key,name,x,y,side);
  if(key==='wago')return wagoDevice(name,x,y,w,h);
  return loxoneDevice(key,name,x,y,w,h);}
 function label(text,x,y,z=95,scale=1){
@@ -189,26 +185,8 @@ function label(text,x,y,z=95,scale=1){
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false}));
  sp.scale.set(118*scale,22*scale,1);sp.position.set(x,y,z);labels.add(sp);return sp;}
 function cable(pts,color,r=2.1){
- // trasa ortogonalna z zaokrąglonymi narożnikami (jak przewód w kanale),
- // bez wygładzania CatmullRom, które robiło makaron przez fronty
- const P=[];pts.forEach(p=>{const v=new THREE.Vector3(...p);
-  if(!P.length||P[P.length-1].distanceTo(v)>0.6)P.push(v);});
- const dense=[];
- for(let i=0;i<P.length;i++){
-  if(i===0||i===P.length-1){dense.push(P[i]);continue;}
-  const a=P[i-1],b=P[i],c=P[i+1];
-  const d1=b.clone().sub(a),d2=c.clone().sub(b),l1=d1.length(),l2=d2.length();
-  if(l1<0.6||l2<0.6)continue;
-  const fr=Math.min(9,l1/2.2,l2/2.2);
-  const p1=b.clone().addScaledVector(d1.normalize(),-fr);
-  const p2=b.clone().addScaledVector(d2.normalize(),fr);
-  dense.push(p1);
-  for(let k=1;k<5;k++){const t=k/5;
-   dense.push(p1.clone().multiplyScalar((1-t)*(1-t))
-    .addScaledVector(b,2*(1-t)*t).addScaledVector(p2,t*t));}
-  dense.push(p2);}
- const curve=new THREE.CatmullRomCurve3(dense,false,'catmullrom',0);
- const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,dense.length*4),r,8),mat(color,.45));
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+ const o=new THREE.Mesh(new THREE.TubeGeometry(curve,42,r,8),mat(color,.45));
  o.castShadow=true;cables.add(o);return o;}
 
 
@@ -227,12 +205,11 @@ const ENCLOSURES=[
  ['BP-U-800/7-C',293319,800,700,247,4,35],['BP-U-800/10-C',293320,800,1000,247,6,35],
  ['BP-U-800/12-C',293321,800,1200,247,7,35],['BP-U-800/15-C',293322,800,1500,247,9,35]
 ].map(a=>({model:a[0],cat:a[1],w:a[2],h:a[3],d:a[4],rows:a[5],per:a[6],cap:a[5]*a[6]}));
-// zajętość rzędów z projektu (jak 2D) w modułach TE (17,5 mm)
-let ROW_TE=[0],OCCUPIED=0,NEED=0,NEED_PER=0,ROW_COUNT=1;
-function autoEnclosure(){ // najmniejsza pojemność: >= zajęte+20%, rząd mieści najszerszy rząd, rzędów >= rzędów projektu; przy remisie BP-O
- const fit=ENCLOSURES.filter(e=>e.cap>=NEED&&e.per>=NEED_PER&&e.rows>=ROW_COUNT)
-  .sort((a,b)=>a.cap-b.cap||(a.model[3]==='O'?0:1)-(b.model[3]==='O'?0:1)||a.h-b.h);
- return fit[0]||[...ENCLOSURES].sort((a,b)=>b.cap-a.cap)[0];}
+// zajętość przykładowych rzędów w modułach TE (17,5 mm): R1 Loxone 542 mm, R2 zabezpieczenia 512 mm, R3 złączki 534 mm
+const ROW_TE=[31,30,31], OCCUPIED=ROW_TE.reduce((a,b)=>a+b,0), NEED=Math.ceil(OCCUPIED*1.2), NEED_PER=Math.max(...ROW_TE);
+function autoEnclosure(){ // najmniejsza pojemność: >= zajęte+20%, rząd mieści najszerszy rząd, rzędów >= 3; przy remisie BP-O
+ return ENCLOSURES.filter(e=>e.cap>=NEED&&e.per>=NEED_PER&&e.rows>=ROW_TE.length)
+  .sort((a,b)=>a.cap-b.cap||(a.model[3]==='O'?0:1)-(b.model[3]==='O'?0:1)||a.h-b.h)[0];}
 const encGroup=new THREE.Group();board.add(encGroup);
 function ebox(w,h,d,c,x,y,z){return box(w,h,d,c,x,y,z,encGroup);}
 function dinRail(y,len){
@@ -244,7 +221,7 @@ function dinRail(y,len){
  for(let x=-len/2+12;x<len/2;x+=24){const hole=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,3,18),mat(0x46525b,.5,.4));
   hole.rotation.x=Math.PI/2;hole.position.set(x,0,10);g.add(hole);}
  g.traverse(o=>{o.castShadow=true;o.receiveShadow=true;});return g;}
-let ROW_Y=[0];
+const R1=238,R2=8,R3=-238;
 let currentEnc=null;
 function buildEnclosure(e){
  currentEnc=e;
@@ -259,27 +236,20 @@ function buildEnclosure(e){
  ebox(W+28,26,10,fc,0,H/2-6,fz);ebox(W+28,26,10,fc,0,-H/2+6,fz);
  ebox(26,H,10,fc,-W/2-1,0,fz);ebox(26,H,10,fc,W/2+1,0,fz);
  ebox(16,54,14,0x54626e,W/2-24,0,fz+8); // uchwyt/zamek 3-punktowy
- // rzędy projektu rozłożone w obudowie (jak 2D: moduły, zabezpieczenia, złączki)
- const spacing=ROW_COUNT>1?Math.max(128,Math.min(205,(H-210)/(ROW_COUNT-1))):0;
- ROW_Y=Array.from({length:ROW_COUNT},(_,i)=>(ROW_COUNT-1)*spacing/2-i*spacing);
  // kanały kablowe między rzędami
- for(let i=0;i<ROW_COUNT-1;i++){const y=(ROW_Y[i]+ROW_Y[i+1])/2;
+ for(const y of[330,92,-128,-330]){if(Math.abs(y)>H/2-30)continue;
   ebox(usable,34,52,0x93a7b5,0,y,26);
   for(let x=-usable/2+10;x<usable/2;x+=29)ebox(7,30,4,0xaeb9c3,x,y,53);}
- // pionowe kanały boczne (trasy między odległymi rzędami idą bokiem, nie przez fronty)
- for(const sx of[-1,1]){const x=sx*(usable/2+30);
-  ebox(36,Math.max(120,H-170),52,0x93a7b5,x,0,26);
-  for(let y=-H/2+110;y<H/2-90;y+=29)ebox(32,7,4,0xaeb9c3,x,y,53);}
- // szyny projektu + puste rzędy zapasowe poniżej
- ROW_Y.forEach(y=>dinRail(y,usable));
- for(let i=ROW_COUNT;i<e.rows;i++){const y=(ROW_Y[ROW_COUNT-1]||0)-(i-ROW_COUNT+1)*(spacing||170);if(y>-H/2+70)dinRail(y,usable);}
+ // szyny: 3 rzędy z aparatami + puste rzędy zapasowe poniżej
+ dinRail(R1,usable);dinRail(R2,usable);dinRail(R3,usable);
+ for(let i=3;i<e.rows;i++){const y=R3-(i-2)*150;if(y>-H/2+70)dinRail(y,usable);}
  const spare=Math.round((e.cap-OCCUPIED)/OCCUPIED*100);
- const fits=e.cap>=NEED&&e.per>=NEED_PER&&e.rows>=ROW_COUNT;
+ const fits=e.cap>=OCCUPIED&&e.per>=NEED_PER&&e.rows>=ROW_TE.length;
  document.getElementById('encInfo').innerHTML=
   `<b>Eaton ${e.model}</b>${e.cat?' (nr kat. '+e.cat+')':''} — ${W}×${H}×${D} mm, ${e.rows} rzędów × ${e.per} mod. = <b>${e.cap} mod.</b><br>`+
-  `Zajęte z projektu: ${OCCUPIED} mod. (rzędy ${ROW_TE.join(' + ')}), +20% zapasu = ${NEED} mod. `+
-  (fits?`Zapas tej obudowy: <b>${spare}%</b>.`:`<b style="color:#c62828">Za mała dla projektu (potrzeba ${NEED} mod. z zapasem, rząd ${NEED_PER} mod., rzędów ${ROW_COUNT})!</b>`);
- /* info o projekcie ustawia renderProject */
+  `Zajęte przykładowo: ${OCCUPIED} mod. (rzędy ${ROW_TE.join(' + ')}), +20% zapasu = ${NEED} mod. `+
+  (fits?`Zapas tej obudowy: <b>${spare}%</b>.`:`<b style="color:#c62828">Za mała: aparaty nie mieszczą się (rząd wymaga ${NEED_PER} mod.)!</b>`);
+ document.getElementById('info').textContent=`Obudowa Eaton ${e.model} ${W}×${H}×${D} mm, ${e.cap} modułów — obróć, żeby zobaczyć głębokość, dźwignie i zaciski • kliknij element, żeby zobaczyć nazwę.`;
  radius=Math.max(900,Math.max(W,H)*1.55)*(innerWidth<innerHeight?1.45:1);applyCam();
 }
 const encMode=document.getElementById('encMode'),encModel=document.getElementById('encModel');
@@ -294,648 +264,63 @@ function applyEnclosureChoice(){
  document.getElementById('customEnc').style.display=(manual&&encModel.value==='custom')?'block':'none';
  if(!manual){const e=autoEnclosure();encModel.value=String(ENCLOSURES.indexOf(e));buildEnclosure(e);}
  else if(encModel.value==='custom')buildEnclosure(customEnc());
- else buildEnclosure(ENCLOSURES[+encModel.value]);
- if(window.__renderProject)window.__renderProject(true);}
+ else buildEnclosure(ENCLOSURES[+encModel.value]);}
 encMode.onchange=applyEnclosureChoice;encModel.onchange=applyEnclosureChoice;
 for(const id of['cW','cH','cD','cRows','cPer'])document.getElementById(id).oninput=applyEnclosureChoice;
-/* obudowa budowana przy renderze projektu */
+applyEnclosureChoice();
 
+// R1 — Loxone (szerokości i wysokość 88 mm wg producenta)
+let x=-292;
+device('miniserver','Loxone Miniserver',x,R1,157,88,57,0x5da23a);x+=157;
+device('relay','Loxone Relay Extension',x,R1,157,88,57,0x9db98f);x+=158;
+device('dimmer','Loxone Dimmer Extension',x,R1,157,88,57,0x5da23a);x+=157;
+device('tree','Loxone Tree Extension',x,R1,35.4,88,57,0x9db98f);x+=35;
+device('modbus','Loxone Modbus Extension',x,R1,35.5,88,57,0x9db98f);x+=35;
+label('R1 • Loxone',-292+271,R1+72,90);
 
-// ===== Projekt z tabeli programu: TEN SAM parser co podgląd 2D =====
-// (moduły wg rail/pos, drzewo zasilania, grupy RCD->Z, złączki grupowane,
-//  złączki ręczne) — dzięki temu 3D pokazuje dokładnie to co 2D.
-const PXMM=96/17.5;
-const MODUNITS={"Power Supply & Backup":18,"Miniserver":9,"Miniserver Gen.1":9,"Miniserver Gen1":9,"Extension":9,"Dimmer Extension":9,"Relay Extension":9,"DMX Extension":2,"1-Wire Extension":2,"Air Base Extension":2,"EnOcean Extension":2,"Modbus Extension":2,"RS232 Extension":2,"RS485 Extension":2,"KNX Extension":2,"RGBW 24V Dimmer Tree":2,"RGBW 24V Dimmer Air":2,"Multi Extension Air":9,"Tree Extension":2,"DALI Extension (10 urządzeń)":2,"DALI Extension (64 urządzenia)":2,"DALI Extension":2,"Dali Extension":2,"Fröling Extension":2,"Froeling Extension":2,"Internorm Extension":2,"DI Extension":6,"AO Extension":2,"AI Extension 100381":2,"AI Extension":5,"Schüco Extension":2,"Schuco Extension":2,"M-Bus Extension":2,"Miniserver Compact":6,"Audioserver":9,"Audio Server":9,"Stereo Extension":2,"Energy Meter 1-Phase Tree":3,"Energy Meter 3-Phase Tree":4,"Energy Meter 1-Phase Modbus":3,"Energy Meter 3-Phase Modbus":4,"Energy Meter for 1&5A Current Transformers Tree":4,"Energy Meter for 40mA Current Transformers Tree":4,"Power Supply 4,2A":4,"Power Supply 24V 10A":6,"własny":4};
-const TERMTYPES={
- 'aitb':{label:'Weidmüller AITB 2.5 (2+Earth)',mm:5.1,hMm:104.6,earth:1,levels:['L','N','PE'],holes:{'L↑':[0.5,0.10],'N↑':[0.5,0.27],'PE↑':[0.5,0.44],'L↓':[0.5,0.61],'N↓':[0.5,0.78]}},
- 'pmak':{label:'Weidmüller PMAK 4 roletowa (L1/L2/N+Earth)',mm:5.1,hMm:103.9,earth:1,levels:['L1','L2','N','PE'],holes:{'L1↑':[0.5,0.09],'L2↑':[0.5,0.24],'N↑':[0.5,0.39],'PE↑':[0.5,0.54],'L1↓':[0.5,0.66],'L2↓':[0.5,0.78],'N↓':[0.5,0.89]}},
- 's4c-gn':{label:'Weidmüller S4C 2.5 zielona (Tree)',mm:5.1,hMm:83.6,levels:['A','B'],holes:{'A↑':[0.5,0.14],'B↑':[0.5,0.38],'A↓':[0.5,0.62],'B↓':[0.5,0.88]}},
- 's4c-or':{label:'Weidmüller S4C 2.5 pomarańczowa (24V)',mm:5.1,hMm:83.6,levels:['A','B'],holes:{'A↑':[0.5,0.14],'B↑':[0.5,0.38],'A↓':[0.5,0.62],'B↓':[0.5,0.88]}},
- 's4c-wt':{label:'Weidmüller S4C 2.5 biała (GND)',mm:5.1,hMm:83.6,levels:['A','B'],holes:{'A↑':[0.5,0.14],'B↑':[0.5,0.38],'A↓':[0.5,0.62],'B↓':[0.5,0.88]}},
- 'wago2203':{label:'WAGO 2203-6641 NT/L/PE',mm:5.2,hMm:108.3,earth:1,levels:['L','N','PE'],holes:{'PE↑':[0.5,0.055],'L↑':[0.5,0.16],'N↑':[0.5,0.34],'L↓':[0.5,0.88],'N↓':[0.5,0.74]}},
- 'wago2203ll':{label:'WAGO 2203-6642 L/L',mm:5.2,hMm:108.3,levels:['L1','L2','L3'],holes:{'L1↑':[0.5,0.08],'L2↑':[0.5,0.24],'L3↑':[0.5,0.40],'L1↓':[0.5,0.62],'L2↓':[0.5,0.78],'L3↓':[0.5,0.93]}},
- 'wago2002':{label:'WAGO 2002-2201 dwupiętrowa 2,5mm²',mm:5.2,hMm:69.7,levels:['L1','L2'],holes:{'L1↑':[0.5,0.16],'L2↑':[0.5,0.40],'L1↓':[0.5,0.64],'L2↓':[0.5,0.90]}},
- 'wago2000':{label:'WAGO 2000-2201 dwupiętrowa 1mm²',mm:3.5,hMm:69.7,levels:['L1','L2'],holes:{'L1↑':[0.5,0.16],'L2↑':[0.5,0.40],'L1↓':[0.5,0.64],'L2↓':[0.5,0.90]}}
-};
-const PHOENIX={mm:28.6,hMm:58.1,holes:{'IN':[0.66,0.18],'N1':[0.16,0.32],'N2':[0.85,0.32],'N3':[0.16,0.42],'N4':[0.85,0.42],'N5':[0.16,0.52],'N6':[0.85,0.52],'L11':[0.16,0.32],'L12':[0.85,0.32],'L13':[0.16,0.42],'L14':[0.85,0.42],'L15':[0.16,0.52],'L16':[0.85,0.52],'L21':[0.16,0.32],'L22':[0.85,0.32],'L23':[0.16,0.42],'L24':[0.85,0.42],'L25':[0.16,0.52],'L26':[0.85,0.52],'L31':[0.16,0.32],'L32':[0.85,0.32],'L33':[0.16,0.42],'L34':[0.85,0.42],'L35':[0.16,0.52],'L36':[0.85,0.52]}};
-const PHOENIX_BIG={mm:56.45,hMm:45.7,holes:{'IN':[0.105,0.501],'N1':[0.220,0.240],'N2':[0.311,0.240],'N3':[0.402,0.240],'N4':[0.493,0.240],'N5':[0.585,0.240],'N6':[0.676,0.240],'N7':[0.767,0.240],'N8':[0.858,0.240],'N9':[0.950,0.240],'N10':[0.220,0.660],'N11':[0.311,0.660],'N12':[0.402,0.660],'N13':[0.493,0.660],'N14':[0.585,0.660],'N15':[0.676,0.660],'N16':[0.767,0.660],'N17':[0.858,0.660],'N18':[0.950,0.660]}};
-const IMGKEY=new Proxy({},{get:()=>1});
-function modGroups(){return[]}
-function zugOpts(type){const d=TERMTYPES[type]||TERMTYPES.aitb;return{wPx:Math.round(d.mm*PXMM),hPx:Math.round(d.hMm*PXMM)}}
-let manualTerms=[];
-function parseProject(data){
- const st=data&&data.state?data.state:data;
- if(!st||!Array.isArray(st.modules)||!Array.isArray(st.rcds)||!Array.isArray(st.rooms))
-  throw new Error('To nie jest projekt rozdzielnicy (brak modules/rcds/rooms).');
- const defs=[],newWires=[],ok=[],bad=[];
- const railX=[90,90];let zugN=0;const zugDefs=[]; // moduły Loxone R1/R2; zabezpieczenia i złączki grupowane niżej
- const place=(rail,units)=>{const x=railX[rail];railX[rail]+=units*96+26;return x};
- // --- moduły Loxone: szyny wg pola rail (1-based), kolejność wg pos
- const modsSorted=[...st.modules].sort((a,b)=>(a.rail-b.rail)||(a.pos-b.pos));
- const modIds=new Set();
- modsSorted.forEach(m=>{
-  const rail=Math.min(1,Math.max(0,(+m.rail||1)-1)); // moduły: szyny 1-2 planszy
-  const units=MODUNITS[m.type]||4;
-  defs.push([m.id,m.type,rail,place(rail,units),units,'lox',modGroups(m.type),IMGKEY[m.type]||null]);
-  modIds.add(m.id);
-  if(!IMGKEY[m.type])bad.push('Moduł '+m.id+' '+m.type+': brak grafiki makra w podglądzie — rysunek generyczny, kanały do weryfikacji.');
-  ok.push('Moduł '+m.id+' '+m.type+' (szyna '+(rail+1)+', '+units+' mod.)');
- });
- // --- zasilanie modułów 24V: wyjście PS&B -> +24V/GND modułu (NIGDY z RCD/zabezpieczenia Z)
- const modType={};modsSorted.forEach(m=>modType[m.id]=m.type);
- modsSorted.forEach(m=>{
-  if(m.type==='Power Supply & Backup')return; // PS&B: wejście AC 230V z zabezpieczenia (niżej), wyjścia 24V zasilają resztę
-  if(m.psuMod&&modIds.has(m.psuMod)&&m.psuOut){
-   const out=String(m.psuOut).match(/(\d+)/);
-   if(out){
-    newWires.push({a:m.psuMod+':'+out[1],b:m.id+':+24V',color:'czerwony',sec:'0,75',type:'LgY',note:'PS&B wyjście '+out[1]+' → zasilanie 24V '+m.id});
-    newWires.push({a:m.psuMod+':GND'+out[1],b:m.id+':'+(/^(Modbus|DMX|1-Wire|RS232|RS485|Fröling|Schüco) Extension$/.test(m.type)?'GND2':'GND'),color:'czarny',sec:'0,75',type:'LgY',note:'PS&B GND'+out[1]+' → '+m.id+' GND'});
-    ok.push('Zasilanie 24V modułu '+m.id+': '+m.psuMod+' wyjście '+out[1]);
-   }
-  }
- });
- // obwód niskonapięciowy (24V/12V/48V, Tree/LV, Air 24V): zasilanie z PS&B,
- // bez różnicówki i bez zabezpieczenia prądowego Z — nawet gdyby w tabeli
- // zostały stare wartości rcd/prot po zmianie napięcia urządzenia.
- const LV_TYPES=['okno','touch','obecnosc','laser','kurtynowy','zalania','przycisk','internet','ku','mod','drzwi','rozdzielacz_lox','rozdzielacz','zawor','audio'];
- const isLv=it=>{
-  if(!it)return false;
-  if(it.volt==='230V'||it.volt==='400V')return false;
-  if(['12V','24V','48V'].includes(it.volt))return true;
-  if(it.type==='air')return !(it.airPower==='kabel'&&it.airVolt==='230V');
-  if(LV_TYPES.includes(it.type))return true;
-  if(it.type==='wlasne'&&it.ownPower==='tak')return true;
-  if(it.supplyVolt==='12V'||it.supplyVolt==='24V')return true;
-  return !!(it.psuMod&&it.psuOut);
- };
- // --- DRZEWO ZASILANIA (jak schemat na pierwszej stronie rozdzielnicy):
- // przyłącze 3F -> rozłącznik główny -> blok rozdzielczy 3F (4x Phoenix PTFIX
- // L1/L2/L3/N z CAD) -> osobna gałąź na SPD i osobna na każdą różnicówkę ->
- // RCD -> Z1,Z2,... -> (stycznik / kanał modułu, gdy obwód sterowany) ->
- // złączki (dół = strona rozdzielnicy) -> góra złączki = wyjście na budynek.
- // N: blok N grupy (Phoenix) za RCD -> dół złączki N. PE złączki na szynie DIN.
- const PHASE_COLOR={L1:'brązowy',L2:'czarny',L3:'szary',N:'niebieski'};
- const boardDevs=(st.boardDevices||[]).map(d=>{
-  const rawLabel=(d.typeCustom||d.type)+(d.detail?' '+d.detail:'');
-  const isSpd=/SPD|przepię|ogranicznik/i.test(rawLabel);
-  const isContactor=/Stycznik|Przekaźnik/i.test(rawLabel);
-  const isMain=/Rozłącznik/i.test(rawLabel)&&!/sieć|agregat/i.test(rawLabel);
-  const label=isContactor?rawLabel.replace(/Stycznik/i,'Stycznik Schneider Acti9 iCT'):rawLabel.replace(/^(Rozłącznik|SPD|Ogranicznik)/i,'$1 Schneider Acti9');
-  const pm=rawLabel.match(/([1-4])P/);
-  const poles=isContactor?(/4\s*(P|NO|tor)|4NO/i.test(rawLabel)?4:2):0; // stycznik iCT: 2 tory=18mm(1 mod), 4 tory=36mm(2 mod)
-  let units=isContactor?poles/2:(/3P\+N/i.test(rawLabel)?4:(pm?+pm[1]:(/1P\+N|jednofaz/i.test(rawLabel)?2:/nadprądow/i.test(rawLabel)?1:4)));
-  const terms=units>=4?['L1','L2','L3','N']:units===3?['L1','L2','L3']:units===2?['L','N']:['L'];
-  const groups=isContactor?[['top','Wejście L/N + cewka A1','#7a4a21',[...(poles===4?['1/','3/','5/','7/']:['1/','3/']).map(t=>[t,t[0]]),'A1']],['bot','Wyjście L/N + cewka A2','#e02020',[...(poles===4?['2/','4/','6/','8/']:['2/','4/']).map(t=>[t,t[0]]),'A2']]]
-   :[['top','Wejście','#7a4a21',terms.map(t=>t+'↑')],['bot',isSpd?'Uziemienie':'Wyjście',isSpd?'#7ac74f':'#e02020',isSpd?['PE↓']:terms.map(t=>t+'↓')]];
-  const def=[d.id,label,2,90,units,'prot',groups];
-  ok.push('Aparat '+d.id+' '+label+' ('+(isContactor?poles+' tory, styki '+(poles===4?'1-2, 3-4, 5-6, 7-8':'1-2, 3-4')+', cewka A1/A2, '+(poles===4?'36':'18')+' mm':units+' × 18 mm')+' Schneider CAD)');
-  return {d,def,units,isSpd,isContactor,isMain,rawLabel};
- });
- const mainDev=boardDevs.find(x=>x.isMain)||null;
- const spdDevs=boardDevs.filter(x=>x.isSpd);
- const contactors=boardDevs.filter(x=>x.isContactor);
- const otherDevs=boardDevs.filter(x=>x!==mainDev&&!x.isSpd&&!x.isContactor);
- // --- urządzenia z oznaczeniami jak w tabeli (do styczników zasila DEV:...)
- const PREFIX={lampa:'Os',led:'Ol',olox:'Olox',gniazdo:'GD',gniazdo_sterowane:'GDs',okno:'KT',touch:'TLox',obecnosc:'Cob',laser:'CLa',kurtynowy:'Ckt',zalania:'Czzl',przycisk:'Pd',zaluzja:'Zac',internet:'Int',ku:'KU',mod:'MOD',zu:'ZU',zawor:'ZW',drzwi:'SN',rozdzielacz_lox:'Rpd',rozdzielacz:'TREE',audio:'Aud',audio_zasilanie:'Audzas',wlasne:'X',air:'Air'};
- const prefixOf=it=>it.customLv?((it.customPrefix||'Cz').trim()||'Cz'):it.type==='wlasne'?((it.customPrefix||'X').trim()||'X')
-  :(it.type==='lampa'&&['24V','12V','48V'].includes(it.volt))?'Ol'
-  :(it.type==='gniazdo'&&it.controlled==='tak')?'GDs'
-  :(it.type==='gniazdo_sterowane'&&it.controlled==='nie')?'GD':(PREFIX[it.type]||'X');
- const roomNo=ri=>{const r=st.rooms[ri];if(r.floor==='zew')return '1.0';let n=0;for(let j=0;j<=ri;j++)if(st.rooms[j].floor===r.floor)n++;return r.floor+'.'+n};
- const items=[];
- st.rooms.forEach((r,ri)=>{const counters={};(r.items||[]).forEach(it=>{const p=prefixOf(it);counters[p]=(counters[p]||0)+1;
-  items.push({room:r.name,it,tag:p+' '+roomNo(ri)+'.'+counters[p]})})});
- const groups=new Map();let autoZ={};
- const psbAc=modsSorted.filter(m=>m.type==='Power Supply & Backup'&&m.rcd&&m.prot)
-  .map(m=>({room:'0.0',it:{rcd:m.rcd,prot:m.prot,protCustom:m.protCustom,z:m.z},psbId:m.id,tag:m.id}));
- [...items,...psbAc].forEach(({room,it,psbId,tag})=>{
-  const prot=(it.prot==='__custom'?(it.protCustom||''):it.prot)||'';
-  if(!psbId&&isLv(it))return;
-  if(!it.rcd||it.rcd==='brak'||!prot||prot==='brak'||prot==='nie dotyczy')return;
-  let z=it.z;
-  if(z===''||z==null){
-   const k=it.rcd+'|'+prot;
-   if(!autoZ[k])autoZ[k]=Object.keys(autoZ).filter(x=>x.startsWith(it.rcd+'|')).length+1;
-   z=autoZ[k];
-  }
-  const key=it.rcd+'Z'+z;
-  if(!groups.has(key))groups.set(key,{key,rcd:it.rcd,z,prot,devs:[]});
-  groups.get(key).devs.push({room,it,psbId,tag});
- });
- // gałęzie z bloku 3F: SPD osobno + każda RCD (faza wg tabeli: supplyPhase)
- const rcdPhase=r=>{const t=r.typeCustom||r.type;if(/4P/.test(t)||r.phase==='3F')return ['L1','L2','L3','N'];
-  const ph=['L1','L2','L3'].includes(r.supplyPhase)?r.supplyPhase:(['L1','L2','L3'].includes(r.phase)?r.phase:'L1');return [ph,'N']};
- const branchCount={L1:0,L2:0,L3:0,N:0};
- spdDevs.forEach(x=>{const ph=x.units>=4?['L1','L2','L3','N']:x.units===2?['L1','N']:['L1'];ph.forEach(p=>branchCount[p]++)});
- st.rcds.forEach(r=>rcdPhase(r).forEach(p=>branchCount[p]++));
- // bloki PTFIX: 6 odpływów; gdy gałęzi więcej, kolejny blok mostkowany z 6. otworu
- const blocksNeeded=n=>n<=6?1:1+Math.ceil((n-6)/5);
- const protSeq=[];
- const dbAlloc={};
- ['L1','L2','L3','N'].forEach(ph=>{
-  const nb=blocksNeeded(branchCount[ph]);dbAlloc[ph]={next:1,block:0,blocks:nb};
-  for(let i=0;i<nb;i++){const id='DB-'+ph+(i?'b'+(i+1):'');
-   protSeq.push({grp:'zasilanie',def:[id,'Blok rozdzielczy 3F — '+ph+' Phoenix PTFIX '+(ph==='L1'?'BN':ph==='L2'?'BK':ph==='L3'?'GY':'BU'),2,90,PHOENIX.mm/17.5,'phoenix',[],null,{phoenix:ph}],gapAfter:0});
-   if(i>0)newWires.push({a:'DB-'+ph+(i>1?'b'+i:'')+':'+(ph==='N'?'N6':ph+'6'),b:id+':IN',color:PHASE_COLOR[ph],sec:'6',type:'LgY',note:'mostek bloku rozdzielczego '+ph+' → '+id});}
- });
- // głowa drzewa: rozłącznik, potem bloki 3F, potem SPD; styczniki/inne aparaty za głową
- const headSeq=[];
- if(mainDev)headSeq.push({grp:'zasilanie',def:mainDev.def,gapAfter:0});
- headSeq.push(...protSeq);protSeq.length=0;protSeq.push(...headSeq);
- spdDevs.forEach(x=>protSeq.push({grp:'zasilanie',def:x.def,gapAfter:0}));
- if(protSeq.length)protSeq[protSeq.length-1].gapAfter=70;
- [...contactors,...otherDevs].forEach((x,i,arr)=>protSeq.push({grp:'aparaty',def:x.def,gapAfter:i===arr.length-1?70:0}));
- const dbHole=ph=>{const a=dbAlloc[ph];const cap=a.block<a.blocks-1?5:6;
-  if(a.next>cap){a.block++;a.next=1}
-  const id='DB-'+ph+(a.block?'b'+(a.block+1):'');const hole=(ph==='N'?'N':ph)+a.next;a.next++;return id+':'+hole};
- // rozłącznik -> blok 3F
- if(mainDev){
-  const mt=mainDev.units>=4?['L1','L2','L3','N']:mainDev.units===2?['L1','N']:['L1'];
-  mt.forEach(ph=>newWires.push({a:mainDev.d.id+':'+(mainDev.units>=4?ph:(ph==='N'?'N':'L'))+'↓',b:'DB-'+ph+':IN',
-   color:PHASE_COLOR[ph],sec:'10',type:'LgY',note:'przyłącze 3F → '+mainDev.d.id+' rozłącznik główny → blok rozdzielczy 3F '+ph}));
-  ok.push('Drzewo: przyłącze 3F → '+mainDev.d.id+' rozłącznik główny (kabel z przyłącza górą L1/L2/L3/N) → blok rozdzielczy 3F (L1/L2/L3/N)');
- }else bad.push('Brak rozłącznika głównego w aparatach tabeli — blok rozdzielczy 3F bez zasilania z przyłącza (IN białe, do podpięcia ręcznie).');
- // blok 3F -> SPD osobno
- spdDevs.forEach(x=>{const ph=x.units>=4?['L1','L2','L3','N']:x.units===2?['L1','N']:['L1'];
-  ph.forEach(p=>newWires.push({a:dbHole(p),b:x.d.id+':'+(x.units>=4?p:(p==='N'?'N':'L'))+'↑',
-   color:PHASE_COLOR[p],sec:'6',type:'LgY',note:'blok rozdzielczy 3F '+p+' → '+x.d.id+' SPD (osobna gałąź, odprowadza do PE)'}));
-  ok.push('SPD '+x.d.id+': osobna gałąź z bloku rozdzielczego 3F');});
- otherDevs.forEach(x=>{if(x.d.feedFrom||x.d.feeds)bad.push('Aparat '+x.d.id+' '+x.rawLabel+': zasilanie „'+(x.d.feedFrom||'—')+'” → „'+(x.d.feeds||'—')+'” z tabeli nie jest rysowane automatycznie w drzewie — podepnij ręcznie (prawy klik).')});
- // bloki N grup RCD: liczba wg urządzeń 230V w grupie (jeden otwór = jeden kabel N)
- const nbAlloc={};
- const nbCountFor=rcdId=>items.filter(({it})=>!isLv(it)&&it.rcd===rcdId&&it.type!=='touch'&&!/touch/i.test(it.name||'')).length
-  +psbAc.filter(p=>p.it.rcd===rcdId).length;
- const nbHole=rcdId=>{const a=nbAlloc[rcdId];if(!a)return null;const cap=a.block<a.blocks-1?17:18;
-  if(a.next>cap){a.block++;a.next=1}
-  const id='NB-'+rcdId+(a.block?'b'+(a.block+1):'');const hole='N'+a.next;a.next++;return id+':'+hole};
- const rcdIds=new Set(st.rcds.map(r=>r.id));
- const addGroup=(rcdId,rcdDef,zGroups,rcdObj)=>{
-  const nbBlocks=Math.max(1,Math.ceil(Math.max(1,nbCountFor(rcdId))/18));
-  nbAlloc[rcdId]={next:1,block:0,blocks:nbBlocks};
-  for(let i=0;i<nbBlocks;i++){const id='NB-'+rcdId+(i?'b'+(i+1):'');
-   protSeq.push({grp:rcdId,def:[id,'Phoenix PTFIX 6/18 N — '+rcdId,2,90,PHOENIX_BIG.mm/17.5,'phoenix',[],null,{phoenix:'NB'}],gapAfter:0});
-   if(i>0)newWires.push({a:'NB-'+rcdId+(i>1?'b'+i:'')+':N18',b:id+':IN',color:'niebieski',sec:'6',type:'LgY',note:'mostek bloku N '+rcdId+' → '+id});}
-  if(rcdDef)protSeq.push({grp:rcdId,def:rcdDef,gapAfter:0});
-  const is4p=rcdDef&&/4P/.test(rcdDef[1]);let phaseIdx=0;
-  zGroups.forEach((g,gi)=>{
-   const units=/3P/.test(g.prot)?3:1;
-   const terms=units===3?['L1','L2','L3']:['L'];
-   protSeq.push({grp:rcdId,def:[g.key,'MCB Schneider iC60 '+g.prot+' '+units+'P',2,90,units,'prot',
-    [['top','Wejście','#7a4a21',terms.map(t=>t+'↑')],['bot','Wyjście','#e02020',terms.map(t=>t+'↓')]]],
-    gapAfter:gi===zGroups.length-1?70:0});
-   if(rcdDef){
-    if(units===3)['L1','L2','L3'].forEach(ph=>newWires.push({a:rcdId+':'+ph+'↓',b:g.key+':'+ph+'↑',color:PHASE_COLOR[ph],sec:'6',type:'LgY',note:rcdId+' '+ph+' → '+g.key+' (szyna grzebieniowa)'}));
-    else{const ph=is4p?['L1','L2','L3'][phaseIdx++%3]:null;
-     newWires.push({a:rcdId+':'+(is4p?ph+'↓':'L↓'),b:g.key+':L↑',color:ph?PHASE_COLOR[ph]:'brązowy',sec:'6',type:'LgY',
-      note:rcdId+(ph?' '+ph:'')+' → '+g.key+' (szyna grzebieniowa)'});g.phase=ph;}
-   }
-   g.devs.forEach(d=>{if(d.psbId){
-     newWires.push({a:g.key+':L↓',b:d.psbId+':L',color:'brązowy',sec:'2,5',type:'YDYp',note:g.key+' → '+d.psbId+' wejście AC 230V (L)'});
-     const nh=nbHole(rcdId);if(nh)newWires.push({a:nh,b:d.psbId+':N',color:'niebieski',sec:'2,5',type:'YDYp',note:'blok N '+rcdId+' → '+d.psbId+' wejście AC 230V (N)'});}});
-   ok.push('Zabezpieczenie '+g.key+' Schneider iC60 '+g.prot+' → '+g.devs.length+' urządze(ń)');
-  });
-  if(rcdDef){
-   // blok 3F -> ta różnicówka (osobna gałąź na każdą)
-   rcdPhase(rcdObj).forEach(ph=>newWires.push({a:dbHole(ph),b:rcdId+':'+(is4p?ph:(ph==='N'?'N':'L'))+'↑',
-    color:PHASE_COLOR[ph],sec:'6',type:'LgY',note:'blok rozdzielczy 3F '+ph+' → '+rcdId+' różnicówka (osobna gałąź)'}));
-   newWires.push({a:rcdId+':N↓',b:'NB-'+rcdId+':IN',color:'niebieski',sec:'6',type:'LgY',note:'N z '+rcdId+' → blok N grupy (wejście IN)'});
-  }
-  ok.push('Duży blok N Phoenix PTFIX 6/18 (3273244) przed grupą '+rcdId+' (IN + N1–N18, jeden kabel na otwór)');
- };
- st.rcds.forEach(r=>{
-  const rtype=r.typeCustom||r.type;
-  const units=/4P/.test(rtype)?4:2;
-  const terms=units===4?['L1','L2','L3','N']:['L','N'];
-  const rcdDef=[r.id,'RCD Schneider iID '+rtype,2,90,units,'prot',
-   [['top','Wejście Δ','#7a4a21',terms.map(t=>t+'↑')],['bot','Wyjście Δ','#e02020',terms.map(t=>t+'↓')]]];
-  const zg=[...groups.values()].filter(g=>g.rcd===r.id).sort((a,b)=>(+a.z||0)-(+b.z||0));
-  addGroup(r.id,rcdDef,zg,r);
-  ok.push('RCD '+r.id+' Schneider iID '+rtype+' zasilana z bloku 3F ('+rcdPhase(r).join('+')+') + Z: '+(zg.map(g=>g.key).join(', ')||'brak'));
- });
- [...new Set([...groups.values()].map(g=>g.rcd).filter(id=>!rcdIds.has(id)))].forEach(rcdId=>{
-  addGroup(rcdId,null,[...groups.values()].filter(g=>g.rcd===rcdId).sort((a,b)=>(+a.z||0)-(+b.z||0)),{id:rcdId,type:'2P'});
-  bad.push('Grupa '+rcdId+': brak takiej różnicówki na liście RCD tabeli — Z bez zasilania z bloku 3F.');
- });
- let protRail=2,protX=90;const MAXX=2360;
- const defWidth=d=>d[5]==='phoenix'?Math.round((d[8]&&d[8].phoenix==='NB'?PHOENIX_BIG.mm:PHOENIX.mm)*PXMM):Math.round(d[4]*18*PXMM);
- let curGrp=null;
- protSeq.forEach(({def,gapAfter,grp},idx)=>{
-  const w=defWidth(def);
-  if(grp!==curGrp){curGrp=grp;
-   const chunk=protSeq.slice(idx).filter(x=>x.grp===grp).reduce((a,x)=>a+defWidth(x.def),0);
-   if(protX>90&&chunk<=MAXX-90&&protX+chunk>MAXX){protRail++;protX=90}}
-  if(protX>90&&protX+w>MAXX){protRail++;protX=90}
-  def[2]=protRail;def[3]=protX;protX+=w+gapAfter;defs.push(def);
- });
- const terminalRailStart=protRail+1;
- // --- urządzenia spoza rozdzielnicy (lampy, zacienianie/rolety, LED, gniazda itd.):
- // NIE rysujemy ich boxów pod zabezpieczeniami — w podglądzie są tylko moduły
- // i zabezpieczenia. Kabel urządzenia wychodzi dołem planszy z opisem (nazwa + pokój):
- // Z -> kanał modułu -> wyjście, 24V: PS&B/RGBW -> wyjście. Touch jak dotąd pomijany.
- const outs=[];
- const chanIn=(out,mod)=>{const s=String(out||'');let m=s.match(/^Q(\d+)$/);if(m)return 'Q'+m[1]+'.1';m=s.match(/^AQ(\d+)$/);if(m&&modType[mod]==='Dimmer Extension')return 'AQ'+m[1]+'.1';return out};
- const chanOut=(out,mod)=>{const s=String(out||'');let m=s.match(/^Q(\d+)$/);if(m)return 'Q'+m[1]+'.2';m=s.match(/^AQ(\d+)$/);if(m&&modType[mod]==='Dimmer Extension')return 'AQ'+m[1]+'.2';return out};
- const contactorFor=(it,tag,zkey)=>contactors.find(x=>x.d.feeds==='DEV:'+tag||x.d.feeds==='Z:'+zkey||x.d.feeds===zkey
-  ||(x.d.feedFrom==='Z:'+zkey&&x.d.feeds==='DEV:'+tag))||null;
- items.forEach(({room,it,tag})=>{
-  const label=(it.name||it.type||'urządzenie')+(it.count>1?' ×'+it.count:'');
-  if(it.type==='touch'||/touch/i.test(it.name||'')){ok.push(label+' ('+room+'): Touch pominięty w podglądzie rozdzielnicy');return}
-  const prot=(it.prot==='__custom'?(it.protCustom||''):it.prot)||'';
-  let z=it.z;
-  if((z===''||z==null)&&it.rcd&&prot){const k=it.rcd+'|'+prot;z=autoZ[k]}
-  const lv=isLv(it);
-  const zkey=(!lv&&it.rcd&&z)?it.rcd+'Z'+z:null;
-  const hasMod=it.mod&&it.mod!=='brak'&&modIds.has(it.mod);
-  const hasPsu=!!(it.psuMod&&modIds.has(it.psuMod)&&it.psuOut);
-  const sec=((it.cable||'').match(/(\d+[,.]?\d*)\s*mm/)||[])[1]||'1,5';
-  const ctype=/YDYp/.test(it.cable||'')?'YDYp':/YDY/.test(it.cable||'')?'YDY':'LgY';
-  const stub=[]; // kable wychodzące dołem planszy do tego urządzenia (bez boxa)
-  if(lv){
-   // 24V: PS&B -> (dimmer RGBW / wzmacniacz PWM) -> wyjście z rozdzielnicy. Bez RCD i bez Z.
-   const rgbw=hasMod&&/RGBW/.test(modType[it.mod]||'');
-   if(hasPsu){
-    const out=String(it.psuOut).match(/(\d+)/);
-    if(out){
-     stub.push({a:it.psuMod+':'+out[1],lvl:'A',color:'czerwony',sec:'0,75',type:'LgY',note:'PS&B wyjście '+out[1]+' → '+label+' (24V)'});
-     stub.push({a:it.psuMod+':GND'+out[1],lvl:'B',color:'czarny',sec:'0,75',type:'LgY',note:'PS&B GND'+out[1]+' → '+label});
-    }else bad.push(label+' ('+room+'): nieczytelne wyjście PS&B w tabeli — kabel 24V do uzupełnienia.');
-   }else if(rgbw){
-    stub.push({a:it.mod+':24V',lvl:'A',color:'czerwony',sec:'0,75',type:'LgY',note:it.mod+' wyjście 24V → '+label});
-   }else if(hasMod){
-    bad.push(label+' ('+room+'): obwód 24V bez przypisanego wyjścia PS&B — kabel zasilania do uzupełnienia w tabeli (nie podpinam pod zabezpieczenie).');
-   }else{
-    bad.push('Niepołączone: '+room+' / '+label+' (obwód 24V: brak przypisanego wyjścia PS&B w tabeli).');
-   }
-   if(stub.length)ok.push(label+' ('+room+'): zasilanie 24V z PS&B'+(rgbw?' przez '+it.mod:'')+' → wyjście z rozdzielnicy (bez RCD/Z, bez boxa urządzenia)');
-  }else if(zkey){
-   // 230V: Z -> (stycznik, gdy obwód sterowany stycznikiem z tabeli) ->
-   // (kanał modułu, gdy sterowany z Loxone; przy styczniku kanał zasila cewkę A1)
-   // -> dół złączki L; N z bloku N grupy -> dół złączki N; góra = budynek.
-   const is3p=/3P/.test(prot);
-   const cont=contactorFor(it,tag,zkey);
-   let lsrc=zkey+':'+(is3p?'L1↓':'L↓'),chain=zkey;
-    let nsrc=null;
-    if(cont){
-     newWires.push({a:lsrc,b:cont.d.id+':1/',color:'brązowy',sec,type:ctype,note:zkey+' → stycznik '+cont.d.id+' styk 1 (L wejście, obwód sterowany)'});
-     lsrc=cont.d.id+':2/';chain+=' → stycznik '+cont.d.id+' (L 1-2, N 3-4)';
-     const nh0=nbHole(it.rcd);
-     if(nh0){newWires.push({a:nh0,b:cont.d.id+':3/',color:'niebieski',sec,type:ctype,note:'blok N '+it.rcd+' → stycznik '+cont.d.id+' styk 3 (N wejście)'});nsrc=cont.d.id+':4/';}
-     if(!cont._a2){cont._a2=1;const nhA=nbHole(it.rcd);if(nhA)newWires.push({a:nhA,b:cont.d.id+':A2',color:'niebieski',sec:'1,5',type:'LgY',note:'blok N '+it.rcd+' → cewka stycznika '+cont.d.id+' A2'});}
-    if(hasMod&&it.modOut){
-     if(zkey)newWires.push({a:zkey+':L↓',b:it.mod+':'+chanIn(it.modOut,it.mod),color:'brązowy',sec:'1,5',type:'LgY',note:zkey+' → '+it.mod+' '+it.modOut+' (zasilanie kanału sterującego stycznikiem)'});
-     newWires.push({a:it.mod+':'+chanOut(it.modOut,it.mod),b:cont.d.id+':A1',color:'czarny',sec:'1,5',type:'LgY',note:it.mod+' '+it.modOut+' → cewka stycznika '+cont.d.id+' A1'});
-     chain+=' (cewka z '+it.mod+' '+it.modOut+')';
-    }
-   }else if(hasMod&&it.modOut){
-    newWires.push({a:lsrc,b:it.mod+':'+chanIn(it.modOut,it.mod),color:'brązowy',sec,type:ctype,note:zkey+' → '+it.mod+' '+it.modOut+' (obwód sterowany)'});
-    lsrc=it.mod+':'+chanOut(it.modOut,it.mod);chain+=' → '+it.mod+' '+it.modOut;
-   }
-   stub.push({a:lsrc,lvl:is3p?'L1':'L',color:'brązowy',sec,type:ctype,note:chain+' → '+label});
-   if(is3p)stub.push({a:zkey+':L2↓',lvl:'L2',color:'czarny',sec,type:ctype,note:zkey+' L2 → '+label+' (złączka roletowa L1/L2/N/PE)'});
-   const nh=nsrc||nbHole(it.rcd);
-   if(nh)stub.push({a:nh,lvl:'N',color:'niebieski',sec,type:ctype,note:'blok N '+it.rcd+' → '+label+' (N)'});
-   else bad.push(label+' ('+room+'): brak bloku N grupy '+it.rcd+' — N do podpięcia ręcznie.');
-   ok.push(label+' ('+room+'): '+chain+' → złączka → budynek; N z bloku N '+it.rcd);
-   if(it.mod&&it.mod!=='brak'&&!modIds.has(it.mod))bad.push(label+': moduł '+it.mod+' z tabeli nie istnieje na liście modułów — pominięty w łańcuchu.');
-  }else{
-   bad.push('Niepołączone: '+room+' / '+label+(hasMod?' (moduł bez wyjścia kanału i bez zabezpieczenia w tabeli).':' (brak zabezpieczenia i modułu w tabeli).'));
-  }
-  if(stub.length){
-   const ztype=it.zug==='brak'?null:(TERMTYPES[it.zug]?it.zug:(lv?'s4c-or':(/3P/.test(prot)?'pmak':'aitb')));
-   if(ztype){
-    zugN++;const zid='ZUG'+zugN,zo=zugOpts(ztype),lvls=TERMTYPES[ztype].levels;
-    zugDefs.push([zid,label+(room?' ('+room+')':'')+' · '+TERMTYPES[ztype].label,99,90,zo.wPx/96,'zug',[],null,{zug:ztype}]);
-    stub.forEach((w,j)=>{const lvl=lvls.includes(w.lvl)?w.lvl:lvls[Math.min(j,lvls.length-1)],earth=TERMTYPES[ztype].earth;
-     // earth: rozdzielnica wpina się dołem (L/N, PE na szynie DIN), kabel z budynku górą (L/N/PE); pozostałe typy jak dotąd
-     const inSide=earth?'↓':'↑',outSide=earth?'↑':'↓';
-     newWires.push({a:w.a,b:zid+':'+lvl+inSide,color:w.color,sec:w.sec,type:w.type,note:(w.note||label)+' → '+(earth?'dół złączki (strona rozdzielnicy) ':'góra złączki ')+zid+' '+lvl});
-     w.a=zid+':'+lvl+outSide;w.note=zid+' '+lvl+(earth?' góra złączki (wyjście na budynek) → ':' dół złączki → ')+label;});
-    ok.push(label+': złączka '+zid+' '+TERMTYPES[ztype].label+' (kropki na otworach złączki, biały wolny / czerwony zajęty, jeden kabel na otwór)');
-   }
-   outs.push({label:label+(room?' — '+room:''),wires:stub});}
- });
- manualTerms.forEach(t=>{if(!TERMTYPES[t.type])return;const zo=zugOpts(t.type);zugDefs.push([t.id,'ręczna · '+TERMTYPES[t.type].label,99,90,zo.wPx/96,'zug',[],null,{zug:t.type}])});
- if(manualTerms.length)ok.push('Złączki ręczne: '+manualTerms.map(t=>t.id).join(', ')+' (kable dopinane ręcznie, białe otwory wolne)');
- // Złączki pogrupowane: ten sam typ jeden przy drugim BEZ najmniejszej przerwy;
- // odstęp tylko między typami, a gdy rząd pełny — następny rząd.
- const typeOrder=Object.keys(TERMTYPES);
- zugDefs.sort((a,b)=>typeOrder.indexOf(a[8].zug)-typeOrder.indexOf(b[8].zug)||a[1].localeCompare(b[1],undefined,{numeric:true}));
- let zugRail=terminalRailStart,zugX=90,prevType=null;
- zugDefs.forEach(d=>{
-  const w=zugOpts(d[8].zug).wPx;
-  if(prevType&&d[8].zug!==prevType)zugX+=70;
-  if(zugX>90&&zugX+w>MAXX){zugRail++;zugX=90}
-  d[2]=zugRail;d[3]=zugX;zugX+=w;prevType=d[8].zug;defs.push(d);
- });
- if(zugDefs.length)ok.push('Złączki pogrupowane wg typu bez przerw w grupie: '+[...new Set(zugDefs.map(d=>TERMTYPES[d[8].zug].label))].join(' | '));
- // wyjścia dołem planszy: kolejność wg położenia źródła (moduł/zabezpieczenie),
- // żeby kable jak najmniej się krzyżowały; opis przy każdym wyjściu
- const defX=id=>{const d=defs.find(d=>d[0]===id);return d?d[3]+d[4]*48:0};
- outs.sort((a,b)=>defX(a.wires[0].a.split(':')[0])-defX(b.wires[0].a.split(':')[0]));
- let exitW=0;
- const estW=defs.reduce((a,d)=>Math.max(a,d[3]+((d[8]&&d[8].wPx)||d[4]*96)+70),2450);
- const exStep=outs.length>1?Math.max(64,Math.min(220,(estW-260)/(outs.length-1))):64;
- outs.forEach((o,i)=>{
-  const ex=130+i*exStep;exitW=ex+110;
-  o.wires.forEach((w,j)=>{w.b='OUT'+(i+1);w.out=o.label;w.ex=ex;w.exOff=o.wires.length>1?(j===0?-7:7):0;newWires.push(w)});
- });
- return{defs,wires:newWires,ok,bad,name:data&&data.name,exitW};
-}
+// R2 — Phoenix N + Schneider (moduł 18 mm, wysokość 85 mm)
+x=-292;
+device('phoenix','Phoenix PTFIX — blok N (18 wyjść)',x,R2,56,46,42,0x1565c0);x+=62;
+device('isw','Schneider iSW — rozłącznik główny 4P',x,R2,72,85,68);x+=72;
+device('spd','Schneider iPRD — ogranicznik przepięć',x,R2,72,85,68);x+=72;
+device('rcd4','Schneider iID — różnicówka 4P',x,R2,72,85,68);x+=72;
+for(let i=0;i<6;i++){device('mcb','Schneider iC60 — zabezpieczenie Z'+(i+1),x,R2,18,85,68);x+=18;}
+device('ict','Schneider iCT — stycznik 2P',x,R2,36,85,62);x+=36;
+device('rcd2','Schneider iID — różnicówka 2P',x,R2,36,85,68);x+=36;
+for(let i=0;i<3;i++){device('mcb','Schneider iC60 — zabezpieczenie',x,R2,18,85,68);x+=18;}
+label('R2 • zabezpieczenia',0,R2+72,90);
 
-// ===== Render projektu w 3D (te same defs co 2D) =====
-const WIRE_COLOR={'brązowy':0x8d5524,'czarny':0x222222,'szary':0x9e9e9e,'niebieski':0x1565c0,'żółto-zielony':0x7ac74f,'czerwony':0xd92323,'biały':0xf2f2f2,'pomarańczowy':0xf28c28,'zielony Tree':0x35b558};
-let lastDefs=[],lastWires=[],lastName='',lastHash='';
-function clearGroup(g){while(g.children.length){const o=g.children[0];g.remove(o);
- o.traverse&&o.traverse(n=>{if(n.geometry&&n.geometry.type==='TubeGeometry')n.geometry.dispose();
-  if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}}
-function defMm(d){
- const opts=d[8]||{};
- if(opts.zug){const t=TERMTYPES[opts.zug]||TERMTYPES.aitb;return{w:t.mm,h:t.hMm}}
- if(opts.phoenix)return opts.phoenix==='NB'?{w:PHOENIX_BIG.mm,h:PHOENIX_BIG.hMm}:{w:PHOENIX.mm,h:PHOENIX.hMm};
- if(d[5]==='prot')return{w:d[4]*18,h:85};
- return{w:d[4]*17.5,h:/Power Supply & Backup/.test(d[1])?110:88};
-}
-function loxKey(type){
- if(/Power Supply & Backup/.test(type))return 'psb';
- if(/Miniserver/.test(type))return 'miniserver';
- if(/Relay/.test(type))return 'relay';
- if(/Dimmer Extension/.test(type))return 'dimmer';
- if(/Tree Extension/.test(type))return 'tree';
- if(/Modbus/.test(type))return 'modbus';
- return 'generic';
-}
-function renderDefs3D(defs,wires,layout){
- clearGroup(dyn);clearGroup(cables);clearGroup(labels);pick=[];
- const rowW=layout.rowW;
- const termPos={};
- defs.forEach(d=>{
-  const mm=defMm(d),pos=layout.pos[d[0]]||{row:0,x:0},left=-(rowW[pos.row]||0)/2+pos.x,y=ROW_Y[pos.row]||0;
-  const opts=d[8]||{},name=d[0]+' — '+d[1];
-  if(d[5]==='lox')device(loxKey(d[1]),name,left,y,mm.w,mm.h,57,0x5da23a);
-  else if(opts.phoenix){
-   const col=opts.phoenix==='NB'||opts.phoenix==='N'?0x1565c0:opts.phoenix==='L1'?0x8d5524:opts.phoenix==='L2'?0x333333:0x9e9e9e;
-   device('phoenix',name,left,y,mm.w,mm.h,42,col);
-  }else if(opts.zug){
-   const t=opts.zug;
-   if(t==='aitb')device('aitb',name,left,y,mm.w,mm.h,52);
-   else if(t==='pmak')device('pmak',name,left,y,mm.w,mm.h,52);
-   else if(t.startsWith('s4c'))device(t==='s4c-gn'?'s4cg':t==='s4c-or'?'s4co':'s4cw',name,left,y,mm.w,mm.h,52,
-     t==='s4c-gn'?0x69c24a:t==='s4c-or'?0xf28c28:0xf2f2f2);
-   else device('wago',name,left,y,mm.w,mm.h,52);
-  }else{ // zabezpieczenia / aparaty Schneider CAD
-   let key='mcb';
-   if(/RCD|różnicow/i.test(d[1]))key=d[4]<=2?'rcd2':'rcd4';
-   else if(/SPD|przepię|ogranicznik/i.test(d[1]))key='spd';
-   else if(/Rozłącznik|przełącznik|sieciowy/i.test(d[1]))key='isw';
-   else if(/Stycznik|Przekaźnik/i.test(d[1]))key='ict';
-   device(key,name,left,y,mm.w,mm.h,68);
-  }
- });
- // opisy rzędów jak w 2D
- for(let r=0;r<ROW_COUNT;r++){
-  const inRow=defs.filter(d=>(layout.pos[d[0]]||{}).row===r);
-  const kind=inRow.some(d=>d[5]==='lox')?'Loxone':inRow.some(d=>(d[8]||{}).zug)?'złączki':'zabezpieczenia';
-  label('R'+(r+1)+' • '+kind,0,(ROW_Y[r]||0)+72,95);
- }
-  // ===== Zaciski: DOKŁADNE punkty wejścia (nie przybliżenie/hash) =====
-  // CAD: śruba biegunowa góra/dół; złączki/Phoenix: środek otworu z frakcji
-  // frontu CAD; Loxone: otwór w kolorowej listwie zaciskowej (jak rysowana).
-  const info={};defs.forEach(d=>{const mm=defMm(d),pos=layout.pos[d[0]]||{row:0,x:0};
-   info[d[0]]={d,mm,row:pos.row,left:-(rowW[pos.row]||0)/2+pos.x,y:ROW_Y[pos.row]||0,used:{}};});
-  const FRONT_Z={isw:89,spd:83,rcd4:88,rcd2:88,mcb:88,ict:82,phoenix:43,aitb:64,pmak:92,s4c:52,wago:67,lox:71.6};
-  const devKey=d=>{const o=d[8]||{};
-   if(d[5]==='lox')return 'lox';if(o.phoenix)return 'phoenix';
-   if(o.zug)return o.zug==='aitb'?'aitb':o.zug==='pmak'?'pmak':o.zug.startsWith('s4c')?'s4c':'wago';
-   if(/RCD|różnicow/i.test(d[1]))return d[4]<=2?'rcd2':'rcd4';
-   if(/SPD|przepię|ogranicznik/i.test(d[1]))return 'spd';
-   if(/Rozłącznik|przełącznik|sieciowy/i.test(d[1]))return 'isw';
-   if(/Stycznik|Przekaźnik/i.test(d[1]))return 'ict';return 'mcb';};
-  // x otworu listwy Loxone: ta sama geometria co terminalStrip()
-  const stripX=(segs,w,idx)=>{const total=segs.reduce((a,s)=>a+s[1],0),usable=w-8;
-   let x=-usable/2,rest=idx;
-   for(const[col,n]of segs){const sw=usable*n/total;
-    if(rest<n)return x+sw*(rest+.5)/n;x+=sw;rest-=n;}
-   return usable/2;};
-  const pairNames=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push('Q'+i+'.1','Q'+i+'.2');return r;};
-  const LOX_TERMS={
-   miniserver:{top:['LAN1','LAN2',...Array.from({length:8},(_,i)=>'I'+(i+1)),'AI1','AI2','AI3','AI4'],
-    bottom:['+24V','GND','BU','WH','GN','WH2',...pairNames(1,8)]},
-   relay:{top:pairNames(1,8),bottom:['+24V','GND','BU','WH',...pairNames(9,14)]},
-   dimmer:{top:[...Array.from({length:8},(_,i)=>'I'+(i+1)),'GN','WH'],
-    bottom:['GN2','WH2','GN3','WH3','BU','WH4',
-     'AQ1.1','AQ1.2','AQ2.1','AQ2.2','AQ3.1','AQ3.2','AQ4.1','AQ4.2',
-     'N1','N2','N3','N4','L1','L2','L3','L4']},
-   tree:{top:['WH','GN','WH2','GN2'],bottom:['+24V','GND','BU','WH3']},
-   modbus:{top:['B','GND','A'],bottom:['+24V','GND2','BU','WH']},
-   psb:{top:['L','N'],bottom:['1','2','3','4','5','6','7',
-     'GND1','GND2','GND3','GND4','GND5','GND6','GND7','AC1','AC2','PE']},
-   generic:{top:Array.from({length:8},(_,i)=>'I'+(i+1)),
-    bottom:['+24V','GND','BU','WH',...pairNames(1,4)]}};
-  const setTerm=(id,p,side,entry,row)=>{termPos[id]={p,side,entry,row:row||0};};
-  defs.forEach(d=>{const inf=info[d[0]],mm=inf.mm,left=inf.left,y=inf.y,opts=d[8]||{},key=devKey(d);
-   const holes=opts.zug?(TERMTYPES[opts.zug]||{}).holes
-    :opts.phoenix?(opts.phoenix==='NB'?PHOENIX_BIG.holes:PHOENIX.holes):null;
-   if(holes){Object.keys(holes).forEach(id=>{
-     const fy=holes[id][1];
-     setTerm(d[0]+':'+id,[left+holes[id][0]*mm.w,y+(0.5-fy)*mm.h,FRONT_Z[key]],
-      fy<0.5?'top':'bot','front',inf.row);});return;}
-   if(d[5]==='lox'){const cfg=loxCfg(loxKey(d[1]),d[1]),names=LOX_TERMS[loxKey(d[1])]||LOX_TERMS.generic;
-    [['top',cfg.top,names.top],['bot',cfg.bottom,names.bottom]].forEach(([side,segs,nms])=>{
-     nms.forEach((nm,i)=>setTerm(d[0]+':'+nm,
-      [left+mm.w/2+stripX(segs,mm.w,i),y+(side==='top'?mm.h/2-7:-mm.h/2+7),FRONT_Z.lox],
-      side,'edge',inf.row));});return;}
-   // aparaty Schneider: śruby biegunów przy górnej/dolnej krawędzi frontu CAD
-   (d[6]||[]).forEach(g=>{const side=g[0]==='top'?'top':'bot',terms=g[3]||[];
-    terms.forEach((t,i)=>{const id=Array.isArray(t)?t[0]:t;
-     let fx=(i+0.5)/Math.max(1,terms.length);
-     if(id==='A1'||id==='A2')fx=0.14;                 // cewka z lewej strony frontu iCT
-     if(id==='PE↓')fx=0.86;                          // PE ogranicznika: skrajny zacisk dołu
-     setTerm(d[0]+':'+id,[left+fx*mm.w,y+(side==='top'?mm.h/2-10:-mm.h/2+10),FRONT_Z[key]],
-      side,'edge',inf.row);});});
-  });
-  // zaciski spoza listy (ręczne kable / inne typy): dokładny wolny otwór listwy
-  // albo śruba bieguna — nigdy losowa pozycja z hasha
-  wires.forEach(w=>[w.a,w.b].forEach(ep=>{
-   if(!ep||termPos[ep])return;
-   const i=ep.indexOf(':');if(i<0)return;
-   const inf=info[ep.slice(0,i)];if(!inf)return;
-   const d=inf.d,term=ep.slice(i+1),mm=inf.mm,key=devKey(d);
-   const top=/^(I\d|AI|RJ45|GN|WH|L1|L2|L3|L↑|N↑|PE↑|A1|1\/|3\/|5\/|7\/)/.test(term);
-   const side=top?'top':'bot';
-   if(d[5]==='lox'){const cfg=loxCfg(loxKey(d[1]),d[1]);
-    const segs=top?cfg.top:cfg.bottom,total=segs.reduce((a,s)=>a+s[1],0);
-    const used=inf.used[side]=inf.used[side]||new Set(
-     Object.keys(termPos).filter(k=>k.startsWith(d[0]+':')&&termPos[k].side===side).length
-      ?Array.from({length:total},(_,j)=>j).filter(j=>false):[]);
-    let idx=0;while(used.has(idx)&&idx<total-1)idx++;used.add(idx);
-    setTerm(ep,[inf.left+mm.w/2+stripX(segs,mm.w,idx),
-     inf.y+(top?mm.h/2-7:-mm.h/2+7),FRONT_Z.lox],side,'edge',inf.row);return;}
-   const poles=Math.max(1,Math.round(mm.w/18));
-   const num=parseInt((term.match(/\d+/)||['1'])[0],10);
-   const fx=(Math.min(poles,Math.max(1,num))-0.5)/poles;
-   setTerm(ep,[inf.left+fx*mm.w,inf.y+(top?mm.h/2-10:-mm.h/2+10),FRONT_Z[key]||84],
-    side,'edge',inf.row);
-  }));
-  // ===== Trasowanie w kanałach: zacisk -> kanał nad/pod rzędem -> równoległy
-  // tor w kanale -> kanał celu -> dokładnie w zacisk. Odległe rzędy bokiem
-  // przez pionowy kanał boczny; nic nie idzie po frontach ani przez środek.
-  const ductY=(row,side)=>{
-   if(side==='top')return row===0?(ROW_Y[0]||0)+82:((ROW_Y[row-1]||0)+(ROW_Y[row]||0))/2;
-   return row>=ROW_COUNT-1?(ROW_Y[ROW_COUNT-1]||0)-82:((ROW_Y[row]||0)+(ROW_Y[row+1]||0))/2;};
-  const usableW=(currentEnc?currentEnc.per:35)*17.5;
-  const exitPt=t=>t.entry==='front'?[t.p[0],t.p[1],t.p[2]+20]
-   :[t.p[0],t.p[1]+(t.side==='top'?18:-18),t.p[2]];
-  // tory w kanale: sortowanie wg położenia, stały odstęp — kable równoległe
-  const laneOf=new Map();
-  {const byDuct=new Map();
-   wires.forEach(w=>{const a=termPos[w.a];if(!a)return;
-    const k=Math.round(ductY(a.row,a.side));
-    if(!byDuct.has(k))byDuct.set(k,[]);byDuct.get(k).push(w);});
-   byDuct.forEach(list=>{list.sort((x,y)=>{
-     const ax=termPos[x.a].p[0],bx=termPos[y.a].p[0];return ax-bx;});
-    list.forEach((w,i)=>laneOf.set(w,i));});}
-  let drawn=0,exitN=0;
-  const exitWires=wires.filter(w=>termPos[w.a]&&!termPos[w.b]&&w.ex!=null);
-  wires.forEach(w=>{
-   const a=termPos[w.a];if(!a)return;
-   let b=termPos[w.b];
-   if(!b&&w.ex!=null){ // wyjście na budynek: górą szafy, rozłożone równomiernie
-    const n=Math.max(1,exitWires.length),k=exitN++;
-    const ex=n>1?-usableW/2+30+(usableW-60)*k/(n-1):a.p[0];
-    b={p:[ex,(ROW_Y[0]||0)+168,58],side:'bot',entry:'edge',row:-1};}
-   if(!b)return;
-   const lane=laneOf.get(w)||0;
-   const laneDy=((lane%9)-4)*3,ductZ=50+(Math.floor(lane/9)%4)*5;
-   const aDuct=ductY(a.row,a.side)+laneDy;
-   const bDuct=b.row<0?b.p[1]-24:ductY(b.row,b.side)+laneDy;
-   const aExit=exitPt(a),bExit=exitPt(b);
-   const pts=[a.p,aExit,[aExit[0],aExit[1],ductZ],[aExit[0],aDuct,ductZ]];
-   if(Math.abs(aDuct-bDuct)<2){
-    pts.push([bExit[0],aDuct,ductZ]);
-   }else if(Math.abs(a.row-b.row)>=2||b.row<0){
-    // daleko: kanałem bocznym (strona bliższa środkowi trasy, tor wg lane)
-    const sideX=((a.p[0]+b.p[0])/2<0?-1:1)*(usableW/2+30-((lane%5)-2)*5);
-    pts.push([sideX,aDuct,ductZ],[sideX,bDuct,ductZ],[bExit[0],bDuct,ductZ]);
-   }else{
-    // sąsiedni rząd / ten sam rząd: pion w przerwie między elementami
-    const midX=(aExit[0]+bExit[0])/2;
-    pts.push([midX,aDuct,ductZ],[midX,bDuct,ductZ],[bExit[0],bDuct,ductZ]);
-   }
-   pts.push([bExit[0],bExit[1],ductZ],bExit,b.p);
-   cable(pts,WIRE_COLOR[w.color]||0x37474f,1.6);
-   drawn++;
-  });
- return drawn;
-}
-function packLayout(enc){
- // Te same sekwencje i grupy co 2D, pakowane w szerokość rzędu obudowy Eaton
- // (2D zawija planszę na 430 mm; fizyczny rząd Eaton to 420 albo 612,5 mm).
- const usable=enc.per*17.5;
- const seqs=[];
- const cat=d=>d[5]==='lox'?'lox'+d[2]:(d[8]||{}).zug?'zug':'prot';
- lastDefs.forEach(d=>{const c=cat(d);if(!seqs.length||seqs[seqs.length-1].cat!==c)seqs.push({cat:c,defs:[]});
-  seqs[seqs.length-1].defs.push(d);});
- const pos={},rowW=[];let row=0;
- seqs.forEach(seq=>{
-  // kawałki = grupy oddzielone odstępem w 2D (>=10 mm) albo zmianą rzędu 2D
-  const chunks=[];let prev=null;
-  seq.defs.forEach(d=>{const mm=defMm(d);
-   let gap=0;
-   if(prev&&prev[2]===d[2])gap=Math.max(0,Math.min(15,(d[3]-prev[3])/PXMM-defMm(prev).w));
-   if(!chunks.length||gap>=10||(prev&&prev[2]!==d[2]))chunks.push([]);
-   chunks[chunks.length-1].push({d,mm,gap:chunks[chunks.length-1].length?gap:0});
-   prev=d;});
-  let x=0;
-  const newRow=()=>{row++;x=0};
-  chunks.forEach(chunk=>{
-   const chunkW=chunk.reduce((a,c)=>a+c.gap+c.mm.w,0);
-   if(x>0&&chunkW<=usable&&x+chunkW>usable)newRow();
-   chunk.forEach(c=>{
-    if(x>0&&x+c.gap+c.mm.w>usable)newRow();
-    const gx=x>0?c.gap:0;
-    pos[c.d[0]]={row,x:x+gx};x+=gx+c.mm.w;rowW[row]=x;
-   });
-  });
-  row++; // następna sekwencja od nowego rzędu
- });
- const rows=Math.max(1,rowW.length);
- const rowTE=Array.from({length:rows},(_,r)=>Math.ceil((rowW[r]||0)/17.5));
- return{pos,rowW,rows,rowTE,occupied:rowTE.reduce((a,b)=>a+b,0),
-        maxW:Math.max(0,...lastDefs.map(d=>defMm(d).w))};
-}
-function renderProject(keepCam){
- window.__keepCam=!!keepCam;
- if(!lastDefs.length){buildEnclosure(encMode.value==='manual'?(encModel.value==='custom'?customEnc():ENCLOSURES[+encModel.value]):autoEnclosure());
-  document.getElementById('projInfo').textContent='Brak projektu w tej przeglądarce — otwórz program rozdzielnicy i kliknij „Podgląd 3D rozdzielnicy”.';
-  document.getElementById('info').textContent='3D pokaże dokładnie elementy z tabeli programu, jak podgląd 2D.';
-  window.__board3dTest={defs:0,wires:0,name:'',rowTE:ROW_TE,enc:currentEnc&&currentEnc.model};return;}
- // Eaton auto: najmniejsza obudowa mieszcząca projekt +20% zapasu; ręcznie: wybrana
- let enc,layout;
- if(encMode.value!=='manual'){
-  const cands=ENCLOSURES.map(e=>({e,l:packLayout(e)}))
-   .filter(({e,l})=>e.cap>=Math.ceil(l.occupied*1.2)&&e.rows>=l.rows&&e.per*17.5>=l.maxW)
-   .sort((a,b)=>a.e.cap-b.e.cap||(a.e.model[3]==='O'?0:1)-(b.e.model[3]==='O'?0:1)||a.e.h-b.e.h);
-  const pick=cands[0]||ENCLOSURES.map(e=>({e,l:packLayout(e)})).sort((a,b)=>b.e.cap-a.e.cap)[0];
-  enc=pick.e;layout=pick.l;encModel.value=String(ENCLOSURES.indexOf(enc));
- }else{
-  enc=encModel.value==='custom'?customEnc():ENCLOSURES[+encModel.value];
-  layout=packLayout(enc);
- }
- ROW_COUNT=layout.rows;ROW_TE=layout.rowTE;OCCUPIED=layout.occupied;
- NEED=Math.ceil(OCCUPIED*1.2);NEED_PER=Math.max(...ROW_TE,0);
- buildEnclosure(enc);
- const drawn=renderDefs3D(lastDefs,lastWires,layout);
- document.getElementById('projInfo').textContent='Projekt: '+(lastName||'bez nazwy')+' • '+lastDefs.length+' elementów • '+drawn+' kabli • aktualizuje się z tabeli';
- document.getElementById('info').textContent='Te same elementy i połączenia co w podglądzie 2D — zmiana w tabeli programu odświeży 2D i 3D. Kliknij element, żeby zobaczyć nazwę.';
- window.__board3dTest={defs:lastDefs.length,wires:drawn,name:lastName,rowTE:ROW_TE,occupied:OCCUPIED,need:NEED,enc:currentEnc.model,
-  ids:lastDefs.map(d=>d[0])};
-}
-window.__renderProject=renderProject;
-function manualWires3D(){try{const a=JSON.parse(localStorage.getItem('rozdzielnica-podglad-kable-reczne-v1')||'[]');
- return Array.isArray(a)?a.filter(w=>w&&w.a&&w.b):[]}catch(e){return[]}}
-function applyData(data,keepCam){
- try{
-  manualTerms=(()=>{try{const a=JSON.parse(localStorage.getItem('rozdzielnica-podglad-zlaczki-reczne-v1')||'[]');
-   return Array.isArray(a)?a.filter(t=>t&&t.id&&t.type):[]}catch(e){return[]}})();
-  const r=parseProject(data);
-  const wires=[...r.wires];
-  manualWires3D().forEach(w=>{if(!wires.some(x=>x.a===w.a&&x.b===w.b))wires.push(w)});
-  lastDefs=r.defs;lastWires=wires;lastName=r.name||(data&&data.name)||'';
-  renderProject(keepCam);
- }catch(e){document.getElementById('info').textContent='Błąd wczytania projektu: '+e.message;}
-}
-function storeProject(){
- try{const raw=localStorage.getItem('rozdzielnica-projekty-v16');if(!raw)return null;
-  const st=JSON.parse(raw),ps=st.projects||[];
-  return ps.find(p=>p.id===st.currentId)||ps[0]||null;}catch(e){return null}
-}
-function snapshotProject(){
- try{const raw=localStorage.getItem('rozdzielnica-podglad-projekt');if(!raw)return null;
-  const d=JSON.parse(raw);return d&&d.state?d:null;}catch(e){return null}
-}
-function hashOf(){try{return [localStorage.getItem('rozdzielnica-projekty-v16')||'',
- localStorage.getItem('rozdzielnica-podglad-projekt')||'',
- localStorage.getItem('rozdzielnica-podglad-zlaczki-reczne-v1')||'',
- localStorage.getItem('rozdzielnica-podglad-kable-reczne-v1')||''].join('|')}catch(e){return ''}}
-// start: snapshot z przycisku programu (jak 2D), inaczej bieżący projekt z tabeli
-(function(){const d=snapshotProject()||storeProject();lastHash=hashOf();
- if(d)applyData(d,false);else renderProject(false);})();
-// auto-aktualizacja: zmiana tabeli w programie (inna karta) / powrót do karty / polling
-addEventListener('storage',e=>{
- if(e.key==='rozdzielnica-projekty-v16'){const d=storeProject();lastHash=hashOf();if(d)applyData(d,true);}
- else if(e.key==='rozdzielnica-podglad-projekt'){const d=snapshotProject();lastHash=hashOf();if(d)applyData(d,true);}
- else if(e.key&&e.key.startsWith('rozdzielnica-podglad-')){const d=snapshotProject()||storeProject();lastHash=hashOf();if(d)applyData(d,true);}
-});
-function checkChanged(){const h=hashOf();if(h&&h!==lastHash){lastHash=h;
- const d=storeProject()||snapshotProject();if(d)applyData(d,true);}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkChanged()});
-addEventListener('focus',checkChanged);
-setInterval(checkChanged,2000);
+// R3 — złączki pogrupowane bez przerw w grupie (5,1 / 5,2 mm)
+x=-292;
+const groups=[['aitb','Weidmüller AITB — L/N/PE na budynek',22,5.1,105,0xe8e2d4],
+ ['pmak','Weidmüller PMAK 4 — rolety L1/L2/N/PE',8,5.1,104,0xe8e2d4],
+ ['s4cg','Weidmüller S4C zielona — Tree',14,5.1,84,0x69c24a],
+ ['s4co','Weidmüller S4C pomarańczowa — 24V',14,5.1,84,0xf28c28],
+ ['s4cw','Weidmüller S4C biała — GND',14,5.1,84,0xf2f2f2],
+ ['wago','WAGO 2002-2201 — dwupiętrowa',16,5.2,70,0xd8d8d8]];
+for(const[key,name,n,w,h,side]of groups){
+ for(let i=0;i<n;i++){device(key,name,x,R3,w-.25,h,52,side);x+=w;}
+ x+=14;}
+label('R3 • złączki',0,R3+78,90);
+
+// przykładowe kable w kanałach (nie po frontach)
+cable([[-250,330,58],[-250,300,66],[-214,R1+44,66]],0x8d5524);
+cable([[-120,330,58],[-120,300,66],[-57,R1+44,66]],0x222222);
+cable([[40,330,58],[40,300,66],[100,R1+44,66]],0x9e9e9e);
+cable([[-196,R2+44,66],[-196,92,60],[-250,92,58],[-250,R1-44,66]],0x8d5524);
+cable([[-160,R2+44,66],[-160,92,60],[-120,92,58]],0x222222);
+cable([[-124,R2+44,66],[-124,92,60],[40,92,58]],0x9e9e9e);
+cable([[-264,R2+20,52],[-264,-92,52],[-220,-128,52],[-220,R3+52,52]],0x1565c0);
+for(let i=0;i<6;i++)cable([[12+i*18,R2-44,64],[12+i*18,-128,56],[-258+i*11,-128,56],[-258+i*11,R3+52,52]],
+ [0x8d5524,0x222222,0x9e9e9e][i%3],1.7);
+cable([[150,R1-44,66],[150,-60,60],[196,R2+44,62]],0x69c24a,1.8);
+cable([[185,R1-44,66],[185,-60,60],[214,R2+44,62]],0xf28c28,1.8);
+for(let i=0;i<5;i++)cable([[-250+i*24,R3-52,50],[-250+i*24,-330,50]],0x37474f,1.8);
 
 function setCam(th,ph,r){theta=th;phi=ph;radius=r;applyCam();}
-setCam(.42,1.18,Math.max(1150,Math.max(currentEnc?currentEnc.w:800,currentEnc?currentEnc.h:760)*1.7)*(innerWidth<innerHeight?1.5:1));
+setCam(.42,1.18,Math.max(1080,Math.max(currentEnc.w,currentEnc.h)*1.38)*(innerWidth<innerHeight?1.5:1));
 document.getElementById('bFront').onclick=()=>setCam(0,1.52,1120);
-document.getElementById('bIso').onclick=()=>setCam(.42,1.18,Math.max(1150,Math.max(currentEnc?currentEnc.w:800,currentEnc?currentEnc.h:760)*1.7)*(innerWidth<innerHeight?1.5:1));
+document.getElementById('bIso').onclick=()=>setCam(.42,1.18,Math.max(1080,Math.max(currentEnc.w,currentEnc.h)*1.38)*(innerWidth<innerHeight?1.5:1));
 document.getElementById('bTop').onclick=()=>setCam(0,.45,1150);
 const bc=document.getElementById('bCables'),bl=document.getElementById('bLabels');
 bc.onclick=()=>{cables.visible=!cables.visible;bc.classList.toggle('on',cables.visible);};
