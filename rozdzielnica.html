@@ -223,6 +223,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 .planRouteBar button{min-height:42px}
 .planRouteBar .routeInfo{font-weight:700;color:#24501c}
 @media(max-width:640px){table{font-size:12px}th,td{padding:4px}.modalOverlay{padding:0}.modal{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0}.fgrid{grid-template-columns:1fr}}
+.planZone{position:absolute;border:2px dashed #c62828;background:rgba(198,40,40,.13);z-index:3;pointer-events:none}.planZone span{position:absolute;left:4px;top:3px;font-size:12px;font-weight:700;color:#b71c1c;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:6px}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
  <div style="background:#fff;border-radius:16px;padding:28px;max-width:380px;width:100%;box-shadow:0 4px 24px #0003;text-align:center">
@@ -253,7 +254,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><button id="btnPodglad3D" onclick="otworzPodgladRozdzielnicy('podglad-3d.html')" style="display:block;width:100%;background:#1565c0;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd 3D rozdzielnicy</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przyciski podglądu: wersja 2026-12-25j + podgląd 3D z projektu (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
+<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><button id="btnPodglad3D" onclick="otworzPodgladRozdzielnicy('podglad-3d.html')" style="display:block;width:100%;background:#1565c0;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd 3D rozdzielnicy</button><button id="btnBudynek3D" onclick="otworzPodgladRozdzielnicy('budynek-3d.html')" style="display:block;width:100%;background:#6a1b9a;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">🏠 Model 3D budynku</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przyciski podglądu: wersja 2026-12-25j + v76: dane budynku do 3D, standardy wymiarów, strefy zakazane i model 3D budynku (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
 <script>
 function otworzPodgladRozdzielnicy(strona){
  try{
@@ -310,7 +311,7 @@ function otworzPodgladRozdzielnicy(strona){
 <span class="small">Schemat generuje się sam z danych projektu i odświeża po każdej zmianie.</span></p>
 <div id="schematicWrap"></div>
 </div>
-<div class="card" id="routeCard"><h2>6. Trasy kabli na rzucie (podgląd, bez edycji)</h2>
+<div class="card" id="routeCard"><h2>6. Trasy kabli na rzucie (podgląd, bez edycji)</h2><p class="info">Strefy zakazane (kominek, klatka schodowa, szyb) zaznaczasz w sekcji 1 przyciskiem „Rysuj strefę zakazaną” — trasy poniżej omijają je automatycznie.</p>
 <div id="routePlan"></div></div>
 </main>
 <!-- v17: kliknięcie/zaznaczanie poza oknem edycji NIE zamyka modala; zamykają tylko Anuluj, × i Escape. -->
@@ -4204,6 +4205,7 @@ function openNew(i){
   showModal();
 }
 function openEdit(i,j){
+  lastPlanItem={i:i,j:j};
   editing={i:i,j:j,room:i,clones:0,draft:JSON.parse(JSON.stringify(rooms[i].items[j]))};
   ensureChoices(editing.draft);
   showModal();
@@ -4635,7 +4637,8 @@ function cloneState(o){return JSON.parse(JSON.stringify(o));}
 function snapshotState(){
   return {modules:cloneState(modules),rcds:cloneState(rcds),rooms:cloneState(rooms),boardDevices:cloneState(boardDevices),centralDevices:cloneState(centralDevices),
           floorPlans:cloneState(floorPlans),activePlanId:activePlanId,floorPlan:cloneState(floorPlan),auxBoards:cloneState(auxBoards),
-          protLayout:cloneState(protLayout),customCables:cloneState(customCables)};
+          protLayout:cloneState(protLayout),customCables:cloneState(customCables),
+          building3d:cloneState(building3d),standards:cloneState(standards)};
 }
 function validState(st){
   return !!st&&Array.isArray(st.modules)&&Array.isArray(st.rcds)&&Array.isArray(st.rooms);
@@ -4661,6 +4664,10 @@ function applyState(st){
   protLayout=(st.protLayout&&typeof st.protLayout==="object")?cloneState(st.protLayout):{};
   customCables=Array.isArray(st.customCables)?st.customCables.filter(c=>typeof c==="string"&&c.trim()):[];
   saveCustomCables();
+  building3d=(st.building3d&&typeof st.building3d==="object"&&st.building3d.floorHeights&&typeof st.building3d.floorHeights==="object")
+    ?{floorHeights:cloneState(st.building3d.floorHeights)}:{floorHeights:{}};
+  if(st.standards&&typeof st.standards==="object")
+    standards=Object.assign({touchH:120,touchDoor:30,socketH:30,switchH:105,lockH:true},cloneState(st.standards));
   filters={prot:"",rcd:"",room:"",mod:"",out:""};selected=new Set();
   for(const col in colFilters)colFilters[col]=[];openColFilter="";
 }
@@ -4669,7 +4676,8 @@ function emptyState(){
           rooms:[],boardDevices:[],centralDevices:[],auxBoards:[],
           floorPlans:[{id:"plan-parter",floor:"1",image:"",name:"",ratio:1.5,scale:null}],
           activePlanId:"plan-parter",floorPlan:{image:"",name:"",ratio:1.5},
-          protLayout:{},customCables:cloneState(customCables)};
+          protLayout:{},customCables:cloneState(customCables),
+          building3d:{floorHeights:{}},standards:{touchH:120,touchDoor:30,socketH:30,switchH:105,lockH:true}};
 }
 function newProjectId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function currentProject(){
@@ -5418,6 +5426,108 @@ function cableTotalsHtml(){
 // wybór kondygnacji (góra parter, dół piętro itd.), jeden rzut naraz.
 let routeLayerTypes=null; // null = jeszcze nie zainicjowane (wszystkie)
 let routePlanId=null;
+// v76 (noc 2026-12-25): dane budynku do 3D, standardy wymiarów punktów,
+// strefy zakazane na rzucie i trasy omijające strefy w sekcji 6.
+let building3d={floorHeights:{}};
+let standards={touchH:120,touchDoor:30,socketH:30,switchH:105,lockH:true};
+let lastPlanItem=null; // {i,j} — ostatnio dodany/edytowany punkt (wyjątek wysokości)
+function stdHeightFor(it){if(!it)return null;
+  if(it.type==="touch")return +standards.touchH||120;
+  if(it.type==="gniazdo"||it.type==="gniazdo_sterowane")return +standards.socketH||30;
+  if(it.type==="przycisk")return +standards.switchH||105;
+  return null;}
+function itemHeightCm(it){if(it&&isFinite(+it.hCm)&&+it.hCm>0)return +it.hCm;return stdHeightFor(it);}
+function floorHeightCm(pl){const b=(building3d&&building3d.floorHeights)||{};
+  const v=+b[pl?pl.floor:"1"];return v>0?v:260;}
+function planWallCm(pl){if(!pl)return 24;
+  if(+pl.wallCm>0)return +pl.wallCm;
+  if(+pl.wallAutoCm>0)return +pl.wallAutoCm;
+  return 24;}
+function planZones(pl){return (pl&&Array.isArray(pl.zones))?pl.zones:[];}
+function setFloorHeightCm(v){const cm=parseFloat(String(v||"").replace(",","."));
+  if(cm>100&&cm<600)building3d.floorHeights[floorPlan.floor]=Math.round(cm);renderAll();}
+function setPlan3dField(k,v){floorPlan[k]=v;renderAll();}
+function setPlanWallCm(v){const cm=parseFloat(String(v||"").replace(",","."));
+  floorPlan.wallCm=(cm>0&&cm<200)?Math.round(cm):0;renderAll();}
+function setRoomHeightCm(i,v){const r=rooms[i];if(!r)return;
+  const cm=parseFloat(String(v||"").replace(",","."));
+  if(cm>100&&cm<600)r.heightCm=Math.round(cm);else delete r.heightCm;renderAll();}
+function setStandard(k,v){const cm=parseFloat(String(v||"").replace(",","."));
+  if(cm>0&&cm<400)standards[k]=Math.round(cm);renderAll();}
+function setStandardLock(on){standards.lockH=!!on;renderAll();}
+function setLastItemHeight(v){if(!lastPlanItem)return;
+  const it=rooms[lastPlanItem.i]&&rooms[lastPlanItem.i].items[lastPlanItem.j];if(!it)return;
+  const cm=parseFloat(String(v||"").replace(",","."));
+  if(cm>0&&cm<400){it.hCm=Math.round(cm);it.hFree=true;}renderAll();}
+function clearLastItemHeight(){if(!lastPlanItem)return;
+  const it=rooms[lastPlanItem.i]&&rooms[lastPlanItem.i].items[lastPlanItem.j];if(!it)return;
+  delete it.hCm;delete it.hFree;renderAll();}
+function delZone(k){const zs=planZones(floorPlan);zs.splice(k,1);floorPlan.zones=zs;
+  planMsg="Usunięto strefę zakazaną.";renderAll();}
+function startZoneDraw(){planMode="zone";
+  planMsg="Strefy zakazane: przeciągnij na rzucie prostokąt (np. kominek, klatka schodowa, szyb). Trasy kabli w sekcji 6 będą go omijać.";renderFloorPlan();}
+function measureWallCm(){
+  const pl=floorPlan,size=planRealSize(pl);
+  if(!pl.image){planMsg="Pomiar grubości ścian: najpierw wgraj obraz rzutu.";renderFloorPlan();return;}
+  if(!size){planMsg="Pomiar grubości ścian: najpierw ustaw skalę rzutu (zaznacz znany wymiar).";renderFloorPlan();return;}
+  const img=new Image();
+  img.onload=function(){try{
+    const W=img.naturalWidth,H=img.naturalHeight;
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+    const cx=cv.getContext("2d",{willReadFrequently:true});cx.drawImage(img,0,0);
+    const data=cx.getImageData(0,0,W,H).data;
+    const dark=function(x,y){const o=(y*W+x)*4;return data[o]<100&&data[o+1]<100&&data[o+2]<100;};
+    const buckets={};
+    const eat=function(run){if(run>=4&&run<=Math.min(W,H)*0.25){const b=Math.round(run);buckets[b]=(buckets[b]||0)+1;}};
+    for(let y=Math.floor(H*0.04);y<H*0.96;y+=6){let run=0;
+      for(let x=0;x<W;x++){if(dark(x,y))run++;else{eat(run);run=0;}}eat(run);}
+    for(let x=Math.floor(W*0.04);x<W*0.96;x+=6){let run=0;
+      for(let y=0;y<H;y++){if(dark(x,y))run++;else{eat(run);run=0;}}eat(run);}
+    let best=0,bestN=0;for(const b in buckets)if(buckets[b]>bestN){bestN=buckets[b];best=+b;}
+    if(!best){planMsg="Nie znalazłem czarnych ścian na obrazie rzutu — wpisz grubość ręcznie.";renderFloorPlan();return;}
+    pl.wallAutoCm=Math.max(4,Math.round(best/(W/size.w)*100));
+    planMsg="Grubość ścian z rzutu: ok. "+pl.wallAutoCm+" cm (najczęstsza grubość czarnych linii ścian). Możesz poprawić ręcznie w panelu „Dane budynku do 3D”.";
+    renderAll();
+  }catch(e){planMsg="Nie udało się zmierzyć grubości ścian z obrazu rzutu.";renderFloorPlan();}};
+  img.onerror=function(){planMsg="Nie udało się wczytać obrazu rzutu do pomiaru ścian.";renderFloorPlan();};
+  img.src=pl.image;
+}
+function suggestTouchPos(i,click){
+  const room=rooms[i],rc=room&&room.planRect;if(!rc)return null;
+  const size=planRealSize(planOfRoom(i));
+  const doorCm=+standards.touchDoor||30;
+  const dx=size?doorCm/size.w*100:4, dy=size?doorCm/size.h*100:4;
+  const corners=[[rc.x,rc.y],[rc.x+rc.w,rc.y],[rc.x,rc.y+rc.h],[rc.x+rc.w,rc.y+rc.h]];
+  let c=corners[0],bd=1e18;
+  corners.forEach(function(cn){const d=(cn[0]-click.x)*(cn[0]-click.x)+(cn[1]-click.y)*(cn[1]-click.y);if(d<bd){bd=d;c=cn;}});
+  const ix=c[0]===rc.x?1:-1, iy=c[1]===rc.y?1:-1;
+  if(rc.w>=rc.h)return roundPlanPoint({x:c[0]+ix*Math.min(dx,rc.w*0.45),y:c[1]+iy*0.9});
+  return roundPlanPoint({x:c[0]+ix*0.9,y:c[1]+iy*Math.min(dy,rc.h*0.45)});
+}
+function routeAvoidPoints(a,b,pl){
+  const zones=planZones(pl);if(!zones.length)return null;
+  const blocked=function(x,y){return zones.some(function(z){
+    return x>z.x-0.7&&x<z.x+z.w+0.7&&y>z.y-0.7&&y<z.y+z.h+0.7;});};
+  const start={x:Math.max(0,Math.min(100,Math.round(a.x))),y:Math.max(0,Math.min(100,Math.round(a.y)))};
+  const goal={x:Math.max(0,Math.min(100,Math.round(b.x))),y:Math.max(0,Math.min(100,Math.round(b.y)))};
+  if(start.x===goal.x&&start.y===goal.y)return null;
+  const key=function(x,y){return x+","+y;};
+  const prev=new Map(),q=[start];prev.set(key(start.x,start.y),null);
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  while(q.length){const cur=q.shift();if(cur.x===goal.x&&cur.y===goal.y)break;
+    for(let d=0;d<4;d++){const nx=cur.x+dirs[d][0],ny=cur.y+dirs[d][1];
+      if(nx<0||ny<0||nx>100||ny>100)continue;const k=key(nx,ny);if(prev.has(k))continue;
+      if(blocked(nx,ny)&&!(nx===goal.x&&ny===goal.y))continue;
+      prev.set(k,cur);q.push({x:nx,y:ny});}}
+  if(!prev.has(key(goal.x,goal.y)))return null;
+  const path=[];let cur=goal;
+  while(cur){path.push(cur);cur=prev.get(key(cur.x,cur.y));}
+  path.reverse();path[0]={x:a.x,y:a.y};path[path.length-1]={x:b.x,y:b.y};
+  const out=[path[0]];
+  for(let n=1;n<path.length-1;n++){const p0=out[out.length-1],p1=path[n],p2=path[n+1];
+    if(!((p0.x===p1.x&&p1.x===p2.x)||(p0.y===p1.y&&p1.y===p2.y)))out.push(p1);}
+  out.push(path[path.length-1]);return out;
+}
 function routeLayerList(){return PLAN_LAYER_TYPES.concat(["kom_rozdzielnic"]);} // v75: + komunikacja RP<->RG1
 function routeLayers(){if(!routeLayerTypes)routeLayerTypes=new Set(routeLayerList());return routeLayerTypes;}
 function routeLayerVisible(t){const set=routeLayers();
@@ -5450,6 +5560,7 @@ function renderRoutePlan(){
   [rpl].filter(Boolean).forEach(pl=>{
     const ratio=pl.ratio>0?pl.ratio:1.5,H=Math.round(1000/ratio);
     const X=p=>Math.round(p.x*10),Y=p=>Math.round(p.y/100*H);
+    const ptsOf=(a,b)=>{const av=routeAvoidPoints(a,b,pl);const pp=av||[a,{x:b.x,y:a.y},b];return pp.map(p=>X(p)+","+Y(p)).join(" ");};
     // punkty źródeł: RG1 tego rzutu + markery urządzeń
     const byTag={};
     rooms.forEach((r,i)=>{if(r.planId!==pl.id)return;
@@ -5458,12 +5569,16 @@ function renderRoutePlan(){
         pts.forEach((p,k)=>byTag[tags.get(i+":"+j)+"/"+(k+1)]=p);});});
     let svg='<svg viewBox="0 0 1000 '+H+'" role="img" aria-label="Trasy kabli">';
     svg+='<rect x="0" y="0" width="1000" height="'+H+'" fill="#f7faf5"/>';
+    svg+='<defs><pattern id="zoneHatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#fdecea"/><line x1="0" y1="0" x2="0" y2="14" stroke="#c62828" stroke-width="5"/></pattern></defs>';
     if(pl.image)svg+='<image href="'+pl.image+'" x="0" y="0" width="1000" height="'+H+'" preserveAspectRatio="none" opacity="0.85"/>';
     rooms.forEach((r,i)=>{if(r.planId!==pl.id||!r.planRect)return;const rc=r.planRect;
       svg+='<rect x="'+X({x:rc.x})+'" y="'+Y({y:rc.y})+'" width="'+(rc.w*10)+'" height="'+(rc.h/100*H)+
         '" fill="none" stroke="#9dbf8a" stroke-width="2"/>';
       svg+='<text x="'+(X({x:rc.x})+6)+'" y="'+(Y({y:rc.y})+18)+'" font-size="17" font-weight="bold" fill="#2f5d23">'+
         esc(r.name+" "+roomNumber(i))+'</text>';});
+    planZones(pl).forEach(z=>{
+      svg+='<rect x="'+X(z)+'" y="'+Y(z)+'" width="'+(z.w*10)+'" height="'+(z.h/100*H)+'" fill="url(#zoneHatch)" stroke="#c62828" stroke-width="2.5"/>';
+      svg+='<text x="'+(X(z)+8)+'" y="'+(Y(z)+20)+'" font-size="16" font-weight="bold" fill="#b71c1c">🚫 '+esc(z.label)+'</text>';});
     rooms.forEach((r,i)=>{
       r.items.forEach((it,j)=>{
         if(isKu(it)){ // v72: kreska między ZU + kafelek KU przy obu końcach
@@ -5472,7 +5587,7 @@ function renderRoutePlan(){
           const here=x=>x&&x.plan&&x.plan.id===pl.id&&x.pos;
           const kuTag=tags.get(i+":"+j),kc="#00838f";
           if(here(a)&&here(b))
-            svg+='<polyline points="'+X(a.pos)+","+Y(a.pos)+" "+X(b.pos)+","+Y(a.pos)+" "+X(b.pos)+","+Y(b.pos)+
+            svg+='<polyline points="'+ptsOf(a.pos,b.pos)+
               '" fill="none" stroke="'+kc+'" stroke-width="3.5" stroke-dasharray="9 5" opacity="0.9"/>';
           [a,b].forEach(function(x,ei){if(!here(x))return;
             const oy=kuTileOffset(i,j,e[ei])*28;
@@ -5495,7 +5610,7 @@ function renderRoutePlan(){
               svg+='<polyline points="'+routes[k].map(p=>X(p)+","+Y(p)).join(" ")+
                 '" fill="none" stroke="'+c+'" stroke-width="4"/>';src=null;}}
           if(src&&(src.x!==pos.x||src.y!==pos.y))
-            svg+='<polyline points="'+X(src)+","+Y(src)+" "+X(pos)+","+Y(src)+" "+X(pos)+","+Y(pos)+
+            svg+='<polyline points="'+ptsOf(src,pos)+
               '" fill="none" stroke="'+c+'" stroke-width="3" opacity="0.75"/>';
           svg+='<circle cx="'+X(pos)+'" cy="'+Y(pos)+'" r="9" fill="'+c+'" stroke="#fff" stroke-width="2"/>';
           svg+='<text x="'+(X(pos)+12)+'" y="'+(Y(pos)+5)+'" font-size="16" font-weight="bold" fill="#17301b">'+
@@ -5504,7 +5619,7 @@ function renderRoutePlan(){
     auxBoards.forEach(function(b){ // v74: kreska komunikacji RP<->RG1
       if(!routeLayerVisible("kom_rozdzielnic"))return; // v75: własna warstwa
       if(b.planId!==pl.id||!b.pos||!pl.rg1||!(b.links||[]).length)return;
-      svg+='<polyline points="'+X(b.pos)+","+Y(b.pos)+" "+X(pl.rg1)+","+Y(b.pos)+" "+X(pl.rg1)+","+Y(pl.rg1)+
+      svg+='<polyline points="'+ptsOf(b.pos,pl.rg1)+
         '" fill="none" stroke="#6a1b9a" stroke-width="4" stroke-dasharray="12 6" opacity="0.9"/>'+
         '<text x="'+((X(b.pos)+X(pl.rg1))/2)+'" y="'+(Y(b.pos)-8)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="#6a1b9a">'+
         esc(b.id+"↔RG1 "+(b.links||[]).map(function(l){return l.cable+" ×"+(+l.count||1);}).join(", "))+'</text>';});
@@ -5586,7 +5701,12 @@ function sanitizePlan(pl,fallbackFloor){
     ratio:(pl&&+pl.ratio>0)?+pl.ratio:1.5,
     scale:(pl&&planScaleValid(pl.scale))?cloneState(pl.scale):null,
     rg1:(pl&&validPlanPoint(pl.rg1))?roundPlanPoint(pl.rg1):null,
-    rack:(pl&&validPlanPoint(pl.rack))?roundPlanPoint(pl.rack):null};
+    rack:(pl&&validPlanPoint(pl.rack))?roundPlanPoint(pl.rack):null,
+    ceilingType:["beton","gk","drewniany"].indexOf(pl&&pl.ceilingType)>=0?pl.ceilingType:"beton",
+    cableRun:["sufit","podloga","sciany"].indexOf(pl&&pl.cableRun)>=0?pl.cableRun:"sufit",
+    wallCm:(pl&&+pl.wallCm>0)?+pl.wallCm:0,
+    wallAutoCm:(pl&&+pl.wallAutoCm>0)?+pl.wallAutoCm:0,
+    zones:(pl&&Array.isArray(pl.zones))?pl.zones.filter(function(z){return z&&isFinite(+z.x)&&isFinite(+z.y)&&+z.w>0&&+z.h>0;}).map(function(z){return {x:+z.x,y:+z.y,w:+z.w,h:+z.h,label:String(z.label||"Strefa zakazana")};}):[]};
 }
 function normalizePlans(st){
   if(st&&Array.isArray(st.floorPlans)&&st.floorPlans.length){
@@ -6425,10 +6545,12 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
     " — albo najpierw utwórz pomieszczenie prostokątem powyżej.";renderFloorPlan();return null;}
   const wantType=type||planType;
   const it=defaultItem(wantType==="czujnik_nn"?"okno":wantType);
+  const sh0=stdHeightFor(it);if(sh0!=null)it.hCm=sh0;
   it.planPositions=[roundPlanPoint({x:x,y:y})];
   it.planPos={x:it.planPositions[0].x,y:it.planPositions[0].y};
   planLayerTypes.add(wantType==="czujnik_nn"?"czujnik_nn":it.type); // dodane urządzenie ma być widoczne na całym rzucie
   rooms[i].items.push(it);
+  lastPlanItem={i:i,j:rooms[i].items.length-1};
   const tag=computeTags().get(i+":"+(rooms[i].items.length-1));
   if(it.type==="ku"){ // v72: pierwsze ZU z tego pomieszczenia jako początek kabla
     const tags0=computeTags();
@@ -6441,6 +6563,11 @@ function addDeviceAtPlan(x,y,type,onlyRoom){
   }else{
     planMsg="Dodano "+tag+" ("+(isAirWireless(it)?it.name+", bez kabla":isAirCable(it)?it.name+", zasilanie kablem":baseNameOf(it.type))+") — "+rooms[i].name+" "+roomNumber(i)+
       ". Kliknij dalej albo przeciągnij marker w dokładne miejsce.";
+  }
+  if(it.type==="touch"){
+    const sug=suggestTouchPos(i,{x:x,y:y});
+    if(sug){it.planPositions=[sug];it.planPos={x:sug.x,y:sug.y};
+      planMsg="Dodano "+tag+" — Touch wg standardu: "+(+standards.touchDoor||30)+" cm od narożnika przy drzwiach, wysokość "+itemHeightCm(it)+" cm. Jeśli drzwi są przy innym narożniku, przeciągnij marker.";}
   }
   renderAll();
   if(wantType==="czujnik_nn"||it.type==="ku")openEdit(i,rooms[i].items.length-1); // od razu edycja: typ czujnika / końce KU
@@ -6803,13 +6930,13 @@ function planPointerDown(e,stageId){
   }else if(closest(".planMarker")){
     const marker=closest(".planMarker");
     planDrag={kind:"marker",i:+marker.dataset.i,j:+marker.dataset.j,k:+marker.dataset.k||0,el:marker,x0:p.x,y0:p.y,moved:false};
-  }else if(planMode==="room"||planMode==="newroom"){
+  }else if(planMode==="room"||planMode==="newroom"||planMode==="zone"){
     if(planMode==="room"&&!rooms[planRoomSel]){
       planMsg="Brak pomieszczeń — utwórz pierwsze na planie: nazwa i „Rysuj prostokąt nowego pomieszczenia”.";
       renderFloorPlan();return;
     }
     const tmp=document.createElement("div");tmp.className="planTemp";stage.appendChild(tmp);
-    planDrag={kind:"rect",newRoom:planMode==="newroom",
+    planDrag={kind:"rect",newRoom:planMode==="newroom",zone:planMode==="zone",
       room:planMode==="newroom"?-1:Math.min(planRoomSel,rooms.length-1),
       el:tmp,x0:p.x,y0:p.y,x1:p.x,y1:p.y};
   }else{
@@ -6877,12 +7004,21 @@ function planPointerUp(e,stageId){
   }else if(d.kind==="roomLabel"){
     if(Math.abs(p.x-d.x0)+Math.abs(p.y-d.y0)<=3)openRoomZoom(d.i);
   }else if(d.kind==="marker"){
-    if(d.moved){planMsg="Przesunięto marker.";renderAll();}
+    if(d.moved){const mit=rooms[d.i]&&rooms[d.i].items[d.j];const mh=mit?itemHeightCm(mit):null;
+      if(mit&&standards.lockH&&!mit.hFree){const sh2=stdHeightFor(mit);if(sh2!=null)mit.hCm=sh2;}
+      planMsg="Przesunięto marker."+(mh!=null?(" Wysokość punktu: "+mh+" cm"+(mit.hFree?" (wyjątek).":" (standard, linia trzymana).")):"");
+      renderAll();}
     else openEdit(d.i,d.j); // klik markera = edycja urządzenia
   }else if(d.kind==="rect"){
     const x=Math.min(d.x0,d.x1),y=Math.min(d.y0,d.y1),w=Math.abs(d.x1-d.x0),h=Math.abs(d.y1-d.y0);
     const rect={x:Math.round(x*10)/10,y:Math.round(y*10)/10,w:Math.round(w*10)/10,h:Math.round(h*10)/10};
-    if(w>2&&h>2&&d.newRoom){
+    if(w>1&&h>1&&d.zone){
+      const z={x:rect.x,y:rect.y,w:rect.w,h:rect.h,label:"Strefa zakazana"};
+      if(!Array.isArray(floorPlan.zones))floorPlan.zones=[];
+      floorPlan.zones.push(z);planMode="device";
+      planMsg="Dodano strefę zakazaną — trasy kabli w sekcji 6 ją ominą.";
+      askProjectName("Nazwa strefy zakazanej (np. Kominek, Klatka schodowa):","Strefa zakazana",function(nm){if(nm&&nm.trim())z.label=nm.trim();renderAll();});
+    }else if(w>2&&h>2&&d.newRoom){
       createRoomOnPlan(rect);
     }else if(w>2&&h>2&&rooms[d.room]){
       rooms[d.room].planRect=rect;
@@ -6921,6 +7057,47 @@ function planTouchEvent(e,phase,stageId){
   else if(phase==="end")planPointerUp(synth,stageId);
   else planPointerCancel(synth);
   planLastPointerAt=0; // kolejne zdarzenie dotyku tego gestu ma przejść
+}
+
+function buildingPanelHtml(){
+  const pl=floorPlan,fh=floorHeightCm(pl),zones=planZones(pl);
+  const roomRows=rooms.map(function(r,i){
+    if(r.planId!==activePlanId)return "";
+    return '<div class="planRow"><span class="small grow">'+esc(r.name)+' '+roomNumber(i)+'</span>'+
+      '<input type="number" min="150" max="500" style="width:84px" value="'+(r.heightCm||"")+'" placeholder="'+fh+'" aria-label="Wysokość pomieszczenia w centymetrach" onchange="setRoomHeightCm('+i+',this.value)"><span class="small">cm</span></div>';
+  }).join("");
+  const zoneRows=zones.map(function(z,k){
+    return '<div class="planRow"><span class="small grow">🚫 '+esc(z.label)+'</span><button type="button" class="ghost" onclick="delZone('+k+')">Usuń</button></div>';
+  }).join("");
+  let lastHtml="";
+  if(lastPlanItem&&rooms[lastPlanItem.i]&&rooms[lastPlanItem.i].items[lastPlanItem.j]){
+    const lit=rooms[lastPlanItem.i].items[lastPlanItem.j];
+    const ltag=computeTags().get(lastPlanItem.i+":"+lastPlanItem.j);
+    const lh=itemHeightCm(lit);
+    if(lh!=null)lastHtml='<div class="planRow"><span class="small grow">Ostatni punkt '+esc(ltag)+': '+lh+' cm'+(lit.hFree?' (wyjątek)':' (standard)')+'</span>'+
+      '<input type="number" min="10" max="350" style="width:76px" value="'+(lit.hFree?lit.hCm:"")+'" placeholder="'+lh+'" aria-label="Wyjątek wysokości w centymetrach" id="lastItemHInput">'+
+      '<button type="button" class="ghost" onclick="setLastItemHeight(document.getElementById(\'lastItemHInput\').value)">Wyjątek</button>'+
+      (lit.hFree?'<button type="button" class="ghost" onclick="clearLastItemHeight()">Standard</button>':"")+'</div>';
+  }
+  return '<section class="planGroup" style="margin-top:10px"><h3>Dane budynku do 3D — '+esc(planLabel(pl))+'</h3>'+
+   '<div class="planRow"><label class="small grow">Wysokość pomieszczeń (to piętro)</label><input type="number" min="150" max="500" style="width:84px" value="'+fh+'" onchange="setFloorHeightCm(this.value)"><span class="small">cm</span></div>'+
+   '<div class="planRow"><label class="small grow">Rodzaj stropu</label><select onchange="setPlan3dField(\'ceilingType\',this.value)">'+
+     [["beton","Beton / żelbet"],["gk","Sufit podwieszany GK"],["drewniany","Drewniany"]].map(function(o){return '<option value="'+o[0]+'"'+(pl.ceilingType===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'+
+   '<div class="planRow"><label class="small grow">Kable prowadzimy</label><select onchange="setPlan3dField(\'cableRun\',this.value)">'+
+     [["sufit","Sufitem"],["podloga","Podłogą / posadzką"],["sciany","Ścianami"]].map(function(o){return '<option value="'+o[0]+'"'+(pl.cableRun===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'+
+   '<div class="planRow"><label class="small grow">Grubość ścian</label><span class="small">'+(pl.wallAutoCm?("z rzutu: ok. "+pl.wallAutoCm+" cm"):"nie zmierzona")+'</span><input type="number" min="4" max="120" style="width:76px" value="'+(pl.wallCm||"")+'" placeholder="'+planWallCm(pl)+'" aria-label="Grubość ścian w centymetrach, korekta ręczna" onchange="setPlanWallCm(this.value)"><span class="small">cm</span><button type="button" class="ghost" onclick="measureWallCm()">Zmierz z rzutu</button></div>'+
+   (roomRows?'<p class="status">Wysokość osobno dla pomieszczenia (puste = jak piętro):</p>'+roomRows:"")+
+   '<h3>Standardy wymiarów punktów</h3>'+
+   '<div class="planRow"><label class="small grow">Touch przy drzwiach — wysokość</label><select onchange="setStandard(\'touchH\',this.value)"><option value="120"'+(+standards.touchH===120?" selected":"")+'>120 cm</option><option value="130"'+(+standards.touchH===130?" selected":"")+'>130 cm</option></select><label class="small">od drzwi</label><input type="number" min="0" max="200" style="width:70px" value="'+(+standards.touchDoor||30)+'" onchange="setStandard(\'touchDoor\',this.value)"><span class="small">cm</span></div>'+
+   '<div class="planRow"><label class="small grow">Gniazda — wysokość od podłogi</label><input type="number" min="0" max="250" style="width:76px" value="'+(+standards.socketH||30)+'" onchange="setStandard(\'socketH\',this.value)"><span class="small">cm</span></div>'+
+   '<div class="planRow"><label class="small grow">Włączniki (przyciski) — wysokość</label><input type="number" min="0" max="250" style="width:76px" value="'+(+standards.switchH||105)+'" onchange="setStandard(\'switchH\',this.value)"><span class="small">cm</span></div>'+
+   '<div class="planRow"><label class="small grow"><input type="checkbox" '+(standards.lockH?"checked ":"")+'onchange="setStandardLock(this.checked)"> Trzymaj punkty w linii standardowej wysokości</label></div>'+
+   lastHtml+
+   '<h3>Strefy zakazane dla tras kabli</h3>'+
+   '<div class="planRow"><button type="button" class="planMode grow'+(planMode==="zone"?" on":"")+'" onclick="startZoneDraw()">🚫 Rysuj strefę zakazaną na rzucie</button></div>'+
+   (zoneRows||'<p class="status">Brak stref na tym rzucie. Zaznacz np. kominek, klatkę schodową albo szyb — trasy w sekcji 6 będą je omijać.</p>')+
+   '<div class="planRow"><button type="button" class="grow" style="background:#6a1b9a;color:#fff;border:0;padding:10px;border-radius:8px;cursor:pointer" onclick="otworzPodgladRozdzielnicy(\'budynek-3d.html\')">🏠 Otwórz model 3D budynku</button></div>'+
+   '</section>';
 }
 function renderFloorPlan(){
   const el=document.getElementById("floorPlan");if(!el)return;
@@ -7022,6 +7199,9 @@ function renderFloorPlan(){
     });
   });
   const ratio=floorPlan.ratio>0?floorPlan.ratio:1.5;
+  const zonesHtml=planZones(floorPlan).map(function(z){
+    return '<div class="planZone" style="left:'+z.x+'%;top:'+z.y+'%;width:'+z.w+'%;height:'+z.h+'%" title="Strefa zakazana: '+esc(z.label)+'"><span>🚫 '+esc(z.label)+'</span></div>';
+  }).join("");
   let scaleBar="";
   if(planMode==="scale"){
     const step=!planScaleDraft?"Skala 1/3: dotknij początku odcinka (np. początku ściany)."
@@ -7158,9 +7338,9 @@ function renderFloorPlan(){
    (floorPlan.image?'<img class="planbg" id="planBgImg" alt="">'+
       '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
      :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
-   rects+scaleSvg+planRouteSvg(routes)+markers+
+   rects+zonesHtml+scaleSvg+planRouteSvg(routes)+markers+
    planBoardMarkersHtml()+'</div>'+
-   roomEditHtml(tags)+
+   roomEditHtml(tags)+buildingPanelHtml()+
    '<div class="planTools">'+
    // --- Grupa: Rzut ---
    '<section class="planGroup"><h3>Rzut</h3>'+
