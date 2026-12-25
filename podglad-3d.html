@@ -28,7 +28,7 @@ select,input[type=number]{padding:7px;border:1px solid #b9c4ce;border-radius:8px
 <div id="customEnc">Szer. <input id="cW" type="number" value="800" min="200" step="10"> Wys. <input id="cH" type="number" value="760" min="200" step="10"> Głęb. <input id="cD" type="number" value="262" min="80" step="1"> Rzędy <input id="cRows" type="number" value="4" min="1" max="12"> Mod./rząd <input id="cPer" type="number" value="35" min="4" max="60"></div>
 <div id="encInfo"></div></div>
 <div id="projInfo" style="font-size:12px;color:#24501c;font-weight:700;margin-top:6px"></div><div id="info">Wczytuję projekt z tabeli programu…</div>
-<div id="ver">2026-12-25m • 3D z projektu tabeli (jak 2D) + Eaton auto/ręcznie</div><canvas id="c"></canvas>
+<div id="ver">2026-12-25n • 3D z projektu tabeli (jak 2D) + Eaton auto/ręcznie</div><canvas id="c"></canvas>
 <script>
 const HASH="04d991d32ca5d6db1c43745c8f49c58500a5a4dbc6f8181a88cb89497046a000";
 function odblokuj(){document.getElementById('gate').style.display='none';window.dispatchEvent(new Event('odblokowano'));}
@@ -219,7 +219,7 @@ function cable(pts,color,r=2.1,meta=null){
   const a=P[i-1],b=P[i],c=P[i+1];
   const d1=b.clone().sub(a),d2=c.clone().sub(b),l1=d1.length(),l2=d2.length();
   if(l1<0.6||l2<0.6)continue;
-  const fr=Math.min(9,l1/2.2,l2/2.2);
+  const fr=Math.min(5,l1/2.2,l2/2.2); // ciasne rogi kanałów (9 mm robiło pętle)
   const p1=b.clone().addScaledVector(d1.normalize(),-fr);
   const p2=b.clone().addScaledVector(d2.normalize(),fr);
   dense.push(p1);
@@ -227,7 +227,7 @@ function cable(pts,color,r=2.1,meta=null){
    dense.push(p1.clone().multiplyScalar((1-t)*(1-t))
     .addScaledVector(b,2*(1-t)*t).addScaledVector(p2,t*t));}
   dense.push(p2);}
- const curve=new THREE.CatmullRomCurve3(dense,false,'catmullrom',0);
+ const curve=new THREE.CatmullRomCurve3(dense,false,'centripetal'); // centripetal: bez pętli/przegięć na rogach kanałów (uniform robił U-pętle pod listwami)
  const o=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,dense.length*4),r,8),mat(color,.45));
  o.castShadow=true;o.userData.cable=meta;o.userData.baseColor=color;cables.add(o);
  if(meta){ // grubsza niewidzialna otoczka tylko do klikania cienkiego kabla
@@ -727,7 +727,7 @@ function renderDefs3D(defs,wires,layout){
   // frontu CAD; Loxone: otwór w kolorowej listwie zaciskowej (jak rysowana).
   const info={};defs.forEach(d=>{const mm=defMm(d),pos=layout.pos[d[0]]||{row:0,x:0};
    info[d[0]]={d,mm,row:pos.row,left:-(rowW[pos.row]||0)/2+pos.x,y:ROW_Y[pos.row]||0,used:{}};});
-  const FRONT_Z={isw:69,spd:63,rcd4:68,rcd2:68,mcb:68,ict:64,phoenix:38,aitb:58,pmak:84,s4c:46,wago:56,lox:57}; // głębokość wejścia przewodu w zacisk, nie front
+  const FACE_Z={isw:89,spd:83,rcd4:88,rcd2:88,mcb:88,ict:82,phoenix:43,aitb:64,pmak:92,s4c:52,wago:66,lox:71.6}; // PRAWDZIWY front bryly: siatki CAD stoja na z=14, front = 14 + glebokosc STEP (isw 75, spd 69, rcd 74, mcb 74, ict 68, phoenix 29, aitb 50, pmak 78, s4c 38); Loxone: otwory listwy na z=71,6. Wczesniejsze punkty byly 5-20 mm W GLEBI bryly - dlatego kable wychodzily z frontow.
   const devKey=d=>{const o=d[8]||{};
    if(d[5]==='lox')return 'lox';if(o.phoenix)return 'phoenix';
    if(o.zug)return o.zug==='aitb'?'aitb':o.zug==='pmak'?'pmak':o.zug.startsWith('s4c')?'s4c':'wago';
@@ -756,18 +756,18 @@ function renderDefs3D(defs,wires,layout){
      'GND1','GND2','GND3','GND4','GND5','GND6','GND7','AC1','AC2','PE']},
    generic:{top:Array.from({length:8},(_,i)=>'I'+(i+1)),
     bottom:['+24V','GND','BU','WH',...pairNames(1,4)]}};
-  const setTerm=(id,p,side,entry,row,bounds)=>{termPos[id]={p,side,entry,row:row||0,bounds};};
+  const setTerm=(id,p,side,entry,row,bounds)=>{termPos[id]={p,side,entry,row:row||0,bounds,fz:p[2]};};
   defs.forEach(d=>{const inf=info[d[0]],mm=inf.mm,left=inf.left,y=inf.y,opts=d[8]||{},key=devKey(d);
    const holes=opts.zug?(TERMTYPES[opts.zug]||{}).holes
     :opts.phoenix?(opts.phoenix==='NB'?PHOENIX_BIG.holes:PHOENIX.holes):null;
    if(holes){Object.keys(holes).forEach(id=>{
      const fy=holes[id][1];
-     setTerm(d[0]+':'+id,[left+holes[id][0]*mm.w,y+(0.5-fy)*mm.h,FRONT_Z[key]],
+     setTerm(d[0]+':'+id,[left+holes[id][0]*mm.w,y+(0.5-fy)*mm.h,FACE_Z[key]],
       fy<0.5?'top':'bot','front',inf.row,[y-mm.h/2,y+mm.h/2]);});return;}
    if(d[5]==='lox'){const cfg=loxCfg(loxKey(d[1]),d[1]),names=LOX_TERMS[loxKey(d[1])]||LOX_TERMS.generic;
     [['top',cfg.top,names.top],['bot',cfg.bottom,names.bottom]].forEach(([side,segs,nms])=>{
      nms.forEach((nm,i)=>setTerm(d[0]+':'+nm,
-      [left+mm.w/2+stripX(segs,mm.w,i),y+(side==='top'?mm.h/2-7:-mm.h/2+7),FRONT_Z.lox],
+      [left+mm.w/2+stripX(segs,mm.w,i),y+(side==='top'?mm.h/2-7:-mm.h/2+7),FACE_Z.lox],
       side,'edge',inf.row,[y-mm.h/2,y+mm.h/2]));});return;}
    // aparaty Schneider: śruby biegunów przy górnej/dolnej krawędzi frontu CAD
    (d[6]||[]).forEach(g=>{const side=g[0]==='top'?'top':'bot',terms=g[3]||[];
@@ -775,7 +775,7 @@ function renderDefs3D(defs,wires,layout){
      let fx=(i+0.5)/Math.max(1,terms.length);
      if(id==='A1'||id==='A2')fx=0.14;                 // cewka z lewej strony frontu iCT
      if(id==='PE↓')fx=0.86;                          // PE ogranicznika: skrajny zacisk dołu
-     setTerm(d[0]+':'+id,[left+fx*mm.w,y+(side==='top'?mm.h/2-10:-mm.h/2+10),FRONT_Z[key]],
+     setTerm(d[0]+':'+id,[left+fx*mm.w,y+(side==='top'?mm.h/2-7:-mm.h/2+7),FACE_Z[key]],
       side,'edge',inf.row,[y-mm.h/2,y+mm.h/2]);});});
   });
   // zaciski spoza listy (ręczne kable / inne typy): dokładny wolny otwór listwy
@@ -794,11 +794,11 @@ function renderDefs3D(defs,wires,layout){
       ?Array.from({length:total},(_,j)=>j).filter(j=>false):[]);
     let idx=0;while(used.has(idx)&&idx<total-1)idx++;used.add(idx);
     setTerm(ep,[inf.left+mm.w/2+stripX(segs,mm.w,idx),
-     inf.y+(top?mm.h/2-7:-mm.h/2+7),FRONT_Z.lox],side,'edge',inf.row,[inf.y-mm.h/2,inf.y+mm.h/2]);return;}
+     inf.y+(top?mm.h/2-7:-mm.h/2+7),FACE_Z.lox],side,'edge',inf.row,[inf.y-mm.h/2,inf.y+mm.h/2]);return;}
    const poles=Math.max(1,Math.round(mm.w/18));
    const num=parseInt((term.match(/\d+/)||['1'])[0],10);
    const fx=(Math.min(poles,Math.max(1,num))-0.5)/poles;
-   setTerm(ep,[inf.left+fx*mm.w,inf.y+(top?mm.h/2-10:-mm.h/2+10),FRONT_Z[key]||84],
+   setTerm(ep,[inf.left+fx*mm.w,inf.y+(top?mm.h/2-7:-mm.h/2+7),FACE_Z[key]||71.6],
     side,'edge',inf.row,[inf.y-mm.h/2,inf.y+mm.h/2]);
   }));
   // ===== Trasowanie w kanałach: zacisk -> kanał nad/pod rzędem -> równoległy
@@ -808,7 +808,7 @@ function renderDefs3D(defs,wires,layout){
    if(side==='top')return row===0?(ROW_Y[0]||0)+82:((ROW_Y[row-1]||0)+(ROW_Y[row]||0))/2;
    return row>=ROW_COUNT-1?(ROW_Y[ROW_COUNT-1]||0)-82:((ROW_Y[row]||0)+(ROW_Y[row+1]||0))/2;};
   const usableW=(currentEnc?currentEnc.per:35)*17.5;
-  const exitPt=t=>[t.p[0],t.bounds?(t.side==='top'?t.bounds[1]+16:t.bounds[0]-16):t.p[1]+(t.side==='top'?26:-26),t.p[2]];
+  const DUCT_Z=57; // przed frontem kanału (z=52); biegi pionowe tylko w kanałach bocznych
   // tory w kanale: sortowanie wg położenia, stały odstęp — kable równoległe
   const laneOf=new Map();
   {const byDuct=new Map();
@@ -818,35 +818,45 @@ function renderDefs3D(defs,wires,layout){
    byDuct.forEach(list=>{list.sort((x,y)=>{
      const ax=termPos[x.a].p[0],bx=termPos[y.a].p[0];return ax-bx;});
     list.forEach((w,i)=>laneOf.set(w,i));});}
+  // Odcinek zacisk <-> kanał: koniec kabla siedzi W środku otworu na froncie
+  // bryły (fz), wchodzi 8 mm w głąb, wychodzi prostopadle z frontu, biegnie
+  // wzdłuż frontu WŁASNEGO rzędu do wysokości kanału i dopiero w paśmie
+  // kanału cofa się na głębokość torów kanałowych (DUCT_Z).
+  const stubOut=(t,laneDy)=>{
+   const fz=t.fz||71.6,out=fz+(t.entry==='front'?10:5),yD=ductY(t.row,t.side)+laneDy;
+   return {pts:[[t.p[0],t.p[1],fz-8],[t.p[0],t.p[1],fz],[t.p[0],t.p[1],out],
+     [t.p[0],yD,out],[t.p[0],yD,DUCT_Z]],ductPt:[t.p[0],yD,DUCT_Z]};};
+  const stubIn=(t,laneDy)=>{
+   const fz=t.fz||71.6,out=fz+(t.entry==='front'?10:5),yD=ductY(t.row,t.side)+laneDy;
+   return {pts:[[t.p[0],yD,DUCT_Z],[t.p[0],yD,out],[t.p[0],t.p[1],out],
+     [t.p[0],t.p[1],fz],[t.p[0],t.p[1],fz-8]],ductPt:[t.p[0],yD,DUCT_Z]};};
   let drawn=0,exitN=0;
   const exitWires=wires.filter(w=>termPos[w.a]&&!termPos[w.b]&&w.ex!=null);
+  const topDuctY=ductY(0,'top');
   wires.forEach(w=>{
    const a=termPos[w.a];if(!a)return;
-   let b=termPos[w.b];
-   if(!b&&w.ex!=null){ // wyjście na budynek: górą szafy, rozłożone równomiernie
+   const b=termPos[w.b],isExit=!b&&w.ex!=null;
+   if(!b&&!isExit)return;
+   const lane=laneOf.get(w)||0;
+   const laneDy=((lane%11)-5)*2.2;
+   const A=stubOut(a,laneDy);
+   let Bduct,Btail;
+   if(isExit){ // wyjście na budynek: górnym kanałem i prosto w górę szafy
     const n=Math.max(1,exitWires.length),k=exitN++;
     const ex=n>1?-usableW/2+30+(usableW-60)*k/(n-1):a.p[0];
-    b={p:[ex,(ROW_Y[0]||0)+168,58],side:'bot',entry:'edge',row:-1};}
-   if(!b)return;
-   const lane=laneOf.get(w)||0;
-   const laneDy=((lane%11)-5)*2.2,ductZ=34+(Math.floor(lane/11)%5)*2.4;
-   const aDuct=ductY(a.row,a.side)+laneDy;
-   const bDuct=b.row<0?b.p[1]-24:ductY(b.row,b.side)+laneDy;
-   const aExit=exitPt(a),bExit=exitPt(b);
-   const aIn=[a.p[0],a.p[1]+(a.side==='top'?-7:7),a.p[2]],bIn=[b.p[0],b.p[1]+(b.side==='top'?-7:7),b.p[2]];
-   const pts=[aIn,a.p,aExit,[aExit[0],aDuct,a.p[2]],[aExit[0],aDuct,ductZ]];
-   if(Math.abs(aDuct-bDuct)<2){
-    pts.push([bExit[0],aDuct,ductZ]);
-   }else if(Math.abs(a.row-b.row)>=2||b.row<0){
-    // daleko: kanałem bocznym (strona bliższa środkowi trasy, tor wg lane)
-    const sideX=((a.p[0]+b.p[0])/2<0?-1:1)*(usableW/2+30-((lane%5)-2)*5);
-    pts.push([sideX,aDuct,ductZ],[sideX,bDuct,ductZ],[bExit[0],bDuct,ductZ]);
+    const topY=currentEnc?currentEnc.h/2-24:(ROW_Y[0]||0)+190;
+    Bduct=[ex,topDuctY+laneDy,DUCT_Z];Btail=[[ex,topY,DUCT_Z]];
    }else{
-    // sąsiedni rząd / ten sam rząd: pion w przerwie między elementami
-    const midX=(aExit[0]+bExit[0])/2;
-    pts.push([midX,aDuct,ductZ],[midX,bDuct,ductZ],[bExit[0],bDuct,ductZ]);
+    const B=stubIn(b,laneDy);Bduct=B.ductPt;Btail=B.pts.slice(1);
    }
-   pts.push([bExit[0],bDuct,ductZ],[bExit[0],bDuct,b.p[2]],bExit,b.p,bIn);
+   const pts=[...A.pts];
+   if(Math.abs(A.ductPt[1]-Bduct[1])<2){
+    pts.push(Bduct);
+   }else{ // inny kanał: wyłącznie pionowym kanałem bocznym, nigdy przez fronty
+    const sideX=((A.ductPt[0]+Bduct[0])/2<0?-1:1)*(usableW/2+30-((lane%5)-2)*5);
+    pts.push([sideX,A.ductPt[1],DUCT_Z],[sideX,Bduct[1],DUCT_Z],Bduct);
+   }
+   pts.push(...Btail);
    cable(pts,WIRE_COLOR[w.color]||0x37474f,1.0,w);
    drawn++;
   });
