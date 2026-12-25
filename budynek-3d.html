@@ -187,7 +187,7 @@ function build(state,planId){
   const board=(pos,label,color)=>{
     if(!pos)return;
     const m=box(0.7,1.9,0.3,color,X(pos.x),0.95,Z(pos.y));
-    const lab=textSprite(label,'#ffffff');lab.position.set(X(pos.x),2.2,Z(pos.y));scene.add(lab);
+    const lab=textSprite(label,'#1b3a1f');lab.position.set(X(pos.x),2.2,Z(pos.y));scene.add(lab);
     m.userData.info=label+' — rozdzielnica';clickables.push(m);
   };
   board(pl.rg1,'RG1',0x2e7d32); board(pl.rack,'Rack',0x4527a0);
