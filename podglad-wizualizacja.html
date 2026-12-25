@@ -26,7 +26,7 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
 svg#wires{position:absolute;inset:0;width:2450px;height:2050px;z-index:3;pointer-events:none}
 svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 /* moduł jak makro ePlan: różowa przerywana ramka, pasek Loxone, kolorowe listwy zacisków */
-.mod{position:absolute;z-index:4;background:#fff;border:none;cursor:move;user-select:none}
+.mod{position:absolute;z-index:4;background:#fff;border:none;cursor:grab;user-select:none}
 .mod .bar{position:absolute;left:36%;right:1.5%;top:54px;height:26px;border:2px solid #111;background:#fff;display:flex;align-items:center;font-size:13px;overflow:hidden;white-space:nowrap}
 .mod .bar b{padding:0 10px;border-right:2px solid #111;transform:skewX(-18deg)}
 .mod .bar span{margin-left:auto;padding-right:8px}
@@ -41,7 +41,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 .term.top span{bottom:12px}.term.bot span{bottom:12px}
 .term:before{content:'';position:absolute;left:-16px;top:-16px;right:-16px;bottom:-16px;border-radius:50%}
 .term:hover{background:#ffe6ff}.term.sel{background:#69c24a;border-color:#2e7d1e}
-#banner{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:#1c2733;color:#fff;padding:10px 16px;border-radius:10px;display:none;font-size:14px;max-width:min(94vw,720px);text-align:center;line-height:1.35}
+#banner{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:#1c2733;color:#fff;padding:10px 16px;border-radius:10px;display:none;font-size:14px;max-width:min(94vw,720px);text-align:center;line-height:1.35}
 #pop{position:fixed;z-index:70;background:#fff;border:1px solid #b9c4ce;border-radius:12px;box-shadow:0 10px 30px #0004;padding:16px;display:none;width:320px}
 #pop h3{margin:0 0 10px;font-size:15px}#pop label{display:block;font-size:13px;margin:10px 0 4px;color:#5a6a78}
 #pop select,#pop input{width:100%;padding:8px;border:1px solid #b9c4ce;border-radius:8px;font-size:14px}
@@ -90,7 +90,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 .term.prot span{font-weight:700;color:#22262b;font-size:10px;text-shadow:0 1px #fff,0 -1px #fff,1px 0 #fff,-1px 0 #fff}
 .term.prot span{transform:translateX(-50%)}.term.prot.top span{bottom:10px}.term.prot.bot span{bottom:10px}
 .term.prot.sel{background:#37d353;border-color:#fff;box-shadow:0 0 0 2px #1e9e3a}
-.mod.zug,.mod.phoenix{background:#fff;border:none;cursor:move}
+.mod.zug,.mod.phoenix{background:#fff;border:none;cursor:grab}
 .mod.phoenix img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
 .mod.phoenix .ttl{color:#0057a8;font-size:11px;top:-34px;left:50%;transform:translateX(-50%);text-align:center;white-space:normal;width:150px;line-height:1.15}
 .mod.zug img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
@@ -137,7 +137,7 @@ svg#wires path,svg#wires g{pointer-events:all;cursor:pointer}
 </script>
 <div id="manualTerm"><select id="mtType" aria-label="Rodzaj złączki ręcznej"></select><button type="button" id="mtAdd">+ złączka</button><select id="mtList" aria-label="Złączki ręczne" style="display:none"></select><button type="button" id="mtDel" style="display:none">usuń</button></div>
 <div id="tools"><button onclick="zoom(1.25)" aria-label="Powiększ">＋</button><button onclick="zoom(.8)" aria-label="Pomniejsz">－</button><button onclick="fit()">Dopasuj</button></div>
-<div id="ver">WERSJA 2026-12-25g — drzewo zasilania: przyłącze 3F → rozłącznik → blok rozdzielczy 3F (4× Phoenix PTFIX z CAD: L1/L2/L3/N) → osobno SPD i każda różnicówka → Z → (stycznik/moduł) → złączki → budynek; stycznik Schneider iCT z CAD (2 tory 18 mm / 4 tory 36 mm, styki 1-2, 3-4, 5-6, 7-8, cewka A1/A2, L/N przez stycznik); opisy zacisków nad kropkami, nazwy aparatów/złączek dopiero po kliknięciu kabla; złączki ręczne: przycisk „+ złączka” u góry; biały wolny, czerwony zajęty</div>
+<div id="ver">WERSJA 2026-12-25h — moduły zablokowane (nie da się ich przesuwać myszką ani palcem), planszę przesuwa się przeciąganiem w dowolnym miejscu, także po zaznaczeniu kabla;  drzewo zasilania: przyłącze 3F → rozłącznik → blok rozdzielczy 3F (4× Phoenix PTFIX z CAD: L1/L2/L3/N) → osobno SPD i każda różnicówka → Z → (stycznik/moduł) → złączki → budynek; stycznik Schneider iCT z CAD (2 tory 18 mm / 4 tory 36 mm, styki 1-2, 3-4, 5-6, 7-8, cewka A1/A2, L/N przez stycznik); opisy zacisków nad kropkami, nazwy aparatów/złączek dopiero po kliknięciu kabla; złączki ręczne: przycisk „+ złączka” u góry; biały wolny, czerwony zajęty</div>
 <div id="imp" style="display:none"><select id="projSel"></select><span id="impMsg"></span><textarea id="pasteTxt"></textarea><div id="parsed"></div></div>
 <div id="wrap"><div id="board"><svg id="wires"></svg></div></div>
 <div id="banner"></div>
@@ -468,8 +468,9 @@ function zoom(f,cx=wrap.clientWidth/2,cy=wrap.clientHeight/2){const s2=Math.max(
  tx=cx-(cx-tx)*s2/scale;ty=cy-(cy-ty)*s2/scale;scale=s2;apply()}
 function fit(){scale=Math.min(wrap.clientWidth/(BOARD_W+20),wrap.clientHeight/(BOARD_H+30));tx=8;ty=8;apply()}
 wrap.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.12:.89,e.offsetX,e.offsetY)},{passive:false});
-// Gestures: 1 finger = pan anywhere (also over modules), long-press module = drag module,
-// mouse drag on module = drag module, 2 fingers = pinch zoom + pan.
+// Gestures: modules are LOCKED (Piotrek 2026-12-25) — mouse/touch drag anywhere,
+// also over modules and with a cable selected, pans the board. Long-press terminal
+// still starts adding a cable; 2 fingers = pinch zoom + pan.
 const pointers=new Map();let gesture=null;
 function modOf(e){const el=e.target.closest&&e.target.closest('.mod');return el?el._mod:null}
 wrap.addEventListener('pointerdown',e=>{
@@ -478,17 +479,11 @@ wrap.addEventListener('pointerdown',e=>{
  if(pointers.size===2){const[a,b]=[...pointers.values()];
   gesture={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,scale,tx,ty};return}
  const m=modOf(e);
- gesture={type:e.button===2?'right':'pending',id:e.pointerId,sx:e.clientX,sy:e.clientY,t:Date.now(),tx,ty,mod:m,
-  dragModNow:(e.pointerType==='mouse'&&e.button===0&&m)?m:null,
-  mx:m?e.clientX/scale-m.x:0,my:m?e.clientY/scale-(RAILS[m.rail]+m.yOff):0,
-  timer:null};
+ gesture={type:e.button===2?'right':'pending',id:e.pointerId,sx:e.clientX,sy:e.clientY,t:Date.now(),tx,ty,mod:m,timer:null};
  if(e.pointerType!=='mouse'){const lt=nearestTerm(e.clientX,e.clientY);
   if(lt){gesture.timer=setTimeout(()=>{ // długie przytrzymanie zacisku = początek dodawania kabla
     if(gesture&&gesture.type==='pending'){gesture.type='addinit';suppressTermClick=Date.now()+800;
-     if(navigator.vibrate)navigator.vibrate(20);startAdd(lt.id)}},550)}
-  else if(m){gesture.timer=setTimeout(()=>{
-   if(gesture&&gesture.type==='pending'){gesture.type='moddrag';gesture.dragModNow=m;
-    if(navigator.vibrate)navigator.vibrate(15)}},350)}}
+     if(navigator.vibrate)navigator.vibrate(20);startAdd(lt.id)}},550)}}
 });
 wrap.addEventListener('pointermove',e=>{
  if(!pointers.has(e.pointerId))return;
@@ -505,15 +500,11 @@ wrap.addEventListener('pointermove',e=>{
  if(gesture.id!==e.pointerId)return;
  const dx=e.clientX-gesture.sx,dy=e.clientY-gesture.sy;
  if(gesture.type==='pending'){
-  if(gesture.dragModNow)gesture.type='moddrag';
-  else if(Math.hypot(dx,dy)>6){clearTimeout(gesture.timer);gesture.type='pan'}
+  if(Math.hypot(dx,dy)>6){clearTimeout(gesture.timer);gesture.type='pan';
+   suppressTermClick=Date.now()+600} // przeciągnięcie planszy nie klika kabla/zacisku po puszczeniu
   else return}
- if(gesture.type==='pan'){tx=gesture.tx+dx;ty=gesture.ty+dy;apply()}
- else if(gesture.type==='moddrag'&&gesture.dragModNow){const m=gesture.dragModNow;
-  m.x=Math.max(70,Math.min(BOARD_W-40-m.el.offsetWidth,e.clientX/scale-gesture.mx));
-  const y=e.clientY/scale-gesture.my;
-  m.rail=RAILS.reduce((bb,r,i)=>Math.abs(r+m.yOff-y)<Math.abs(RAILS[bb]+m.yOff-y)?i:bb,0);
-  m.el.style.left=m.x+'px';m.el.style.top=(RAILS[m.rail]+m.yOff)+'px';draw()}
+ if(gesture.type==='pan'){tx=gesture.tx+dx;ty=gesture.ty+dy;apply();
+  suppressTermClick=Date.now()+600}
 });
 function nearestTerm(clientX,clientY){const r=wrap.getBoundingClientRect();
  const bx=(clientX-r.left-tx)/scale,by=(clientY-r.top-ty)/scale;
