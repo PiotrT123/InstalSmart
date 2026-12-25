@@ -224,6 +224,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 .planRouteBar .routeInfo{font-weight:700;color:#24501c}
 @media(max-width:640px){table{font-size:12px}th,td{padding:4px}.modalOverlay{padding:0}.modal{max-width:none;width:100%;height:100dvh;max-height:100dvh;border-radius:0}.fgrid{grid-template-columns:1fr}}
 .planZone{position:absolute;border:2px dashed #c62828;background:rgba(198,40,40,.13);z-index:3;pointer-events:none}.planZone span{position:absolute;left:4px;top:3px;font-size:12px;font-weight:700;color:#b71c1c;background:rgba(255,255,255,.75);padding:1px 5px;border-radius:6px}
+.planOpening{position:absolute;z-index:4;pointer-events:none;border-radius:3px}.planOpening.drzwi{background:#b08968;border:2px solid #6d4c41}.planOpening.okno{background:#81d4fa;border:2px solid #0277bd}
 </style><script src="https://accounts.google.com/gsi/client" async defer></script></head><body>
 <div id="bramka" style="position:fixed;inset:0;background:#eef6ee;z-index:99999;display:flex;align-items:center;justify-content:center;font-family:system-ui,Arial,sans-serif;padding:16px;box-sizing:border-box">
  <div style="background:#fff;border-radius:16px;padding:28px;max-width:380px;width:100%;box-shadow:0 4px 24px #0003;text-align:center">
@@ -254,7 +255,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><button id="btnPodglad3D" onclick="otworzPodgladRozdzielnicy('podglad-3d.html')" style="display:block;width:100%;background:#1565c0;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd 3D rozdzielnicy</button><button id="btnBudynek3D" onclick="otworzPodgladRozdzielnicy('budynek-3d.html')" style="display:block;width:100%;background:#6a1b9a;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">🏠 Model 3D budynku</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przyciski podglądu: wersja 2026-12-25j + v76: dane budynku do 3D, standardy wymiarów, strefy zakazane i model 3D budynku (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
+<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><button id="btnPodglad3D" onclick="otworzPodgladRozdzielnicy('podglad-3d.html')" style="display:block;width:100%;background:#1565c0;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd 3D rozdzielnicy</button><button id="btnBudynek3D" onclick="otworzPodgladRozdzielnicy('budynek-3d.html')" style="display:block;width:100%;background:#6a1b9a;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">🏠 Model 3D budynku</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przyciski podglądu: wersja 2026-12-25j + v78: dane budynku do 3D, standardy, strefy zakazane, model 3D budynku, oprawy Loxone przy obwodzie oraz drzwi i okna jako otwory w ścianach (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
 <script>
 function otworzPodgladRozdzielnicy(strona){
  try{
@@ -4482,7 +4483,9 @@ function renderModal(){
       ?"Moc grupy <b>"+fmtA(totalPower(it))+" W</b> przekracza limit <b>"+ledDimmerLimit(it)+" W</b> "+(m.ch===4?"całego dimmera":"kanału dimmera")+" — <b>wzmacniacz PWM dolicza się sam</b> (zasilanie wzmacniacza z PS&B, wyjście 6, do zmiany w dolnej tabeli)."
       :"Moc grupy <b>"+fmtA(totalPower(it))+" W</b> mieści się w limicie <b>"+ledDimmerLimit(it)+" W</b> "+(m.ch===4?"całego dimmera":"kanału dimmera")+". Po przekroczeniu limitu wzmacniacz PWM doliczy się sam."}</div>`:""}`;
   }else if(t.kind==="lamp"){
-    params+=`<label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","48V","24V","12V","DALI"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>
+    params+=`<label>Oprawa Loxone — model 3D budynku <select onchange="setDraft('fixture',this.value)"><option value="" ${!it.fixture?"selected":""}>— zwykły wypust (bez oprawy)</option>${OLOX_CATALOG.map(x=>`<option value="${x.id}" ${it.fixture===x.id?"selected":""}>${esc(x.label)}</option>`).join("")}</select></label>
+    <div class="small">Wybrana oprawa pojawi się w <b>modelu 3D budynku</b> w miejscu każdego wypustu tego obwodu (sufit albo ściana, zależnie od oprawy). Bez wyboru w modelu widać tylko wypust.</div>
+    <label>Napięcie <select onchange="setDraft('volt',this.value)">${["230V","48V","24V","12V","DALI"].map(v=>`<option ${it.volt===v?"selected":""}>${v}</option>`).join("")}</select></label>
     <label>Ściemniane <select onchange="setDraft('dim',this.value)"><option value="tak" ${it.dim==="tak"?"selected":""}>tak</option><option value="nie" ${it.dim==="nie"?"selected":""}>nie</option></select></label>`;
     if(it.volt==="24V"||it.volt==="12V"){
       params+=`<label>Rodzaj LED <select onchange="setDraft('ledType',this.value)">${["jednobarwna","WW","RGB","RGBW"].map(v=>`<option ${it.ledType===v?"selected":""}>${v}</option>`).join("")}</select></label>
@@ -5444,6 +5447,24 @@ function planWallCm(pl){if(!pl)return 24;
   if(+pl.wallAutoCm>0)return +pl.wallAutoCm;
   return 24;}
 function planZones(pl){return (pl&&Array.isArray(pl.zones))?pl.zones:[];}
+function planOpenings(pl){return (pl&&Array.isArray(pl.openings))?pl.openings:[];}
+function addOpening(kind){
+  const idxs=rooms.map(function(r,i){return r.planId===activePlanId?i:-1;}).filter(function(i){return i>=0;});
+  if(!idxs.length){planMsg="Najpierw narysuj pomieszczenie na tym rzucie.";renderAll();return;}
+  const ri=(planRoomSel>=0&&rooms[planRoomSel]&&rooms[planRoomSel].planId===activePlanId)?planRoomSel:idxs[0];
+  if(!Array.isArray(floorPlan.openings))floorPlan.openings=[];
+  floorPlan.openings.push(kind==="okno"?{room:ri,wall:"bottom",at:50,wCm:120,hCm:150,sillCm:90,kind:"okno"}:{room:ri,wall:"bottom",at:50,wCm:90,hCm:210,sillCm:0,kind:"drzwi"});
+  planMsg="Dodano "+(kind==="okno"?"okno":"drzwi")+" — ustaw pomieszczenie, ścianę, pozycję i wymiary w panelu „Dane budynku do 3D”.";
+  renderAll();
+}
+function delOpening(k){if(floorPlan.openings)floorPlan.openings.splice(k,1);renderAll();}
+function setOpening(k,field,value){
+  const o=floorPlan&&floorPlan.openings&&floorPlan.openings[k];if(!o)return;
+  if(field==="room")o.room=+value||0;
+  else if(field==="wall"||field==="kind")o[field]=value;
+  else o[field]=Math.max(0,+value||0);
+  renderAll();
+}
 function setFloorHeightCm(v){const cm=parseFloat(String(v||"").replace(",","."));
   if(cm>100&&cm<600)building3d.floorHeights[floorPlan.floor]=Math.round(cm);renderAll();}
 function setPlan3dField(k,v){floorPlan[k]=v;renderAll();}
@@ -5455,6 +5476,12 @@ function setRoomHeightCm(i,v){const r=rooms[i];if(!r)return;
 function setStandard(k,v){const cm=parseFloat(String(v||"").replace(",","."));
   if(cm>0&&cm<400)standards[k]=Math.round(cm);renderAll();}
 function setStandardLock(on){standards.lockH=!!on;renderAll();}
+function setLastItemFixture(v){
+  if(!lastPlanItem||!rooms[lastPlanItem.i]||!rooms[lastPlanItem.i].items[lastPlanItem.j])return;
+  rooms[lastPlanItem.i].items[lastPlanItem.j].fixture=v||"";
+  planMsg=v?("Oprawa obwodu ustawiona: "+((OLOX_CATALOG.find(function(x){return x.id===v;})||{}).label||v)+"."):"Oprawa obwodu: zwykły wypust.";
+  renderAll();
+}
 function setLastItemHeight(v){if(!lastPlanItem)return;
   const it=rooms[lastPlanItem.i]&&rooms[lastPlanItem.i].items[lastPlanItem.j];if(!it)return;
   const cm=parseFloat(String(v||"").replace(",","."));
@@ -5706,7 +5733,8 @@ function sanitizePlan(pl,fallbackFloor){
     cableRun:["sufit","podloga","sciany"].indexOf(pl&&pl.cableRun)>=0?pl.cableRun:"sufit",
     wallCm:(pl&&+pl.wallCm>0)?+pl.wallCm:0,
     wallAutoCm:(pl&&+pl.wallAutoCm>0)?+pl.wallAutoCm:0,
-    zones:(pl&&Array.isArray(pl.zones))?pl.zones.filter(function(z){return z&&isFinite(+z.x)&&isFinite(+z.y)&&+z.w>0&&+z.h>0;}).map(function(z){return {x:+z.x,y:+z.y,w:+z.w,h:+z.h,label:String(z.label||"Strefa zakazana")};}):[]};
+    zones:(pl&&Array.isArray(pl.zones))?pl.zones.filter(function(z){return z&&isFinite(+z.x)&&isFinite(+z.y)&&+z.w>0&&+z.h>0;}).map(function(z){return {x:+z.x,y:+z.y,w:+z.w,h:+z.h,label:String(z.label||"Strefa zakazana")};}):[],
+    openings:(pl&&Array.isArray(pl.openings))?pl.openings.filter(function(o){return o&&isFinite(+o.at);}).map(function(o){return {room:Math.max(0,+o.room||0),wall:["top","bottom","left","right"].indexOf(o.wall)>=0?o.wall:"bottom",at:Math.max(2,Math.min(98,+o.at||50)),wCm:Math.max(30,Math.min(600,+o.wCm||90)),hCm:Math.max(30,Math.min(400,+o.hCm||210)),sillCm:Math.max(0,Math.min(250,+o.sillCm||0)),kind:o.kind==="okno"?"okno":"drzwi"};}).slice(0,60):[]};
 }
 function normalizePlans(st){
   if(st&&Array.isArray(st.floorPlans)&&st.floorPlans.length){
@@ -7066,6 +7094,17 @@ function buildingPanelHtml(){
     return '<div class="planRow"><span class="small grow">'+esc(r.name)+' '+roomNumber(i)+'</span>'+
       '<input type="number" min="150" max="500" style="width:84px" value="'+(r.heightCm||"")+'" placeholder="'+fh+'" aria-label="Wysokość pomieszczenia w centymetrach" onchange="setRoomHeightCm('+i+',this.value)"><span class="small">cm</span></div>';
   }).join("");
+  const openingRows=planOpenings(pl).map(function(o,k){
+    const rName=rooms[o.room]?esc(rooms[o.room].name+" "+roomNumber(o.room)):"(brak pomieszczenia)";
+    const roomOpts=rooms.map(function(r,i){return r.planId===activePlanId?'<option value="'+i+'"'+(o.room===i?" selected":"")+'>'+esc(r.name+" "+roomNumber(i))+'</option>':"";}).join("");
+    return '<div class="planRow"><span class="small grow">'+(o.kind==="okno"?"🪟 Okno":"🚪 Drzwi")+' — '+rName+'</span><button type="button" class="ghost" onclick="delOpening('+k+')">Usuń</button></div>'+
+    '<div class="planRow"><select onchange="setOpening('+k+',\'room\',this.value)" aria-label="Pomieszczenie otworu">'+roomOpts+'</select>'+
+    '<select onchange="setOpening('+k+',\'wall\',this.value)" aria-label="Ściana">'+[["top","ściana górna"],["bottom","ściana dolna"],["left","ściana lewa"],["right","ściana prawa"]].map(function(w){return '<option value="'+w[0]+'"'+(o.wall===w[0]?" selected":"")+'>'+w[1]+'</option>';}).join("")+'</select>'+
+    '<label class="small">pozycja <input type="number" min="2" max="98" style="width:60px" value="'+o.at+'" onchange="setOpening('+k+',\'at\',this.value)">%</label></div>'+
+    '<div class="planRow"><label class="small">szer. <input type="number" min="30" max="600" style="width:66px" value="'+o.wCm+'" onchange="setOpening('+k+',\'wCm\',this.value)"> cm</label>'+
+    '<label class="small">wys. <input type="number" min="30" max="400" style="width:66px" value="'+o.hCm+'" onchange="setOpening('+k+',\'hCm\',this.value)"> cm</label>'+
+    (o.kind==="okno"?'<label class="small">parapet <input type="number" min="0" max="250" style="width:66px" value="'+o.sillCm+'" onchange="setOpening('+k+',\'sillCm\',this.value)"> cm</label>':"")+'</div>';
+  }).join("");
   const zoneRows=zones.map(function(z,k){
     return '<div class="planRow"><span class="small grow">🚫 '+esc(z.label)+'</span><button type="button" class="ghost" onclick="delZone('+k+')">Usuń</button></div>';
   }).join("");
@@ -7074,7 +7113,11 @@ function buildingPanelHtml(){
     const lit=rooms[lastPlanItem.i].items[lastPlanItem.j];
     const ltag=computeTags().get(lastPlanItem.i+":"+lastPlanItem.j);
     const lh=itemHeightCm(lit);
-    if(lh!=null)lastHtml='<div class="planRow"><span class="small grow">Ostatni punkt '+esc(ltag)+': '+lh+' cm'+(lit.hFree?' (wyjątek)':' (standard)')+'</span>'+
+    if(TYPES[lit.type]&&TYPES[lit.type].kind==="lamp"&&lit.type!=="olox"){
+      lastHtml+='<div class="planRow"><label class="small grow">Oprawa 3D obwodu '+esc(ltag)+'</label><select onchange="setLastItemFixture(this.value)"><option value=""'+(!lit.fixture?" selected":"")+'>— wypust (bez oprawy)</option>'+
+        OLOX_CATALOG.map(function(x){return '<option value="'+x.id+'"'+(lit.fixture===x.id?" selected":"")+'>'+esc(x.label)+'</option>';}).join("")+'</select></div>';
+    }
+    if(lh!=null)lastHtml+='<div class="planRow"><span class="small grow">Ostatni punkt '+esc(ltag)+': '+lh+' cm'+(lit.hFree?' (wyjątek)':' (standard)')+'</span>'+
       '<input type="number" min="10" max="350" style="width:76px" value="'+(lit.hFree?lit.hCm:"")+'" placeholder="'+lh+'" aria-label="Wyjątek wysokości w centymetrach" id="lastItemHInput">'+
       '<button type="button" class="ghost" onclick="setLastItemHeight(document.getElementById(\'lastItemHInput\').value)">Wyjątek</button>'+
       (lit.hFree?'<button type="button" class="ghost" onclick="clearLastItemHeight()">Standard</button>':"")+'</div>';
@@ -7096,6 +7139,9 @@ function buildingPanelHtml(){
    '<h3>Strefy zakazane dla tras kabli</h3>'+
    '<div class="planRow"><button type="button" class="planMode grow'+(planMode==="zone"?" on":"")+'" onclick="startZoneDraw()">🚫 Rysuj strefę zakazaną na rzucie</button></div>'+
    (zoneRows||'<p class="status">Brak stref na tym rzucie. Zaznacz np. kominek, klatkę schodową albo szyb — trasy w sekcji 6 będą je omijać.</p>')+
+   '<h3>Drzwi i okna (otwory w ścianach)</h3>'+
+   '<div class="planRow"><button type="button" class="ghost grow" onclick="addOpening(\'drzwi\')">+ Dodaj drzwi</button><button type="button" class="ghost grow" onclick="addOpening(\'okno\')">+ Dodaj okno</button></div>'+
+   (openingRows||'<p class="status">Brak otworów na tym rzucie. Dodaj drzwi i okna — w modelu 3D budynku będą otworami ze skrzydłami drzwi i ramami z szybami.</p>')+
    '<div class="planRow"><button type="button" class="grow" style="background:#6a1b9a;color:#fff;border:0;padding:10px;border-radius:8px;cursor:pointer" onclick="otworzPodgladRozdzielnicy(\'budynek-3d.html\')">🏠 Otwórz model 3D budynku</button></div>'+
    '</section>';
 }
@@ -7199,6 +7245,21 @@ function renderFloorPlan(){
     });
   });
   const ratio=floorPlan.ratio>0?floorPlan.ratio:1.5;
+  const openingsHtml=(function(){
+    const rs=planRealSize(floorPlan);const wM=rs?rs.w:12;const hM=rs?rs.h:(12/((floorPlan.ratio>0)?floorPlan.ratio:1.5));
+    return planOpenings(floorPlan).map(function(o){
+      const r=rooms[o.room];if(!r||!r.planRect||r.planId!==activePlanId)return "";
+      const rc=r.planRect;let st="";
+      if(o.wall==="top"||o.wall==="bottom"){
+        const wPct=o.wCm/(wM*100)*100;const cx=rc.x+o.at/100*rc.w;
+        st='left:'+(cx-wPct/2)+'%;width:'+wPct+'%;top:'+((o.wall==="top"?rc.y:rc.y+rc.h)-0.9)+'%;height:1.8%';
+      }else{
+        const hPct=o.wCm/(hM*100)*100;const cy=rc.y+o.at/100*rc.h;
+        st='top:'+(cy-hPct/2)+'%;height:'+hPct+'%;left:'+((o.wall==="left"?rc.x:rc.x+rc.w)-0.9)+'%;width:1.8%';
+      }
+      return '<div class="planOpening '+(o.kind==="okno"?"okno":"drzwi")+'" style="'+st+'" title="'+(o.kind==="okno"?"Okno ":"Drzwi ")+o.wCm+'×'+o.hCm+' cm"></div>';
+    }).join("");
+  })();
   const zonesHtml=planZones(floorPlan).map(function(z){
     return '<div class="planZone" style="left:'+z.x+'%;top:'+z.y+'%;width:'+z.w+'%;height:'+z.h+'%" title="Strefa zakazana: '+esc(z.label)+'"><span>🚫 '+esc(z.label)+'</span></div>';
   }).join("");
@@ -7338,7 +7399,7 @@ function renderFloorPlan(){
    (floorPlan.image?'<img class="planbg" id="planBgImg" alt="">'+
       '<div class="planbgstatus" id="planBgStatus">Wczytuję rzut…</div>'
      :'<div class="plangrid"></div><div class="planempty">Wgraj rzut domu (PNG, JPG albo PDF)<br>albo kliknij „Przykładowy rzut”.<br>Pomieszczenia rysujesz prostokątami także na pustej siatce.</div>')+
-   rects+zonesHtml+scaleSvg+planRouteSvg(routes)+markers+
+   rects+zonesHtml+openingsHtml+scaleSvg+planRouteSvg(routes)+markers+
    planBoardMarkersHtml()+'</div>'+
    roomEditHtml(tags)+buildingPanelHtml()+
    '<div class="planTools">'+

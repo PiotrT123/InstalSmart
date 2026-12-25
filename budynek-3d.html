@@ -102,6 +102,104 @@ function box(w,h,d,color,x,y,z,op){
     new THREE.MeshLambertMaterial({color:color,transparent:op!=null,opacity:op==null?1:op}));
   m.position.set(x,y,z);scene.add(m);return m;
 }
+
+// Oprawy Loxone (katalog programu, OLOX_CATALOG) — kształty budowane z wymiarów katalogowych;
+// producent nie udostępnił w pobranym zestawie STEP żadnej oprawy (brak siatek CAD opraw).
+const FIXTURES={
+ 'spot-pure-rgbw':{label:'Spot Pure RGBW Tree',kind:'spot',r:0.048},
+ 'ceiling-spot-pure-rgbw':{label:'Ceiling Spot Pure RGBW Tree (natynkowy)',kind:'ceiling-spot',r:0.05},
+ 'down-light-4-pure':{label:'Down Light 4 Pure RGBW Tree',kind:'downlight',r:0.057},
+ 'down-light-6-pure':{label:'Down Light 6 Pure RGBW Tree',kind:'downlight',r:0.082},
+ 'ceiling-light-pure-12':{label:'Ceiling Light Pure 12 RGBW Tree',kind:'ceiling-light',r:0.15},
+ 'ceiling-light-pure-17':{label:'Ceiling Light Pure 17 RGBW Tree',kind:'ceiling-light',r:0.21},
+ 'pendulum-pure-rgbw':{label:'Pendulum Pure RGBW Tree',kind:'pendulum',r:0.09},
+ 'wall-light-rgbw':{label:'Wall Light RGBW Tree (ścienna, IP54)',kind:'wall',r:0.11},
+ 'led-spot-rgbw-gen2':{label:'LED Spot RGBW Tree Gen.2',kind:'spot',r:0.045},
+ 'ceiling-spot-rgbw':{label:'LED Ceiling Spot RGBW Tree Gen.1 (natynkowy)',kind:'ceiling-spot',r:0.05},
+ 'ceiling-light-rgbw':{label:'LED Ceiling Light RGBW Tree (z czujnikiem)',kind:'ceiling-light',r:0.17},
+ 'pendulum-slim-rgbw':{label:'LED Pendulum Slim RGBW Tree Gen.1',kind:'pendulum',r:0.05},
+ 'spot-ww':{label:'Spot WW PWM (24V)',kind:'spot',r:0.045},
+ 'ceiling-spot-ww-pwm':{label:'LED Ceiling Spot WW PWM (natynkowy)',kind:'ceiling-spot',r:0.05},
+ 'spot-rgbw-pwm':{label:'LED Spot RGBW PWM',kind:'spot',r:0.045}
+};
+function fixtureOf3d(it){
+  if(it.type==='olox')return FIXTURES[it.oloxModel]||FIXTURES['led-spot-rgbw-gen2'];
+  return it.fixture?FIXTURES[it.fixture]:null;
+}
+function addFixture(fx,px,pz,hM,rc,x0,x1,z0,z1,t,pos){
+  const g=new THREE.Group();
+  const body=new THREE.MeshLambertMaterial({color:0xf2f2f2});
+  const dark=new THREE.MeshLambertMaterial({color:0x37474f});
+  const lens=new THREE.MeshBasicMaterial({color:0xffd27a});
+  const cyl=(rt,rb,h,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),mat);m.position.set(x,y,z);g.add(m);return m;};
+  if(fx.kind==='wall'){
+    const dTop=Math.abs(pos.y-rc.y),dBot=Math.abs(pos.y-(rc.y+rc.h)),
+          dL=Math.abs(pos.x-rc.x),dR=Math.abs(pos.x-(rc.x+rc.w));
+    const m=Math.min(dTop,dBot,dL,dR);
+    let bx=px,bz=pz,bw=0.26,bd=0.08;
+    if(m===dTop)bz=z0+t+0.05; else if(m===dBot)bz=z1-t-0.05;
+    else if(m===dL){bx=x0+t+0.05;bw=0.08;bd=0.26;} else {bx=x1-t-0.05;bw=0.08;bd=0.26;}
+    const msh=new THREE.Mesh(new THREE.BoxGeometry(bw,0.11,bd),body);msh.position.set(bx,2.0,bz);g.add(msh);
+    const ln=new THREE.Mesh(new THREE.BoxGeometry(bw===0.08?0.02:bw*0.8,0.05,bd===0.08?0.02:bd*0.8),lens);
+    ln.position.set(bx,1.94,bz);g.add(ln);
+  }else if(fx.kind==='pendulum'){
+    cyl(0.006,0.006,0.8,dark,px,hM-0.4,pz);
+    cyl(0.028,fx.r,0.13,dark,px,hM-0.86,pz);
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.028,16,12),lens);bulb.position.set(px,hM-0.93,pz);g.add(bulb);
+  }else if(fx.kind==='ceiling-light'){
+    cyl(fx.r,fx.r,0.045,body,px,hM-0.023,pz);
+    cyl(fx.r*0.92,fx.r*0.92,0.012,lens,px,hM-0.05,pz);
+  }else if(fx.kind==='ceiling-spot'){
+    cyl(fx.r,fx.r*0.92,0.07,body,px,hM-0.035,pz);
+    cyl(fx.r*0.7,fx.r*0.7,0.012,lens,px,hM-0.072,pz);
+  }else{ // spot / downlight — wpuszczane w sufit
+    cyl(fx.r,fx.r,0.02,dark,px,hM-0.01,pz);
+    cyl(fx.r*0.72,fx.r*0.72,0.014,lens,px,hM-0.016,pz);
+  }
+  scene.add(g);return g;
+}
+
+function buildWall(sx,sz,ex,ez,ops,hM,t,wm,roomName){
+  const len=Math.hypot(ex-sx,ez-sz); if(len<0.05)return;
+  const ux=(ex-sx)/len, uz=(ez-sz)/len, rot=-Math.atan2(uz,ux);
+  const at=(d,y,w,h,dep,mat)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,dep),mat);
+    m.position.set(sx+ux*d,y,sz+uz*d);m.rotation.y=rot;scene.add(m);return m;};
+  const seg=(a,b,y0,y1)=>{ if(b-a<0.02||y1-y0<0.02)return; at((a+b)/2,(y0+y1)/2,b-a,y1-y0,t,wm); };
+  const sorted=ops.slice().sort((p,q)=>p.c-q.c);
+  let cur=0;
+  sorted.forEach(o=>{
+    const a=Math.max(0,o.c-o.w/2), b=Math.min(len,o.c+o.w/2);
+    if(a>cur)seg(cur,a,0,hM);
+    if(o.sill>0.01)seg(a,b,0,o.sill);
+    if(o.top<hM)seg(a,b,o.top,hM);
+    if(o.kind==='drzwi'){
+      const g=new THREE.Group();
+      g.position.set(sx+ux*a,0,sz+uz*a); g.rotation.y=rot-0.55;
+      const leaf=new THREE.Mesh(new THREE.BoxGeometry(o.w,o.top,0.045),
+        new THREE.MeshLambertMaterial({color:0xb08968}));
+      leaf.position.set(o.w/2,o.top/2,0); g.add(leaf);
+      const handle=new THREE.Mesh(new THREE.SphereGeometry(0.03,10,8),
+        new THREE.MeshLambertMaterial({color:0x616161}));
+      handle.position.set(o.w-0.09,1.05,0.05); g.add(handle);
+      scene.add(g);
+      [leaf,handle].forEach(m=>{m.userData.info='Drzwi '+Math.round(o.w*100)+'×'+Math.round(o.top*100)+' cm · '+roomName;clickables.push(m);});
+    }else{
+      const fm=new THREE.MeshLambertMaterial({color:0xeceff1});
+      const gm=new THREE.MeshLambertMaterial({color:0x9fd4e8,transparent:true,opacity:0.4});
+      const mid=(a+b)/2, hh=o.top-o.sill;
+      at(mid,o.top-0.025,b-a,0.05,t*0.92,fm);
+      at(mid,o.sill+0.025,b-a,0.05,t*0.92,fm);
+      at(a+0.025,o.sill+hh/2,0.05,hh,t*0.92,fm);
+      at(b-0.025,o.sill+hh/2,0.05,hh,t*0.92,fm);
+      at(mid,o.sill+hh/2,0.03,hh,t*0.92,fm);
+      const glass=at(mid,o.sill+hh/2,b-a-0.04,hh-0.04,0.015,gm);
+      glass.userData.info='Okno '+Math.round(o.w*100)+'×'+Math.round(hh*100)+' cm, parapet '+Math.round(o.sill*100)+' cm · '+roomName;
+      clickables.push(glass);
+    }
+    cur=Math.max(cur,b);
+  });
+  if(cur<len)seg(cur,len,0,hM);
+}
 function build(state,planId){
   curState=state;
   const plans=(state.floorPlans&&state.floorPlans.length)?state.floorPlans:[state.floorPlan||{id:'p1',floor:'1',ratio:1.5}];
@@ -149,10 +247,20 @@ function build(state,planId){
     const col=ROOMCOL[ri%ROOMCOL.length];
     box(x1-x0,0.04,z1-z0,col,(x0+x1)/2,0.02,(z0+z1)/2,0.55);
     const wm=new THREE.MeshLambertMaterial({color:0xf5f5f0});
-    const mkWall=(w,d,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hM,d),wm);
-      m.position.set(x,hM/2,z);scene.add(m);};
-    mkWall(x1-x0,t,(x0+x1)/2,z0+t/2); mkWall(x1-x0,t,(x0+x1)/2,z1-t/2);
-    mkWall(t,z1-z0,x0+t/2,(z0+z1)/2); mkWall(t,z1-z0,x1-t/2,(z0+z1)/2);
+    const gi=(state.rooms||[]).indexOf(r);
+    const allOps=Array.isArray(pl.openings)?pl.openings:[];
+    const opsFor=wall=>{
+      const horiz=(wall==='top'||wall==='bottom');
+      const wallLen=horiz?(x1-x0):(z1-z0);
+      return allOps.filter(o=>+o.room===gi&&o.wall===wall).map(o=>({
+        c:(+o.at||50)/100*wallLen, w:Math.max(0.3,(+o.wCm||90)/100),
+        top:Math.max(0.3,(+o.hCm||210)/100),
+        sill:o.kind==='okno'?Math.max(0,(+o.sillCm||0)/100):0, kind:o.kind}));
+    };
+    buildWall(x0,z0+t/2,x1,z0+t/2,opsFor('top'),hM,t,wm,r.name);
+    buildWall(x0,z1-t/2,x1,z1-t/2,opsFor('bottom'),hM,t,wm,r.name);
+    buildWall(x0+t/2,z0,x0+t/2,z1,opsFor('left'),hM,t,wm,r.name);
+    buildWall(x1-t/2,z0,x1-t/2,z1,opsFor('right'),hM,t,wm,r.name);
     const lab=textSprite(r.name+' '+(pl.floor)+'.'+(ri+1));
     lab.position.set((x0+x1)/2,Math.min(hM-0.35,hM*0.8),(z0+z1)/2);scene.add(lab);
     const o=document.createElement('option');o.value=ri;o.textContent='Wejdź: '+r.name;
@@ -165,6 +273,12 @@ function build(state,planId){
       const tag=(PREFIX[it.type]||it.type)+' '+(pl.floor)+'.'+(ri+1)+'.'+counters[it.type];
       pts.forEach(pos=>{
         const px=X(pos.x),pz=Z(pos.y);
+        const fx=(it.type==='lampa'||it.type==='led'||it.type==='olox')?fixtureOf3d(it):null;
+        if(fx){
+          const g=addFixture(fx,px,pz,hM,rc,x0,x1,z0,z1,t,pos);
+          g.traverse(o=>{if(o.isMesh){o.userData.info=tag+' — '+fx.label+' · '+r.name;clickables.push(o);}});
+          return;
+        }
         const ceil=(it.type==='lampa'||it.type==='led'||it.type==='olox'||it.type==='obecnosc');
         let h=stdH(state,it);
         let y=ceil?hM-0.06:(h!=null?h/100:1.4);
