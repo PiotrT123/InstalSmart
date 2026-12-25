@@ -253,7 +253,7 @@ button.planZoomBtn{padding:11px 16px;font-size:16px;font-weight:700}
 })();
 </script>
 
-<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przycisk podglądu: wersja 2026-12-23 08:02 (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
+<header><button id="btnPodgladRozdzielnicy" onclick="otworzPodgladRozdzielnicy()" style="display:block;width:100%;background:#2e7d32;color:#fff;border:0;padding:16px;border-radius:12px;font-size:20px;font-weight:700;cursor:pointer;margin:0 0 12px">Podgląd rozdzielnicy</button><div style="font-size:13px;color:#24501c;margin:0 0 8px">Przycisk podglądu: wersja 2026-12-25 złączki interaktywne (jeśli nie widzisz tej daty, odśwież stronę programu)</div><h1>Program do rozdzielnicy – v75</h1>
 <script>
 function otworzPodgladRozdzielnicy(){
  try{
@@ -3017,7 +3017,7 @@ function removeRpLink(id,k){
 function rpLinkRowsHtml(){
   // Wiersze komunikacji RP<->RG1 do tabeli okablowania.
   if(!auxBoards.length)return "";
-  let h='<tr class="grouprow"><td colspan="14">Komunikacja rozdzielnic pomocniczych z RG1</td></tr>';
+  let h='<tr class="grouprow"><td colspan="15">Komunikacja rozdzielnic pomocniczych z RG1</td></tr>';
   auxBoards.forEach(function(b){
     (b.links||[]).forEach(function(l,k){
       const len=boardLenM(b.id,"RG1");
@@ -3647,6 +3647,9 @@ function clearSelection(){selected.clear();renderAll();}
 // grupy (to samo R..Z.. / ta sama grupa automatyczna) — jedna wartość wszędzie:
 // we wszystkich wierszach tabeli, wizualizacji i podsumowaniu. Żeby wydzielić
 // jedno urządzenie na osobne zabezpieczenie, najpierw zmień mu numer Z.
+const ZUG_TYPES=[["","auto (wg obwodu)"],["brak","brak złączki"],["aitb","Weidmüller AITB 2.5 (2+Earth)"],["pmak","Weidmüller PMAK 4 (3+Earth)"],["s4c-gn","Weidmüller S4C zielona (Tree)"],["s4c-or","Weidmüller S4C pomarańczowa (24V)"],["s4c-wt","Weidmüller S4C biała (GND)"],["wago2203","WAGO 2203-6641 NT/L/PE"],["wago2203ll","WAGO 2203-6642 L/L"],["wago2002","WAGO 2002-2201 dwupiętrowa"],["wago2000","WAGO 2000-2201 dwupiętrowa 1mm²"]];
+function zugLabel(v){const x=ZUG_TYPES.find(z=>z[0]===(v||""));return x?x[1]:(v||"auto")}
+function setZug(i,j,v){itemAt(i,j).zug=v;renderAll();}
 function setProt(i,j,v){
   if(isLedLv(itemAt(i,j))||psbProt(itemAt(i,j)))return;
   if(v&&v!=="__custom"&&phaseConflict(v,rcdOf(itemAt(i,j)))){bulkMsg="Zabezpieczenie "+v+" nie może wisieć na różnicówce jednofazowej "+rcdOf(itemAt(i,j))+" — wybierz różnicówkę trójfazową (4P).";renderAll();return;}
@@ -3996,13 +3999,13 @@ function calc(){
       <label>Wyjście <select onchange="newCentralOut=this.value">${["12V","24V","230V","brak"].map(v=>`<option value="${v}" ${newCentralOut===v?"selected":""}>${v==="brak"?"brak (tylko zasilanie 230V)":v}</option>`).join("")}</select></label>
       <button onclick="addCentralDevice()">Dodaj do 0.0</button>
       <span class="small">np. dodatkowy zasilacz 12V — potem wybierzesz go w czujniku zalania jako jego zasilanie</span></div>`+
-    "<table class=\"wiringTable\"><colgroup><col style=\"width:2.5%\"><col style=\"width:3.5%\"><col style=\"width:3.5%\"><col style=\"width:13%\"><col style=\"width:8%\"><col style=\"width:6.5%\"><col style=\"width:6.5%\"><col style=\"width:8%\"><col style=\"width:11%\"><col style=\"width:13%\"><col style=\"width:9%\"><col style=\"width:7%\"><col style=\"width:6%\"><col style=\"width:2.5%\"></colgroup><tr><th>✓</th><th>Prefab.</th><th>Okabl.</th><th>Opis</th>"+thFilter("pomieszczenie","Pomieszczenie")+"<th>Źródło</th><th>Oznaczenie</th>"+thFilter("kabel","Kabel")+thFilter("zabezpieczenie","Zabezpieczenie")+thFilter("modul","Moduł / wyjście")+thFilter("roznicowka","Różnicówka")+thFilter("kategoria","Kategoria")+thFilter("typ","Typ")+"<th>Ilość</th></tr>"+
+    "<table class=\"wiringTable\"><colgroup><col style=\"width:2.5%\"><col style=\"width:3.5%\"><col style=\"width:3.5%\"><col style=\"width:13%\"><col style=\"width:8%\"><col style=\"width:6.5%\"><col style=\"width:6.5%\"><col style=\"width:8%\"><col style=\"width:10%\"><col style=\"width:12%\"><col style=\"width:8%\"><col style=\"width:9%\"><col style=\"width:6.5%\"><col style=\"width:5.5%\"><col style=\"width:2.5%\"></colgroup><tr><th>✓</th><th>Prefab.</th><th>Okabl.</th><th>Opis</th>"+thFilter("pomieszczenie","Pomieszczenie")+"<th>Źródło</th><th>Oznaczenie</th>"+thFilter("kabel","Kabel")+thFilter("zabezpieczenie","Zabezpieczenie")+thFilter("modul","Moduł / wyjście")+thFilter("roznicowka","Różnicówka")+"<th>Złączka</th>"+thFilter("kategoria","Kategoria")+thFilter("typ","Typ")+"<th>Ilość</th></tr>"+
     (()=>{let lastG=null;const centralEmpty=circuitsList.some(c=>c.it.centralEntry)?""
-      :`<tr class="grouprow"><td colspan="14">Centralne — pomieszczenie 0.0</td></tr><tr><td colspan="14">0.0 Centralne — brak urządzeń centralnych 230V (Power Supply &amp; Backup dodasz w sekcji 2, własne urządzenie centralne poniżej)</td></tr>`;
+      :`<tr class="grouprow"><td colspan="15">Centralne — pomieszczenie 0.0</td></tr><tr><td colspan="15">0.0 Centralne — brak urządzeń centralnych 230V (Power Supply &amp; Backup dodasz w sekcji 2, własne urządzenie centralne poniżej)</td></tr>`;
       return centralEmpty+rows.map(x=>{
       const c=x.c,it=c.it,n=x.n,first=n===1&&x.cableKind!=="magistrala"&&x.cableKind!=="audzas";
       const grp=typeGroup(it);
-      const groupRow=(!incompleteFirst&&!erroneousFirst&&first&&grp.idx!==lastG)?`<tr class="grouprow"><td colspan="14">${esc(grp.label)}</td></tr>`:"";
+      const groupRow=(!incompleteFirst&&!erroneousFirst&&first&&grp.idx!==lastG)?`<tr class="grouprow"><td colspan="15">${esc(grp.label)}</td></tr>`:"";
       if(first)lastG=grp.idx;
       const sugP=suggestedProtection(it), rid=rcdOf(it);
       const protOpts=isForceSocket(it)?["B10 3P","B13 3P","B16 3P","C16 3P","B20 3P","C20 3P","B25 3P","C25 3P","B32 3P"]:isSocket(it)?["B6","B10","B13","B16"]:PROTECTIONS.slice(); // GD/GDs max B16; siła B16 3P, większe przy obciążeniu
@@ -4106,6 +4109,7 @@ function calc(){
               isRgbwId(it.mod)?"Zasilanie modułu RGBW":"Zasilanie"):"";
         return floodCtl+`<select onchange="setModAssign(${c.i},${c.j},this.value)"><option value="" ${!it.mod?"selected":""}>nieprzypisane</option><option value="brak" ${it.mod==="brak"?"selected":""}>brak / niesterowane</option>${opts.map(m=>`<option value="${esc(m.id)}" ${it.mod===m.id?"selected":""}>${esc(m.id)} ${esc(moduleTypeLabel(m))}</option>`).join("")}${nanoOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(nanoLabel(id))} Nano 2 Relay Tree</option>`).join("")}${rgbwOpts.map(id=>`<option value="${id}" ${it.mod===id?"selected":""}>${esc(rgbwLabel(id))} RGBW Dimmer (cały moduł)</option>`).join("")}</select>${outCtl}${exPsuCtl}${psuCtl}<div class="small"><b>${esc(ctrlLabel(it))}</b>${!it.mod?` · propozycja: ${esc(suggestedModuleType(it))}`:""}</div>`;
       })();
+      const zugCell=!first?esc(zugLabel(it.zug)):`<select aria-label="Rodzaj złączki" onchange="setZug(${c.i},${c.j},this.value)">${ZUG_TYPES.map(z=>`<option value="${z[0]}" ${(it.zug||"")===z[0]?"selected":""}>${z[1]}</option>`).join("")}</select>`;
       const cc=cableCheck(it);
       const source=x.cableKind==="magistrala"?(it.mod&&it.mod!=="brak"?(it.mod+" magistrala "+treeBusOf(it)):"magistrala Tree"):sourceOf(c.i,c.j,n);
       const sourceCell=(isAirWireless(it)||it.centralEntry)?esc(source):`<select aria-label="Źródło kabla" onchange="setSourceAssign(${c.i},${c.j},${n},this.value)">${sourceOptions(c.i,c.j,n).map(v=>`<option value="${esc(v)}" ${v===source?"selected":""}>${esc(v)}</option>`).join("")}</select>`;
@@ -4125,7 +4129,7 @@ function calc(){
         : `<span class="${cc.ok?"":"bad"}">${esc(cableOf(it))}</span>${cc.ok?"":`<div class="warn">⚠ ${esc(cc.msg)}</div>`}`;
       const inc=incompleteFirst&&first?incompleteReasons(c):[];
       const err=(first&&(erroneousFirst||errorHighlightKey===c.i+":"+c.j))?erroneousReasons(c,allWarns):[];
-      return groupRow+`<tr ${first?`id="wiring-row-${c.i}-${c.j}"`:""} class="${errorHighlightKey===c.i+":"+c.j?"errorFlash":""}" style="background:${(err.length||inc.length)?"#fdecea":roomBgs[Math.max(0,c.i)%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first&&!it.centralEntry?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${err.length?`<span class="warn">⚠ błąd: ${esc(err.join(" · "))}</span><br>`:""}${inc.length?`<span class="warn">⚠ uzupełnij: ${esc(inc.join(", "))}</span><br>`:""}${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${sourceCell}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${esc(it.centralEntry?"Centralne":TYPES[it.type].central)}</td><td>${esc(it.centralEntry?it.name:TYPES[it.type].label)}</td><td>1</td></tr>`;
+      return groupRow+`<tr ${first?`id="wiring-row-${c.i}-${c.j}"`:""} class="${errorHighlightKey===c.i+":"+c.j?"errorFlash":""}" style="background:${(err.length||inc.length)?"#fdecea":roomBgs[Math.max(0,c.i)%roomBgs.length]}"><td style="border-left:8px solid ${roomAccents[c.i%roomAccents.length]}">${first&&!it.centralEntry?`<input type="checkbox" ${selected.has(c.i+":"+c.j)?"checked":""} onchange="toggleSelect(${c.i},${c.j},this.checked)">`:""}</td><td><input type="checkbox"></td><td><input type="checkbox"></td><td title="${esc(descOf(it))}">${err.length?`<span class="warn">⚠ błąd: ${esc(err.join(" · "))}</span><br>`:""}${inc.length?`<span class="warn">⚠ uzupełnij: ${esc(inc.join(", "))}</span><br>`:""}${esc(descShort(it))}${!isPureTree(it)&&c.count>1?(" "+n+"/"+c.count):""}</td><td>${esc(c.roomNo+". "+c.roomName)}</td><td>${sourceCell}</td><td><b>${esc(mark)}</b></td><td>${cableCell}</td><td>${protCell}</td><td>${modCell}</td><td>${rcdCell}</td><td>${zugCell}</td><td>${esc(it.centralEntry?"Centralne":TYPES[it.type].central)}</td><td>${esc(it.centralEntry?it.name:TYPES[it.type].label)}</td><td>1</td></tr>`;
     }).join("")+rpLinkRowsHtml();})()+
     "</table>";
   const sizes=[60,100,150,240,480], need=total24*1.2, psu=sizes.find(s=>s>=need);
