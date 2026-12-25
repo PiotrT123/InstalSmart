@@ -8,9 +8,19 @@
   <title>INSTALSMART — Automatyka Loxone i Instalacje Budowlane Wadowice</title>
   <!-- Zaktualizowany opis strony z precyzyjną lokalizacją i zakresem usług -->
   <meta name="description" content="INSTALSMART – inteligentne budynki i instalacje. Automatyka Loxone, pompy ciepła, klimatyzacja oraz instalacje WOD-KAN i GAZ. Wadowice i okolice do 50 km." />
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://instalsmart.net">
+  <meta property="og:title" content="INSTALSMART — Automatyka Loxone i Instalacje Budowlane Wadowice">
+  <meta property="og:description" content="INSTALSMART – inteligentne budynki i instalacje. Automatyka Loxone, pompy ciepła, klimatyzacja oraz instalacje WOD-KAN i GAZ. Wadowice i okolice do 50 km.">
+  <meta property="og:image" content="https://instalsmart.net/images/tlo.webp">
+  <meta property="og:locale" content="pl_PL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="INSTALSMART — Automatyka Loxone i Instalacje Budowlane Wadowice">
+  <meta name="twitter:description" content="INSTALSMART – inteligentne budynki i instalacje. Automatyka Loxone, pompy ciepła, klimatyzacja oraz instalacje WOD-KAN i GAZ. Wadowice i okolice do 50 km.">
+  <meta name="twitter:image" content="https://instalsmart.net/images/tlo.webp">
   
   <!-- Link kanoniczny likwidujący problem duplikatów w Search Console -->
-  <link rel="canonical" href="https://instalsmart.net" />
+  <link rel="canonical" href="https://instalsmart.net/" />
 
   <link rel="stylesheet" href="styles.css">
 
@@ -23,10 +33,54 @@
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "INSTALSMART",
-    "url": "https://instalsmart.net",
-    "logo": "https://instalsmart.net/images/logo2.png"
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://instalsmart.net/#organizacja",
+        "name": "INSTALSMART",
+        "url": "https://instalsmart.net/",
+        "logo": "https://instalsmart.net/images/logo2.png"
+      },
+      {
+        "@type": "HomeAndConstructionBusiness",
+        "@id": "https://instalsmart.net/#firma",
+        "name": "INSTALSMART Piotr Targosz",
+        "url": "https://instalsmart.net/",
+        "logo": "https://instalsmart.net/images/logo2.png",
+        "image": "https://instalsmart.net/images/tlo.webp",
+        "telephone": "+48535150597",
+        "email": "biuro@instalsmart.net",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Mucharz 414",
+          "addressLocality": "Mucharz",
+          "postalCode": "34-106",
+          "addressCountry": "PL"
+        },
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday"
+          ],
+          "opens": "07:00",
+          "closes": "16:00"
+        },
+        "areaServed": [
+          "Wadowice",
+          "Mucharz",
+          "Andrychów",
+          "Sucha Beskidzka",
+          "Zator",
+          "Kalwaria Zebrzydowska",
+          "Małopolska"
+        ]
+      }
+    ]
   }
   </script>
 
