@@ -792,3 +792,6 @@ a{color:#005a37}
 .cta h2{color:#005a37 !important}
 .cta p{color:#24312a !important}
 .cta .btn,.btn{color:#ffffff !important;background-color:#1e7a34 !important}
+
+/* Rezerwacja miejsca na naglowek wstrzykiwany przez script.js (poprawka CLS) */
+#site-header { min-height: 84px; }
